@@ -1,0 +1,6 @@
+/index.html
+  Access-Control-Allow-Origin: https://artofchopper-admin.netlify.app
+/shop.html
+  Access-Control-Allow-Origin: https://artofchopper-admin.netlify.app
+/
+  Access-Control-Allow-Origin: https://artofchopper-admin.netlify.app

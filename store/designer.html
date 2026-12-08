@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Helmet Studio · Art of Chopper</title>
+<link rel="icon" type="image/png" href="media/logo-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Kanit:wght@300;400;500;600&family=Pacifico&family=Rye&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet product configurator; the helmet is the only loud thing
+   IDEA: a photo studio sweep: grey paper backdrop, one product, a tidy spec sheet beside it
+   PICTURE: the live 3D helmet, filling the stage
+   COLOUR and TYPE: paper greys, ink black, logo tan only for the main action; Kanit
+   LAYOUT: stage left, a single sidebar of eight numbered steps right; stacks on tablets */
+:root{--paper:#ecebe8;--side:#fbfbfa;--ink:#151515;--mute:#57564f;--line:#e2e0dc;--red:#bfa98a;--red2:#a8926f;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;font:400 17px/1.55 Kanit,system-ui,sans-serif;color:var(--ink);background:var(--paper);overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;background:var(--side);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand img{width:34px;height:34px;border-radius:50%;background:#151515}
+.brand b{font:400 19px/1 Anton,sans-serif;letter-spacing:.03em}
+.brand span{color:var(--mute);font-size:16px}
+.top nav{display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;text-decoration:none;font-weight:400;font-size:16px;white-space:nowrap}
+.btn:hover{border-color:#bdbab4}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.primary:hover{background:var(--red2)}
+.btn.ghost{background:none}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:calc(100% - 56px)}
+#viewport{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,#f5f5f3,#dcdbd7);touch-action:none}
+#viewport canvas{display:block;width:100%;height:100%}
+#viewport.can-grab canvas{cursor:grab}#viewport.grabbing canvas{cursor:grabbing}
+#viewport.drop{outline:2px dashed var(--red);outline-offset:-12px}
+.views{position:absolute;left:16px;top:16px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 32px)}
+.views .btn{min-height:36px;padding:0 12px;background:#ffffffd9;backdrop-filter:blur(6px)}
+.vtools{position:absolute;right:16px;top:16px;display:flex;flex-direction:column;gap:6px}
+.vtools .btn{width:40px;padding:0;background:#ffffffd9;font-size:19px}
+.vtools .spin{width:auto;padding:0 10px;font-size:15px}
+.hint{position:absolute;left:16px;bottom:14px;color:var(--mute);font-size:15px;pointer-events:none}
+#gl-fail{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--mute)}
+.side{display:flex;flex-direction:column;background:var(--side);border-left:1px solid var(--line);min-height:0}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.tab{border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:none;padding:9px 4px 8px;cursor:pointer;font-size:14px;color:var(--mute);line-height:1.25;min-height:52px}
+.tab:nth-child(4n){border-right:0}
+.tab b{display:block;font-weight:500;font-size:13px;color:#a5a29c}
+.tab[aria-selected=true]{color:var(--ink);background:#fff;box-shadow:inset 0 -2px 0 var(--ink)}
+.tab[aria-selected=true] b{color:var(--red)}
+.panes{flex:1;overflow:auto;padding:20px 20px 28px}
+.pane h2{font-size:20px;font-weight:500;margin:0 0 4px}
+.pane .sub{color:var(--mute);margin:0 0 18px;font-size:16px}
+.pane h3{font-size:16px;font-weight:500;margin:22px 0 10px}
+.colors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.chip-color{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;text-align:left;font-size:16px}
+.chip-color i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px #0000001f,inset -4px -6px 10px #00000030,inset 4px 4px 8px #ffffff40}
+.chip-color[aria-pressed=true],.seg-b[aria-pressed=true],.gfx-item[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.pick{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:16px;color:var(--mute)}
+input[type=color]{width:48px;height:36px;padding:2px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
+.segs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.seg-b{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-size:16px}
+.metal{width:16px;height:16px;border-radius:50%}
+.m-chrome{background:linear-gradient(135deg,#fff,#9a9a9a 45%,#f2f2f2 55%,#7d7d7d)}.m-gunmetal{background:linear-gradient(135deg,#8a9096,#2b2f34 50%,#6a7076)}
+.m-brass{background:linear-gradient(135deg,#f6dc9b,#9a7430 50%,#e6c27a)}.m-black{background:linear-gradient(135deg,#555,#0c0c0c 50%,#333)}
+.sws{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sw{width:40px;height:40px;border-radius:50%;border:0;background:var(--c);cursor:pointer;box-shadow:inset 0 0 0 1px #0000002a}
+.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--side),0 0 0 4px var(--ink)}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;border-bottom:1px solid var(--line);font-size:16px;cursor:pointer}
+.toggle input{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:28px;border-radius:999px;background:#cfccc6;position:relative;cursor:pointer;transition:background .2s;margin:0}
+.toggle input::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
+.toggle input:checked{background:var(--red)}
+.toggle input:checked::after{transform:translateX(18px)}
+.toggle input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+select,input[type=text]{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:#fff;font-size:17px}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.row>.btn{flex:none}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px;background:#fff}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.card-h b{font-weight:500;font-size:16px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.grid2 label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;color:var(--mute)}
+.rng{display:grid;gap:2px;font-size:15px;color:var(--mute);margin-top:8px}
+input[type=range]{width:100%;accent-color:var(--ink);height:28px}
+.mini{min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;font-size:15px}
+.empty{color:var(--mute);font-size:16px;margin:8px 0}
+.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.badge-b{min-height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font-size:15px}
+.badge-b:hover,.chip-color:hover,.seg-b:hover{border-color:#bdbab4}
+.up{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:140px;border:1.5px dashed #c9c6c0;border-radius:12px;text-align:center;cursor:pointer;color:var(--mute);background:#fff;padding:16px}
+.up:hover{border-color:var(--ink);color:var(--ink)}
+.up b{color:var(--ink);font-weight:500}
+.up input{position:absolute;opacity:0;width:1px;height:1px}
+.gfx-item{display:block;width:100%;text-align:left;min-height:42px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 12px;margin-top:6px;cursor:pointer;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#editor{border-top:1px solid var(--line);background:#fff;padding:14px 20px 16px;max-height:52%;overflow:auto;box-shadow:0 -8px 24px #0000000d}
+#editor .card-h b{font-size:17px}
+.posb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:6px 0 4px}
+.posb .mini{padding:0 4px}
+.saved{display:grid;grid-template-columns:48px minmax(0,1fr) auto auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+.saved img{width:48px;height:48px;border-radius:6px;background:var(--paper);object-fit:cover}
+.saved span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+.stack{display:grid;gap:8px}
+.note{color:var(--mute);font-size:15px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#151515;color:#fff;padding:10px 16px;border-radius:8px;font-size:16px;z-index:50;max-width:90vw}
+#sheetDlg{position:fixed;inset:0;background:#151515cc;z-index:40;display:grid;place-items:center;padding:20px}
+.sheetbox{background:var(--side);border-radius:14px;padding:18px;width:min(980px,100%);max-height:100%;overflow:auto}
+#sheet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+#sheet figure{margin:0}#sheet img{width:100%;border-radius:8px;display:block}#sheet figcaption{font-size:15px;color:var(--mute);padding-top:4px}
+#exitPresent{position:absolute;right:16px;bottom:16px;display:none}
+body.present .side,body.present .top,body.present .views,body.present .vtools,body.present .hint{display:none}
+body.present .app{grid-template-columns:1fr;height:100%}
+body.present #exitPresent{display:inline-flex}
+@media(max-width:900px){
+  body{overflow:auto}
+  .app{grid-template-columns:minmax(0,1fr);height:auto}
+  #viewport{position:sticky;top:0;z-index:6;height:46svh;min-height:300px;box-shadow:0 6px 16px -10px #0006}
+  .side{border-left:0;border-top:1px solid var(--line)}
+  .tabs{grid-template-columns:repeat(7,minmax(78px,1fr));overflow-x:auto}
+  .tab{border-bottom:0}
+  #editor{max-height:none}
+  .hint{display:none}
+  .top span{display:none}
+  body.present #viewport{height:100svh}
+}
+@media(max-width:520px){.top nav .ghost{display:none}#sheet{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<link rel="stylesheet" href="ui-buttons.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><img src="media/logo-180.png" alt=""><b>ART OF CHOPPER</b><span>Helmet Studio</span></a>
+  <nav>
+    <a class="btn ghost" href="index.html">← กลับหน้าเว็บ</a>
+    <button class="btn" id="present">โหมดพรีเซนต์</button>
+    <a class="btn primary" id="toQuote" href="index.html#quote">ส่งแบบให้ร้าน</a>
+  </nav>
+</header>
+
+<div class="app">
+  <main id="viewport" aria-label="หมวก 3D ลากเพื่อหมุน">
+    <div id="gl-fail" hidden></div>
+    <div class="views" role="group" aria-label="มุมกล้อง">
+      <button class="btn" data-view="three">3/4</button><button class="btn" data-view="front">หน้า</button><button class="btn" data-view="back">หลัง</button><button class="btn" data-view="left">ซ้าย</button><button class="btn" data-view="right">ขวา</button><button class="btn" data-view="top">บน</button>
+    </div>
+    <div class="vtools">
+      <button class="btn" id="zoomIn" aria-label="ซูมเข้า">+</button>
+      <button class="btn" id="zoomOut" aria-label="ซูมออก">−</button>
+      <button class="btn" data-view="three" aria-label="รีเซ็ตมุมกล้อง" title="รีเซ็ตมุมกล้อง">⟲</button>
+      <button class="btn spin" id="spin" aria-pressed="false">หมุนอัตโนมัติ</button>
+    </div>
+    <p class="hint">ลากเพื่อหมุน · ซูมด้วยล้อเมาส์หรือสองนิ้ว · ลากกราฟิกบนหมวกเพื่อย้าย</p>
+    <button class="btn" id="exitPresent">ออกจากโหมดพรีเซนต์</button>
+  </main>
+
+  <aside class="side" aria-label="เครื่องมือออกแบบ">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" aria-controls="p-color"><b>1</b>สีหมวก</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p-finish"><b>2</b>ผิวสี</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p-gfx"><b>3</b>ลายและกราฟิก</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p-up"><b>4</b>อัปโหลดลาย</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p-txt"><b>5</b>ตัวอักษร / เบอร์</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p-in"><b>6</b>ด้านใน</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p-pre"><b>7</b>พรีวิว</button>
+    </div>
+    <div class="panes">
+      <section class="pane" id="p-color" role="tabpanel">
+        <h2>สีหมวก</h2><p class="sub">เลือกสีพื้นของเปลือกหมวก</p>
+        <div class="colors" id="colorList"></div>
+        <label class="pick">หรือเลือกสีเอง <input type="color" id="colorPick" value="#0b0b0b"></label>
+      </section>
+      <section class="pane" id="p-finish" role="tabpanel" hidden>
+        <h2>ผิวสี</h2><p class="sub">ผิวเคลือบของสีพื้น ใช้กับกราฟิกบนหมวกด้วย</p>
+        <div class="segs" id="finishList"></div>
+        <p class="note" style="margin-top:14px">เงา: เคลือบใสเต็ม สะท้อนไฟชัด · ซาติน: กึ่งเงา · ด้าน: ไม่สะท้อน · เมทัลลิก: มีเกล็ดโลหะใต้แลคเกอร์</p>
+      </section>
+      <section class="pane" id="p-gfx" role="tabpanel" hidden>
+        <h2>ลายและกราฟิก</h2><p class="sub">ลายพ่นจะไล่ไปตามความโค้งของหมวก</p>
+        <h3>ลายพ่น (แถบ แพทเทิร์น)</h3>
+        <div class="row"><select id="patType" aria-label="แบบลาย"></select><button class="btn" id="patAdd">เพิ่ม</button></div>
+        <div id="patList"></div>
+        <h3>กราฟิกแข่งและวินเทจ</h3>
+        <div class="badges" id="badgeList"></div>
+        <h3>กราฟิกบนหมวก</h3>
+        <div id="gfxList"></div>
+      </section>
+      <section class="pane" id="p-up" role="tabpanel" hidden>
+        <h2>อัปโหลดลายของคุณ</h2><p class="sub">ภาพวาด โลโก้ หรือกราฟิก ไฟล์ PNG พื้นใสจะดูเนียนที่สุด</p>
+        <label class="up"><input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><b>เลือกไฟล์</b>หรือลากไฟล์มาวางบนหมวก<br>PNG · JPG · WebP · SVG</label>
+        <p class="note" style="margin-top:12px">หลังอัปโหลด ลากภาพบนหมวกเพื่อย้าย และปรับขนาดกับการหมุนได้ที่แผงด้านล่าง โลโก้สีเดียวเปลี่ยนสีได้ด้วยตัวเลือก “เปลี่ยนเป็นสีเดียว”</p>
+      </section>
+      <section class="pane" id="p-txt" role="tabpanel" hidden>
+        <h2>ตัวอักษรและเบอร์</h2><p class="sub">ชื่อ คำ หรือเบอร์แข่ง</p>
+        <h3>ข้อความ</h3>
+        <div class="stack"><input type="text" id="txtIn" placeholder="ART OF CHOPPER" maxlength="40" aria-label="ข้อความ">
+          <div class="row"><select id="txtFont" aria-label="ฟอนต์"></select><button class="btn" id="txtAdd">เพิ่มข้อความ</button></div></div>
+        <h3>เบอร์แข่งในวงกลม</h3>
+        <div class="row"><input type="text" id="numIn" placeholder="7" maxlength="3" inputmode="numeric" aria-label="เบอร์"><button class="btn" id="numAdd">เพิ่มเบอร์</button></div>
+      </section>
+      <section class="pane" id="p-in" role="tabpanel" hidden>
+        <h2>ด้านใน</h2><p class="sub">สีของบุนวมและแก้ม</p>
+        <div class="sws" id="padList"></div><label class="pick">สีอื่น <input type="color" id="padPick" value="#26272a"></label>
+      </section>
+      <section class="pane" id="p-pre" role="tabpanel" hidden>
+        <h2>พรีวิวและบันทึก</h2><p class="sub">ดูทุกมุม บันทึก และส่งออกแบบ</p>
+        <div class="stack">
+          <button class="btn" id="angles">ดูภาพทุกมุม</button>
+          <button class="btn needs-dl" id="dlShot" hidden>ดาวน์โหลดภาพมุมนี้ (2400 × 2400)</button>
+        </div>
+        <h3>บันทึกแบบในเครื่องนี้</h3>
+        <div class="row"><input type="text" id="saveName" placeholder="ชื่อแบบ" maxlength="40" aria-label="ชื่อแบบ"><button class="btn" id="saveDesign">บันทึก</button></div>
+        <div id="savedList"></div>
+        <h3>ไฟล์การออกแบบ</h3>
+        <div class="stack">
+          <button class="btn needs-dl" id="exportJson" hidden>บันทึกเป็นไฟล์ (.json)</button>
+          <button class="btn" id="copyJson">คัดลอกค่าการออกแบบ</button>
+          <label class="btn" style="position:relative">เปิดไฟล์แบบ (.json)<input type="file" id="importFile" accept="application/json,.json" style="position:absolute;opacity:0;width:1px;height:1px"></label>
+          <button class="btn" id="reset">เริ่มใหม่จากหมวกดำเงา</button>
+        </div>
+        <p class="note" style="margin-top:12px">ภาพ 3D เป็นการจำลองเพื่อดูสี ลาย และตำแหน่ง งานจริงพ่นด้วยมือ รายละเอียดอาจต่างจากภาพเล็กน้อย</p>
+      </section>
+    </div>
+    <div id="editor" hidden>
+      <div class="card-h"><b id="edTitle"></b><button class="mini" id="edDone">เสร็จ</button></div>
+      <div id="edTextRow"><input type="text" id="edText" maxlength="40" aria-label="แก้ข้อความ"></div>
+      <div class="posb" role="group" aria-label="ตำแหน่งด่วน"><button class="mini" data-pos="front">หน้า</button><button class="mini" data-pos="left">ซ้าย</button><button class="mini" data-pos="right">ขวา</button><button class="mini" data-pos="back">หลัง</button><button class="mini" data-pos="top">บน</button></div>
+      <label class="rng">รอบหมวก<input type="range" id="edAround" min="-180" max="180" step="1"></label>
+      <label class="rng">สูง / ต่ำ<input type="range" id="edHeight" min="0" max="100" step="0.5"></label>
+      <label class="rng">ขนาด<input type="range" id="edSize" min="0.1" max="1.8" step="0.01"></label>
+      <label class="rng">หมุน<input type="range" id="edRot" min="-180" max="180" step="1"></label>
+      <div class="grid2" style="margin-top:10px"><label id="edColorRow">สี<input type="color" id="edColor"></label><label id="edColor2Row">สีที่สอง<input type="color" id="edColor2"></label></div>
+      <label class="toggle" id="edOutlineRow">ขอบตัวอักษร<input type="checkbox" id="edOutline"></label>
+      <label class="toggle" id="edTintRow">เปลี่ยนเป็นสีเดียว<input type="checkbox" id="edTint"></label>
+      <div class="row" style="margin-top:10px"><button class="mini" id="edMirror">กลับด้าน</button><button class="mini" id="edDup">ทำซ้ำ</button><button class="mini" id="edDel">ลบ</button></div>
+    </div>
+  </aside>
+</div>
+
+<div id="sheetDlg" hidden role="dialog" aria-modal="true" aria-label="ภาพทุกมุม">
+  <div class="sheetbox">
+    <div class="card-h"><b>ภาพทุกมุม</b><span class="row" style="flex:none"><button class="btn needs-dl" id="sheetDl" hidden>ดาวน์โหลดภาพรวม</button><button class="btn" id="sheetClose">ปิด</button></span></div>
+    <div id="sheet"></div>
+  </div>
+</div>
+<div id="toast" hidden role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/DecalGeometry.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lights/RectAreaLightUniformsLib.js"></script>
+<script src="designer/helmet.js"></script>
+<script src="designer/paint.js"></script>
+<script src="designer/decals.js"></script>
+<script src="designer/app.js"></script>
+</body>
+</html>

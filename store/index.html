@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Art of Chopper</title>
+<meta name="description" content="Art of Chopper งานพ่นแอร์บรัช ทำสีคัสตอม และเครื่องหนังทำมือ สำหรับหมวกกันน็อค ถังน้ำมัน รถมอเตอร์ไซค์ กระเป๋าหนังข้างรถ และแก้วเก็บความเย็น">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="media/logo-180.png">
+<link rel="apple-touch-icon" href="media/logo-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Kanit:wght@300;400;600;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a working airbrush shop, confident and quiet; let the paint talk
+   IDEA: a darkened booth: black walls, one red work light, the piece lit in the middle
+   PICTURE: the shop's own video full bleed, then a 3D piece the visitor paints themselves
+   COLOUR and TYPE: black ground, logo tan #BFA98A as the accent, bone white; Anton for the big words, Kanit for Thai
+   LAYOUT: full-width bands, huge display type hanging left, one calm column for the form */
+:root{color-scheme:dark;--bg:#0b0b0b;--bg2:#141313;--ink:#efe9df;--mute:#bdb6ab;--line:#2a2827;--red:#bfa98a;--red2:#d2bf9f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.7 Kanit,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+img,video{display:block;max-width:100%}
+.band{padding:clamp(56px,8vw,120px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.big{font-family:Anton,Kanit,sans-serif;font-weight:400;text-transform:uppercase;line-height:.92;letter-spacing:.005em;margin:0}
+h2.big{font-size:clamp(48px,9vw,132px)}
+h3{font-weight:600;font-size:22px;line-height:1.3;margin:0 0 8px}
+.lead{font-size:clamp(18px,1.7vw,22px);color:var(--mute);max-width:60ch}
+.red{color:var(--red2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border:1px solid var(--ink);background:none;color:var(--ink);font:600 17px Kanit,sans-serif;text-decoration:none;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.btn:hover{background:var(--ink);color:var(--bg)}
+.btn.solid{background:var(--red);border-color:var(--red);color:#151515}
+.btn.solid:hover{background:var(--red2);border-color:var(--red2);color:#151515}
+:focus-visible{outline:2px solid var(--red2);outline-offset:3px}
+
+/* loader */
+#loader{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;transition:transform .9s cubic-bezier(.7,0,.2,1)}
+#loader.done{transform:translateY(-100%)}
+#loader img{width:min(46vw,240px);height:auto}
+#count{position:absolute;left:max(5vw,16px);bottom:28px;font:400 clamp(56px,10vw,120px)/1 Anton,sans-serif;color:var(--red)}
+
+/* nav */
+header{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px max(5vw,16px);background:linear-gradient(#0b0b0bcc,#0b0b0b00)}
+.brand{font:400 22px/1 Anton,sans-serif;letter-spacing:.04em;text-decoration:none;text-transform:uppercase}
+nav.top{display:flex;gap:28px;align-items:center}
+nav.top a{text-decoration:none;font-weight:400;font-size:17px;opacity:.85}
+nav.top a:hover{opacity:1;color:var(--red2)}
+nav.top .btn{min-height:44px;padding:0 18px;opacity:1}
+#menuBtn{display:none}
+#menu{position:fixed;inset:0;z-index:30;background:var(--red);display:flex;flex-direction:column;justify-content:center;gap:4px;padding:0 max(6vw,20px);transform:translateY(-100%);transition:transform .6s cubic-bezier(.7,0,.2,1)}
+#menu.open{transform:none}
+#menu a{font:400 clamp(44px,13vw,96px)/1.05 Anton,Kanit,sans-serif;text-decoration:none;text-transform:uppercase;color:#151515}
+#menuClose{position:absolute;top:14px;right:max(5vw,16px);border-color:#151515;color:#151515}
+@media(max-width:860px){nav.top a:not(.btn){display:none}#menuBtn{display:inline-flex}}
+@media(max-width:520px){nav.top a.btn{display:none}}
+.brand{white-space:nowrap;display:inline-flex;align-items:center;gap:10px}.brand img{width:40px;height:40px}
+
+/* hero */
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:120px max(5vw,16px) 36px;overflow:hidden}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0b0b0b88 0%,#0b0b0b44 40%,#0b0b0bf0 92%)}
+.hero h1{font-size:clamp(72px,17vw,250px)}
+.hero .sub{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 40px;margin-top:22px;border-top:1px solid #ffffff40;padding-top:18px}
+.hero .sub p{margin:0;max-width:50ch;font-size:clamp(18px,1.7vw,22px)}
+.tag{font:400 17px Anton,sans-serif;letter-spacing:.08em}
+.line{display:block;overflow:hidden}
+.line>span{display:block;transform:translateY(105%);transition:transform 1s cubic-bezier(.2,.7,.1,1)}
+.in .line>span{transform:none}
+.in .line:nth-child(2)>span{transition-delay:.12s}
+
+/* definitions */
+.defs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 6vw;border-bottom:1px solid var(--line)}
+.defs .big{font-size:clamp(44px,7vw,104px)}
+.defs p{margin:14px 0 0;color:var(--mute);max-width:42ch}
+.defs em{font-style:normal;color:var(--ink)}
+@media(max-width:700px){.defs{grid-template-columns:minmax(0,1fr)}}
+
+/* work */
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:36px}
+.ctrl{display:flex;gap:8px}
+.ctrl button{width:48px;height:48px;padding:0}
+.rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-width:thin;scrollbar-color:var(--red) var(--line)}
+.rail figure{flex:0 0 auto;margin:0;scroll-snap-align:start}
+.rail .ph{height:clamp(320px,60vh,600px);aspect-ratio:var(--ar);max-width:88vw;overflow:hidden;background:var(--bg2)}
+.rail img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.1,1)}
+.rail figure:hover img{transform:scale(1.06)}
+.rail figcaption{display:flex;justify-content:space-between;gap:12px;padding-top:12px;font-size:17px;color:var(--mute)}
+.rail figcaption b{color:var(--ink);font-weight:400}
+.note{font-size:16px;color:var(--mute);margin-top:14px}
+
+/* studio */
+.studio{background:var(--bg2);border-block:1px solid var(--line)}
+.lab{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0;border:1px solid var(--line);margin-top:36px;background:var(--bg);border-radius:28px;overflow:hidden}
+/* black textured backdrop with a soft lit spot behind the piece, so dark helmets still read against it */
+.stage{position:relative;min-height:min(72vh,640px);background:url(media/tex-velvet.png) 0 0/360px,radial-gradient(ellipse 46% 52% at 50% 46%,#4c4c4f 0%,#2b2b2d 36%,#141415 66%,#060606 100%),#060606;touch-action:none}
+.stage .hint{color:#a59e94}
+#gl-msg{color:#a59e94}
+.stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.hint{position:absolute;left:16px;bottom:14px;font-size:15px;color:var(--mute);pointer-events:none}
+#gl-msg{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;color:var(--mute)}
+.drop{outline:2px dashed var(--red2);outline-offset:-10px}
+.panel{padding:24px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:22px}
+.panel h4{margin:0 0 10px;font-size:16px;font-weight:400;color:var(--mute)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line)}
+.seg button{min-height:48px;background:none;border:0;border-right:1px solid var(--line);color:var(--ink);font:400 17px Kanit,sans-serif;cursor:pointer;padding:6px}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--red);color:#151515}
+.sw{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sw button{width:36px;height:36px;border-radius:50%;border:2px solid #ffffff30;cursor:pointer;padding:0}
+.sw button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.sw label{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--mute);cursor:pointer}
+.sw input[type=color]{width:48px;height:36px;border:1px solid var(--line);background:none;padding:3px;cursor:pointer;border-radius:10px}
+.sw input[type=color]::-webkit-color-swatch-wrapper{padding:0}.sw input[type=color]::-webkit-color-swatch{border:0;border-radius:7px}.sw input[type=color]::-moz-color-swatch{border:0;border-radius:7px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:0 14px;background:none;border:1px solid var(--line);color:var(--ink);font:400 17px Kanit,sans-serif;cursor:pointer}
+.chips button[aria-pressed=true]{border-color:var(--red2);color:#fff;background:rgba(191,169,138,.2)}
+.up{display:flex;align-items:center;gap:12px;min-height:48px;border:1px dashed #ffffff40;padding:8px 14px;cursor:pointer;font-size:17px}
+.up input{position:absolute;opacity:0;width:1px;height:1px}
+.up:hover{border-color:var(--red2)}
+.rng{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:10px;font-size:16px;color:var(--mute)}
+input[type=range]{accent-color:var(--red2);width:100%;height:32px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:900px){.lab{grid-template-columns:minmax(0,1fr);border-radius:22px}.panel{border-left:0;border-top:1px solid var(--line)}.stage{min-height:420px}}
+
+/* video */
+.film video{width:100%;aspect-ratio:16/9;background:#000;object-fit:cover}
+.film .head{margin-bottom:24px}
+
+/* design note handed over from Helmet Studio */
+try{const n=sessionStorage.getItem('aoc-design-note'); if(n){const d=document.querySelector('#q-detail'); if(d&&!d.value)d.value=n; sessionStorage.removeItem('aoc-design-note')}}catch(_){}
+
+/* form */
+.form{max-width:680px}
+.f{display:flex;flex-direction:column;gap:8px;margin-bottom:22px}
+.f label,.f legend{font-size:17px;color:var(--mute)}
+.f input,.f select,.f textarea{font:400 17px Kanit,sans-serif;color:var(--ink);background:var(--bg2);border:1px solid var(--line);padding:12px 14px;min-height:48px;width:100%}
+.f textarea{min-height:120px;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--red2);outline:none}
+fieldset.f{border:0;padding:0;margin:0 0 22px}
+.radios{display:flex;flex-wrap:wrap;gap:8px}
+.radios label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);cursor:pointer;color:var(--ink)}
+.radios input{accent-color:var(--red2);width:18px;height:18px;min-height:0}
+.req{color:var(--red2)}
+.err{color:#ff6b74;font-size:16px;min-height:20px}
+#out{display:none;border:1px solid var(--red);padding:22px;margin-top:8px;background:rgba(191,169,138,.07)}
+#out pre{white-space:pre-wrap;font:400 17px/1.6 Kanit,sans-serif;background:var(--bg);border:1px solid var(--line);padding:14px;margin:12px 0 16px}
+
+.vgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.map{position:relative;min-height:420px;background:var(--bg2);border:1px solid var(--line);overflow:hidden}
+.map iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:grayscale(1) invert(.92) contrast(.9)}
+.mapcard{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;text-align:center;padding:24px;background:repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 48px),repeating-linear-gradient(90deg,#ffffff08 0 1px,transparent 1px 48px),var(--bg2)}
+.mapcard svg{width:44px;height:44px}
+.status{display:inline-flex;align-items:center;gap:10px;margin:18px 0 6px;font-weight:400}
+.status::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c,#777)}
+.hours{border-collapse:collapse;margin:8px 0 18px;font-size:19px}
+.hours th{font-weight:300;text-align:left;padding:10px 32px 10px 0;color:var(--mute)}
+.hours td{white-space:nowrap;padding:10px 0;font-weight:400}
+.hours tr+tr th,.hours tr+tr td{border-top:1px solid var(--line)}
+@media(max-width:860px){.vgrid{grid-template-columns:minmax(0,1fr)}.map{min-height:320px}}
+
+.igrid{display:grid;grid-auto-flow:dense;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(150px,17vw,240px);gap:12px}
+.igrid figure{margin:0;overflow:hidden;background:var(--bg2)}
+.igrid img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.1,1)}
+.igrid figure:hover img{transform:scale(1.05)}
+.igrid .i-big{grid-column:span 2;grid-row:span 2}
+.igrid .i-wide{grid-column:span 2}
+.igrid .i-tall{grid-row:span 2}
+@media(max-width:700px){.igrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:150px}}
+.ggrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.ggrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.gcard{position:relative;display:block;padding:0;border:0;background:var(--bg2);cursor:zoom-in;overflow:hidden;aspect-ratio:3/4}
+.gcard img{width:100%;height:100%;object-fit:cover;transition:transform 1s cubic-bezier(.2,.7,.1,1)}
+.gcard:hover img{transform:scale(1.05)}
+.gcount{position:absolute;right:10px;bottom:10px;background:#0b0b0bcc;color:var(--ink);font:400 15px Kanit,sans-serif;padding:4px 10px}
+@media(max-width:520px){.ggrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+.igrid figure{cursor:zoom-in;position:relative}
+.lb{position:fixed;inset:0;z-index:60;background:#050505f2;display:flex;flex-direction:column}
+.lb[hidden]{display:none}
+.lbbar{display:flex;justify-content:space-between;align-items:center;padding:12px max(4vw,14px);color:var(--mute)}
+.lbstage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 max(2vw,8px)}
+.lbstage img{max-width:min(92vw,1400px);max-height:100%;object-fit:contain;touch-action:pan-y;user-select:none}
+.lbnav{width:48px;height:48px;flex:none;border:1px solid #ffffff40;background:none;color:#fff;font-size:20px;cursor:pointer}
+.lbnav:hover{background:#fff;color:#000}
+.lbstrip{display:flex;gap:8px;justify-content:center;padding:12px;overflow-x:auto}
+.lbstrip button{flex:none;width:64px;height:64px;padding:0;border:2px solid transparent;background:none;cursor:pointer;opacity:.6}
+.lbstrip button[aria-current=true]{border-color:var(--red2);opacity:1}
+.lbstrip img{width:100%;height:100%;object-fit:cover}
+@media(max-width:600px){.lbnav{position:absolute;bottom:96px}#lbPrev{left:14px}#lbNext{right:14px}}
+/* textures: velvet on the dark ground, wood on the studio band */
+body{background:var(--bg) url(media/tex-velvet.png) repeat;background-size:512px}
+.studio{background:var(--bg2) url(media/tex-wood.png) repeat;background-size:512px}
+.contact{background:var(--red) url(media/tex-velvet.png) repeat;background-size:512px}
+
+
+
+
+/* contact */
+.contact{background:var(--red);color:#151515}
+.contact .cgrid{border-top-color:rgba(21,21,21,.35)!important}.contact a{color:#151515}
+.contact .big{font-size:clamp(48px,10vw,150px)}
+.cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:48px;border-top:1px solid #ffffff60;padding-top:28px}
+.cgrid small{display:block;font-size:16px;opacity:.8;margin-bottom:4px}
+.cgrid a,.cgrid span{font-size:clamp(18px,1.6vw,22px);font-weight:400;overflow-wrap:anywhere}
+@media(max-width:860px){.cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px;padding:28px max(5vw,16px);font-size:16px;color:var(--mute)}
+footer .flogo{width:96px;height:auto}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.line>span{transform:none}}
+
+/* glass frame for "In the booth" only: a frosted panel over a blurred still of the clip */
+.film{position:relative;overflow:hidden;isolation:isolate}
+.film::before{content:"";position:absolute;inset:-60px;z-index:-1;background:url(media/poster.jpg) center/cover;filter:blur(34px) saturate(.8) brightness(.45);transform:scale(1.08)}
+.film>.wrap{max-width:1360px;border-radius:34px;padding:clamp(22px,4vw,56px);background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04));-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 30px 80px -34px rgba(0,0,0,.85)}
+.film video{border-radius:22px}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.film>.wrap{background:rgba(24,22,22,.85)}}
+
+/* ===== hero frame: a bone-white frame with a tab at the top and a notch at the bottom ===== */
+:root{--frame:#bfa98a;--fr:clamp(10px,1.3vw,16px);--nr:22px}
+.hero{display:block;min-height:auto;padding:var(--fr);margin:var(--fr) var(--fr) 0;background:var(--frame);border-radius:calc(30px + var(--fr));overflow:visible}
+.hero::after{display:none}
+.hero-in{position:relative;isolation:isolate;min-height:calc(100svh - 4*var(--fr));border-radius:30px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:110px clamp(20px,4vw,56px) clamp(56px,7vh,80px)}
+.hero-in video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.hero-in::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0b0b0b99 0%,#0b0b0b33 34%,#0b0b0bc4 58%,#0b0b0bf4 82%)}
+.hero .sub p{text-shadow:0 1px 12px #000c}
+.hero .sub p.en{font-size:.9em;opacity:.85}
+@media(max-width:700px){.hero-in::after{background:linear-gradient(180deg,#0b0b0b99 0%,#0b0b0b40 28%,#0b0b0bd8 48%,#0b0b0bf6 70%)}}
+/* tab and notch: frame-coloured shapes with concave corners cut by radial gradients */
+.htab,.hnotch{position:absolute;left:50%;transform:translateX(-50%);background:var(--frame);color:#151515;z-index:3;text-decoration:none}
+.htab{top:0;display:flex;align-items:center;gap:10px;padding:8px 30px 14px;border-radius:0 0 var(--nr) var(--nr);font:400 clamp(18px,1.7vw,24px)/1 Anton,sans-serif;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+.htab img{width:34px;height:34px;border-radius:50%;background:#151515}
+.hnotch{bottom:0;display:grid;place-items:center;width:84px;height:46px;border-radius:var(--nr) var(--nr) 0 0}
+.hnotch svg{width:22px;height:22px;transition:transform .3s}.hnotch:hover svg{transform:translateY(3px)}
+.htab::before,.htab::after,.hnotch::before,.hnotch::after{content:"";position:absolute;width:var(--nr);height:var(--nr)}
+.htab::before{top:0;right:100%;background:radial-gradient(circle at 0 100%,transparent var(--nr),var(--frame) calc(var(--nr) + .5px))}
+.htab::after{top:0;left:100%;background:radial-gradient(circle at 100% 100%,transparent var(--nr),var(--frame) calc(var(--nr) + .5px))}
+.hnotch::before{bottom:0;right:100%;background:radial-gradient(circle at 0 0,transparent var(--nr),var(--frame) calc(var(--nr) + .5px))}
+.hnotch::after{bottom:0;left:100%;background:radial-gradient(circle at 100% 0,transparent var(--nr),var(--frame) calc(var(--nr) + .5px))}
+/* navigation inside the frame */
+.hnav{position:absolute;inset:18px clamp(16px,2.4vw,32px) auto;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:2}
+.hnav .hl,.hnav .hr{display:flex;align-items:center;gap:clamp(4px,1vw,14px)}
+.hnav a{color:#fff;text-decoration:none;font-size:17px;padding:7px 16px;border-radius:999px;transition:background .2s,color .2s}
+.hnav .hl a:hover,.hnav .hr>a:not(.hcta):not(.hico):hover{background:#ffffff26}
+.hnav a.on{background:var(--frame);color:#151515}
+.hico{display:grid;place-items:center;width:40px;height:40px;padding:0!important;background:var(--frame);color:#151515!important}
+.hico svg{width:19px;height:19px}
+.hcta{display:inline-flex;align-items:center;gap:12px;background:var(--frame);color:#151515!important;padding:4px 4px 4px 18px!important;font-weight:400}
+.hcta span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--red);color:#151515}
+.hcta svg{width:16px;height:16px}
+.hmenu{display:none;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:var(--frame);color:#151515;font:400 17px Kanit,sans-serif;cursor:pointer}
+.hbody .sub{align-items:flex-end}
+.hbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.pill{display:inline-flex;align-items:center;min-height:50px;padding:0 26px;border-radius:999px;border:1px solid #ffffff80;color:#fff;text-decoration:none;font-weight:400;transition:background .2s,color .2s}
+.pill:hover{background:#ffffff1f}
+.pill.light{background:var(--frame);border-color:var(--frame);color:#151515}.pill.light:hover{background:#fff}
+header{transition:transform .45s cubic-bezier(.2,.7,.1,1),opacity .3s}
+body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
+@media(max-width:1000px){.hnav .hl a:not(.on),.hnav .hr>a:not(.hcta):not(.hico){display:none}}
+@media(max-width:700px){
+  .hnav{top:auto;bottom:auto;inset:12px 12px auto}.hnav .hl{display:none}.hnav .hr{margin-left:auto}.hcta{display:none!important}.hmenu{display:inline-flex;align-items:center}
+  .htab{left:16px;transform:none;padding:8px 16px 12px;font-size:17px;border-radius:0 0 18px 18px}.htab img{width:28px;height:28px}
+  .hero-in{padding-top:90px}
+}
+@media(prefers-reduced-motion:reduce){header{transition:none}}
+
+
+/* hero: the brand roundel in place of the wordmark */
+.hbody{flex:1;display:flex;flex-direction:column}
+.hlogo{margin:calc(-1 * clamp(26px,5vh,46px)) auto auto;line-height:0;text-align:center}
+.hlogo img{width:clamp(220px,min(36vw,52svh),500px);height:auto;filter:drop-shadow(0 18px 40px rgba(0,0,0,.6));animation:logoIn 1.1s cubic-bezier(.2,.7,.1,1) both}
+@keyframes logoIn{from{opacity:0;transform:scale(.94) translateY(14px)}}
+@media(prefers-reduced-motion:reduce){.hlogo img{animation:none}}
+/* facts + reviews */
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 0 36px}
+.facts>div{padding:22px 24px 22px 0}.facts>div+div{padding-left:24px;border-left:1px solid var(--line)}
+.facts b{display:block;font:400 clamp(34px,4vw,54px)/1 Anton,Kanit,sans-serif;color:var(--red);letter-spacing:.01em}
+.facts b.th{font:600 clamp(28px,3.2vw,42px)/1.15 Kanit,sans-serif}
+.facts small{font:500 19px Kanit,sans-serif;color:var(--ink)}
+.facts p{margin:10px 0 0;color:var(--mute);font-size:17px;max-width:34ch}
+@media(max-width:760px){.facts{grid-template-columns:minmax(0,1fr)}.facts>div+div{padding-left:0;border-left:0;border-top:1px solid var(--line)}}
+.gbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;padding:22px 24px;border:1px solid var(--line);border-radius:22px;background:rgba(191,169,138,.07);margin-bottom:40px}
+.gl{display:flex;align-items:center;gap:14px}.gl svg{width:34px;height:34px;color:var(--red);flex:none}
+.gl b{display:block;font-weight:500;font-size:19px}.gl span{color:var(--mute);font-size:16px}
+.gbar .row{display:flex;flex-wrap:wrap;gap:10px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:40px}
+.rsplit{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start}
+@media(max-width:860px){.rsplit{grid-template-columns:minmax(0,1fr)}}
+.rh{font-weight:500;font-size:20px;margin:0 0 18px}
+.rlist{display:grid;gap:14px}
+.rcard{border:1px solid var(--line);border-radius:18px;padding:18px 20px;background:var(--bg2)}
+.rcard .rt{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.rcard .rn{font-weight:500}.rcard .rd{color:var(--mute);font-size:15px}
+.rcard .rr{color:var(--red);letter-spacing:2px;font-size:17px;margin:4px 0 8px}.rcard .rr i{color:#4a4744;font-style:normal}
+.rcard p{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.rcard .rp{display:inline-block;margin-top:10px;font-size:15px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.rform{max-width:none;border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,28px)}
+.stars{display:inline-flex;flex-direction:row-reverse;gap:4px}
+.stars input{position:absolute;opacity:0;width:1px;height:1px}
+.stars label{font-size:34px;line-height:1;color:#4a4744;cursor:pointer;padding:2px;transition:color .15s}
+.stars label:hover,.stars label:hover~label,.stars input:checked~label{color:var(--red)}
+.stars input:focus-visible+label{outline:2px solid var(--red);outline-offset:2px;border-radius:6px}
+.hero .sub p.en{margin-top:8px;font-size:.86em;opacity:.72;letter-spacing:.01em}
+.about-h{align-items:flex-end}
+.about-txt{max-width:560px}
+.about-txt p{margin:0;font-size:clamp(19px,1.8vw,24px);line-height:1.6}
+.about-txt p.en{margin-top:12px;font-size:clamp(16px,1.3vw,18px);color:var(--mute)}
+.collage{position:relative;width:100%;aspect-ratio:1200/660}
+.collage::before{content:"";position:absolute;left:-6vw;right:-6vw;top:0;height:34%;background:linear-gradient(180deg,#1d1a16,#15130f);z-index:0;border-radius:0}
+.cl{position:absolute;left:calc(var(--x)/12*1%);top:calc(var(--y)/6.6*1%);width:calc(var(--w)/12*1%);height:calc(var(--h)/6.6*1%);padding:0;border:0;background:#111;cursor:zoom-in;overflow:hidden;z-index:var(--z,1);box-shadow:0 18px 40px -18px rgba(0,0,0,.9);transition:transform .5s cubic-bezier(.2,.7,.1,1),box-shadow .5s}
+.cl img{width:100%;height:100%;object-fit:cover}
+@media(hover:hover){.cl:hover{transform:translateY(-6px) scale(1.02);z-index:9;box-shadow:0 26px 50px -18px rgba(0,0,0,.95)}}
+.cl .gcount{position:absolute;right:8px;bottom:8px}
+@media(max-width:760px){.collage{aspect-ratio:360/430}.collage::before{height:40%}
+ .cl{left:calc(var(--mx)/3.6*1%);top:calc(var(--my)/4.3*1%);width:calc(var(--mw)/3.6*1%);height:calc(var(--mh)/4.3*1%)}}
+/* about: three overlapping pills */
+.ab-stage{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+.ab-pill{position:relative;display:block;aspect-ratio:.68;border-radius:999px;overflow:hidden;border:0;padding:0;margin:0}
+.ab-stage>.ab-pill{width:114%}.ab-stage>.ab-last{justify-self:end}
+.ab-stage>.ab-pill:nth-child(1){z-index:3}.ab-stage>.ab-pill:nth-child(2){z-index:2}.ab-last{z-index:1}
+.ab-text{background:var(--red);color:#151515;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12% 10%;box-shadow:12px 0 40px -18px rgba(0,0,0,.8)}
+.ab-text h2{font:400 clamp(52px,7.2vw,104px)/.9 Anton,sans-serif;text-transform:uppercase;margin:6% 0 10%;letter-spacing:.01em}
+.ab-logo{width:clamp(44px,4.6vw,64px);height:auto;border-radius:50%;filter:brightness(0);opacity:.85}
+.ab-btn{display:inline-flex;align-items:center;min-height:50px;padding:0 28px;border-radius:999px;background:#151515;color:var(--ink);text-decoration:none;font:500 17px Kanit,sans-serif}
+.ab-btn:hover{background:#2a2826}
+.ab-arc{position:absolute;left:6%;top:4%;width:88%;height:auto;overflow:visible;pointer-events:none}
+.ab-arc text{font:500 13px/1 Kanit,sans-serif;letter-spacing:.2em;fill:currentColor}
+.ab-arc-b{top:auto;bottom:5%;color:#fff;left:15%;width:80%}
+.ab-img{cursor:zoom-in;background:#111;box-shadow:12px 0 40px -18px rgba(0,0,0,.8)}
+.ab-img img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.1,1)}
+@media(hover:hover){.ab-img:hover img{transform:scale(1.05)}}
+.ab-stage>.ab-img:nth-child(2) img{object-position:62% 50%}
+.ab-last img{object-position:58% 50%}
+.ab-last::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 35%,transparent 70%,rgba(0,0,0,.5))}
+.ab-over{position:absolute;left:12%;right:0;top:12%;z-index:2;text-align:center;color:#fff;line-height:.9}
+.ab-over b{display:block;font:400 clamp(48px,6vw,88px)/.9 Anton,sans-serif}
+.ab-over small{font:400 clamp(20px,2vw,28px) Anton,sans-serif;text-transform:uppercase;letter-spacing:.12em}
+.ab-arc-b{z-index:2}
+.ab-amp i{font-style:normal;transform:rotate(-45deg)}
+.ab-amp{position:absolute;left:calc(35.7% - 34px);top:50%;z-index:5;width:68px;height:68px;transform:translateY(-50%) rotate(45deg);border-radius:18px;background:#151515;display:grid;place-items:center;color:var(--red);font:400 30px Anton,sans-serif}
+.ab-row{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr) auto;gap:clamp(20px,4vw,56px);align-items:center;margin-top:clamp(36px,5vw,64px);padding-top:28px;border-top:1px solid var(--line)}
+.ab-k{margin:0;font:400 clamp(24px,2.4vw,34px)/1.15 Kanit,sans-serif}
+.ab-p p{margin:0;font-size:clamp(17px,1.4vw,19px);line-height:1.65}
+.ab-p p.en{margin-top:10px;color:var(--mute);font-size:clamp(15px,1.2vw,17px)}
+.ab-go{display:grid;place-items:center;width:76px;height:46px;border-radius:999px;border:1px solid var(--line);color:var(--ink)}
+.ab-go svg{width:26px;height:26px}.ab-go:hover{background:#2a2826}
+@media(max-width:760px){
+  .ab-stage{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ab-stage>.ab-pill.ab-text{grid-column:1/-1;width:100%;aspect-ratio:1.25;border-radius:48px;padding:14% 8% 8%}
+  .ab-stage>.ab-pill:nth-child(2),.ab-last{margin-top:-8%}
+  .ab-text .ab-arc{width:64%;left:18%;top:5%}.ab-text .ab-logo{display:none}.ab-text h2{margin:14% 0 6%;font-size:56px}
+  .ab-amp{left:calc(50% - 28px);top:auto;bottom:28%;width:56px;height:56px;transform:rotate(45deg);font-size:24px}
+  .ab-row{grid-template-columns:1fr auto}.ab-p{grid-column:1/-1;grid-row:2}
+}
+/* shop: banner + category arches */
+.sbanner{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);min-height:clamp(380px,36vw,480px);border-radius:28px;overflow:hidden;background:#151413;border:1px solid var(--line);text-decoration:none;color:var(--ink);isolation:isolate}
+.sb-txt{position:relative;z-index:2;padding:clamp(26px,4vw,54px);display:flex;flex-direction:column;justify-content:center;gap:16px}
+.sb-txt .big{font-size:clamp(64px,9vw,128px)}
+.sb-txt .lead{margin:0;max-width:40ch}
+.shop-cta{display:inline-flex;align-items:center;gap:14px;align-self:flex-start;min-height:62px;padding:0 14px 0 30px;border-radius:999px;background:var(--red);color:#151515;font:600 clamp(18px,1.6vw,21px) Kanit,sans-serif;box-shadow:none;transition:transform .25s,background .25s}
+.shop-cta svg{width:42px;height:42px;padding:9px;border-radius:50%;background:#151515;color:var(--red);transition:transform .25s}
+.sbanner:hover .shop-cta{background:var(--red2)}.sbanner:hover .shop-cta svg{transform:translateX(4px)}
+.sb-steps{list-style:none;display:flex;flex-wrap:wrap;gap:8px 18px;margin:4px 0 0;padding:0;color:var(--mute);font-size:15px}
+.sb-steps li{display:flex;align-items:center;gap:8px}.sb-steps b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1px solid var(--red);color:var(--red);font-size:13px;font-weight:600}
+.sb-img{position:absolute;inset:0 0 0 38%;clip-path:polygon(14% 0,100% 0,100% 100%,0 100%)}
+.sb-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 1.4s ease,transform 6s ease;transform:scale(1.04)}
+.sb-img img.off{opacity:0;transform:scale(1)}
+.sb-img::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(21,20,19,.55),transparent 40%)}
+@media(max-width:820px){.sbanner{grid-template-columns:1fr;min-height:0}.sb-img{position:relative;inset:auto;height:220px;clip-path:polygon(0 14%,100% 0,100% 100%,0 100%);order:-1}.sb-img::after{background:linear-gradient(0deg,rgba(21,20,19,.6),transparent 50%)}}
+.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2vw,26px);margin-top:clamp(24px,3vw,40px)}
+@media(max-width:900px){.cats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cat{display:block;text-decoration:none;color:var(--ink)}
+.arch{position:relative;aspect-ratio:4/4.6;border-radius:999px 999px 16px 16px;overflow:hidden;background:#111}
+.arch img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 1.1s ease,transform 1.2s ease}
+.arch img.off{opacity:0}
+.cat:hover .arch img:not(.off){transform:scale(1.05)}
+.cb{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:14px 2px 0}
+.cb h3{font:400 clamp(24px,2.4vw,34px)/1 Anton,Kanit,sans-serif;margin:0 0 6px;letter-spacing:.01em}
+.cb p{margin:0;color:var(--mute);font-size:15px;line-height:1.4}
+.go{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:1px solid #4a4642;font-size:20px;transition:background .25s,color .25s,border-color .25s}
+.cat:hover .go{background:var(--red);border-color:var(--red);color:#151515}
+@media(max-width:560px){.cb{flex-direction:column;align-items:flex-start}.go{width:40px;height:40px}}
+.flabel{font-size:16px;color:var(--mute)}
+.drop{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:110px;border:1.5px dashed #ffffff40;border-radius:16px;padding:14px;cursor:pointer}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}.drop:focus-within{outline:2px solid var(--red);outline-offset:3px}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.thumbs:empty{display:none}
+.thumbs .th{position:relative;width:84px;height:84px;border-radius:12px;overflow:hidden;background:#000}
+.thumbs .th img{width:100%;height:100%;object-fit:cover}
+.thumbs .th button{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:#000c;color:#fff;font-size:18px;line-height:1;cursor:pointer}
+/* inside: tilted carousel */
+.car{position:relative;background:linear-gradient(180deg,#2a2520,#1a1714);border:1px solid #3a332b;border-radius:32px;padding:clamp(26px,4vw,48px) 0 clamp(24px,3vw,36px);overflow:hidden;text-align:center}
+.car-h{font-size:clamp(46px,7vw,104px);margin:0 0 clamp(14px,2vw,26px);text-align:center}
+.car-stage{position:relative}
+.car .igrid{display:block;position:relative;height:calc(var(--cw)*1.3 + 24px);perspective:1400px;--cw:clamp(210px,25vw,340px);touch-action:pan-y;user-select:none}
+.car .igrid figure{position:absolute;left:50%;top:12px;width:var(--cw);height:calc(var(--cw)*1.3);margin:0 0 0 calc(var(--cw)/-2);border-radius:26px;overflow:hidden;background:#111;box-shadow:0 30px 50px -24px rgba(0,0,0,.85);transition:transform .7s cubic-bezier(.2,.7,.1,1),opacity .7s,filter .7s;cursor:pointer;grid-column:auto;grid-row:auto}
+.car .igrid figure.c{cursor:zoom-in}
+.car .igrid figure img{transition:none}
+.car-nav{position:absolute;top:50%;z-index:40;transform:translateY(-50%);width:54px;height:54px;border-radius:50%;border:0;background:#efe9df;color:#151515;font-size:28px;line-height:1;cursor:pointer;box-shadow:0 8px 20px -8px #000}
+#carPrev{left:clamp(10px,3vw,40px)}#carNext{right:clamp(10px,3vw,40px)}
+.car-all{margin-top:clamp(14px,2vw,22px);min-height:52px;padding:0 30px;border-radius:999px;border:0;background:#efe9df;color:#151515;font:500 17px Kanit,sans-serif;cursor:pointer}
+.car-all span{margin-left:8px}
+@media(max-width:700px){.car .igrid{--cw:58vw}.car-nav{width:44px;height:44px;font-size:22px}}
+/* inside: editorial facts card */
+.ew{--cr:#bfa98a;margin-top:clamp(28px,4vw,48px);background:var(--cr);color:#151515;border-radius:30px;padding:0 0 22px;overflow:hidden}
+.ew-top{display:flex;justify-content:center;padding:14px 18px 12px}
+.ew-stamp{width:70px;height:70px;animation:ewspin 30s linear infinite}
+.ew-stamp text{font:500 9.6px Kanit,sans-serif;letter-spacing:.14em;fill:#151515}
+@keyframes ewspin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.ew-stamp{animation:none}}
+.ew-row{display:flex;justify-content:space-between;gap:8px;font:500 11px Kanit,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.ew-logo{width:52px;height:52px;border-radius:50%;filter:brightness(0);opacity:.85}
+.ew-img{position:relative;margin:0 14px;height:clamp(260px,36vw,500px);border-radius:24px;overflow:hidden;background:#111}
+.ew-img>img{width:100%;height:100%;object-fit:cover;object-position:50% 78%}
+.ew-tab{position:absolute;background:var(--cr);font:500 11px/1.5 Kanit,sans-serif;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center}
+.ew-tab.t{top:0;left:30%;right:30%;height:48px;border-radius:0 0 26px 26px;font-size:13px;letter-spacing:.06em;text-transform:none}
+.ew-tab.bl,.ew-tab.br{bottom:0;width:24%;height:58px;flex-direction:column;align-items:flex-start;padding:8px 16px;gap:2px}
+.ew-tab.bl{left:0;border-radius:0 26px 0 0}.ew-tab.br{right:0;border-radius:26px 0 0 0;align-items:flex-end}
+.ew .bar{display:inline-block;width:56px;height:10px;vertical-align:middle;background:repeating-linear-gradient(90deg,#151515 0 1px,transparent 1px 3px,#151515 3px 5px,transparent 5px 6px,#151515 6px 7px,transparent 7px 9px)}
+.ew-bottom{padding:clamp(18px,3vw,30px) 18px 0}
+.ew-num{list-style:none;margin:0;padding:18px 0 0;display:flex;flex-direction:column;gap:14px;font:500 11px Kanit,sans-serif;color:#5b554d}.ew-num.r{align-items:flex-end}
+.ew-mid{text-align:center}
+.ew-arc{width:min(560px,90%);height:auto;display:block;margin:6px auto -8px;overflow:visible}
+.ew-arc text{font:500 13px Kanit,sans-serif;letter-spacing:.14em;fill:#151515}
+.ew-title{margin:0;font:400 clamp(48px,8.5vw,128px)/.95 Anton,sans-serif;letter-spacing:.02em}
+.ew-title{margin-bottom:clamp(14px,2vw,24px)}
+.ew .facts{border-color:#00000030;margin:0 auto;max-width:980px;text-align:left}
+.ew .facts>div+div{border-left-color:#00000030;border-top-color:#00000030}
+.ew .facts b{color:#151515}.ew .facts small{color:#151515}.ew .facts p{color:#2a2520}
+.ew-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 0;font:500 11px Kanit,sans-serif;letter-spacing:.14em}
+@media(max-width:760px){.ew-top{grid-template-columns:56px 1fr 56px}.ew-top .ew-row{display:none}.ew-stamp{width:54px;height:54px}.ew-logo{justify-self:center}
+  .ew-tab.t{left:12%;right:12%;font-size:12px}.ew-tab.bl,.ew-tab.br{width:40%;font-size:10px}.ew-bottom{grid-template-columns:22px minmax(0,1fr) 22px;padding:8px 8px 0}.ew-foot span:nth-child(3){display:none}}
+/* inside: big title over one large photo */
+.ins{position:relative}
+.ins-h .line{padding-top:.08em}
+.ins-h{position:relative;line-height:1;z-index:2;margin:0 0 calc(-.34 * clamp(60px,11.2vw,168px));text-align:center;font-size:clamp(60px,11.2vw,168px);color:var(--red);white-space:nowrap;pointer-events:none}
+.ins-img{position:relative;height:clamp(360px,46vw,640px);border-radius:24px;overflow:hidden;background:#111;touch-action:pan-y}
+.ins-img{cursor:zoom-in}
+.ins-img>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease,transform 6s ease;transform:scale(1.03)}
+.ins-img>img.on{opacity:1;transform:scale(1)}
+.ins-img::after{content:"";position:absolute;inset:0;background:linear-gradient(200deg,rgba(0,0,0,.7),transparent 42%,transparent 70%,rgba(0,0,0,.55));pointer-events:none}
+.ins-d{position:absolute;z-index:2;top:clamp(60px,7vw,100px);right:clamp(120px,12vw,170px);max-width:32ch;margin:0;text-align:right;font-style:italic;font-size:clamp(15px,1.4vw,19px);line-height:1.5;color:#fff;text-shadow:0 1px 10px #000a;background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:10px 16px;border-radius:14px}
+.ins-badge{position:absolute;z-index:3;top:clamp(28px,4vw,56px);right:clamp(16px,2.4vw,34px);width:clamp(88px,8vw,114px);height:clamp(88px,8vw,114px);border-radius:50%;border:0;background:#f4efe7;color:#151515;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 26px -10px #000}
+.ins-badge svg{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);animation:insspin 22s linear infinite}
+.ins-badge text{font:500 9px Kanit,sans-serif;letter-spacing:.15em;fill:#151515}
+.ins-badge span{font-size:clamp(24px,2.4vw,32px);color:#7d6849;transition:transform .3s}.ins-badge:hover span{transform:translate(3px,-3px)}
+@keyframes insspin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.ins-badge svg{animation:none}}
+.ins-bar{position:absolute;z-index:2;left:20px;right:20px;bottom:18px;display:flex;justify-content:space-between;align-items:center;color:#fff;font:500 15px Kanit,sans-serif;letter-spacing:.08em}
+.ins-bar div{display:flex;gap:8px}.ins-bar button{width:62px;height:42px;border-radius:999px;border:1px solid #ffffff70;background:#0006;color:#fff;font-size:22px;cursor:pointer}.ins-bar button:hover{background:#000a}
+@media(max-width:700px){.ins-img{height:420px}.ins-d{top:auto;bottom:70px;right:16px;left:16px;max-width:none;font-size:15px}.ins-h{white-space:normal;font-size:17vw;margin-bottom:-5vw}}
+/* detail card: see-through glass frame */
+.ew{background:linear-gradient(160deg,rgba(191,169,138,.16),rgba(191,169,138,.05));border:1px solid rgba(191,169,138,.45);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 30px 60px -30px #000}
+.ew-logo{filter:none;opacity:1}
+.ew-tab.t{background:rgba(20,18,16,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#f4efe7;border:1px solid rgba(191,169,138,.4);border-top:0}
+.ew-title{color:var(--red)}
+.ew .facts{border-color:rgba(191,169,138,.35)}.ew .facts>div+div{border-left-color:rgba(191,169,138,.35);border-top-color:rgba(191,169,138,.35)}
+.ew .facts b{color:var(--red)}.ew .facts small{color:var(--ink)}.ew .facts p{color:var(--mute)}
+/* about: oval frame around the heading only */
+.ab-k{justify-self:start;align-self:center;border:1.5px solid var(--red);border-radius:999px;padding:.5em 1.3em .55em;text-align:center;white-space:nowrap;font-size:clamp(20px,2vw,28px)!important}
+</style>
+<link rel="stylesheet" href="ui-buttons.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="sb.js"></script>
+</head>
+<body class="at-hero">
+
+<div id="loader" aria-hidden="true">
+  <img src="media/logo.png" alt="" width="220" height="220">
+  <div id="count">000</div>
+</div>
+
+
+
+<header>
+  <a class="brand" href="#top"><img src="media/logo-180.png" alt="" width="40" height="40">Art of Chopper</a>
+  <nav class="top" aria-label="เมนูหลัก">
+    <a href="#inside">หน้าร้าน</a>
+    <a href="#about">About us</a>
+    <a href="#studio">ลองลาย 3D</a>
+    <a href="#film">วิดีโอ</a>
+    <a href="#reviews">รีวิว</a>
+    <a href="#shop">Shop</a>
+    <a class="btn solid" href="#quote">Contact</a>
+    <button class="btn" id="menuBtn" aria-expanded="false" aria-controls="menu">เมนู</button>
+  </nav>
+</header>
+<div id="menu" aria-hidden="true">
+  <button class="btn" id="menuClose">ปิด</button>
+  <a href="#inside">หน้าร้าน</a><a href="#about">About us</a><a href="#studio">ลองลาย 3D</a><a href="#film">วิดีโอ</a><a href="#reviews">รีวิว</a><a href="#shop">Shop</a><a href="#quote">Contact</a>
+</div>
+
+<main id="top">
+<section class="hero" aria-label="Art of Chopper">
+ <div class="hero-in">
+  <video autoplay muted loop playsinline poster="media/poster.jpg" aria-hidden="true"><source src="media/process.mp4" type="video/mp4"></video>
+  <nav class="hnav" aria-label="เมนูหน้าแรก">
+    <div class="hl"><a class="on" href="#top">หน้าแรก</a><a href="#inside">หน้าร้าน</a><a href="#about">About us</a></div>
+    <div class="hr"><a href="#studio">ลองลาย 3D</a><a href="#shop">Shop</a>
+      <a class="hico" href="https://line.me/R/ti/p/%40521vtynt" aria-label="LINE @521vtynt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11c0-4 3.6-7 8-7s8 3 8 7-3.6 7-8 7c-.8 0-1.6-.1-2.3-.3L6 19.5l.9-3C5.1 15.2 4 13.2 4 11z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></a>
+      <a class="hcta" href="#quote">Contact<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5l2.6 3-1.6 2.2a12 12 0 0 0 7.7 7.7l2.2-1.6 3 2.6-1.3 3A15.5 15.5 0 0 1 3.6 4.8z" fill="currentColor"/></svg></span></a>
+      <button class="hmenu" type="button" aria-controls="menu">เมนู</button></div>
+  </nav>
+  <a class="htab" href="#top" aria-label="Art of Chopper หน้าแรก"><img src="media/logo-180.png" alt="" width="34" height="34">Art of Chopper</a>
+  <div class="hbody">
+    <h1 class="hlogo"><img src="media/logo.png" alt="Art of Chopper" width="900" height="900"></h1>
+    <div class="sub">
+      <div>
+        <div class="hbtns"><a class="pill light" href="#about">เกี่ยวกับเรา</a><a class="pill" href="shop.html">สั่งซื้อหมวก</a></div></div>
+      <span class="tag">10+ YEARS · BANGKOK</span>
+    </div>
+  </div>
+  <a class="hnotch" href="#inside" aria-label="เลื่อนลงไปส่วนถัดไป"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+ </div>
+</section>
+
+<section class="band" id="inside" aria-labelledby="inside-h">
+  <div class="wrap">
+    <div class="ins reveal">
+      <h2 class="big ins-h" id="inside-h"><span class="line"><span>Inside the shop</span></span></h2>
+      <div class="ins-img" id="insImg">
+        <img class="on" alt="" src="media/s2/01.jpg"><img alt="">
+        <button class="ins-badge" type="button" id="insAll" aria-label="ดูรูปบรรยากาศร้านทั้งหมด"><svg viewBox="0 0 100 100" aria-hidden="true"><path id="insC" d="M50,50 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0" fill="none"/><text><textPath href="#insC">VIEW ALL PHOTOS · VIEW ALL PHOTOS · </textPath></text></svg><span aria-hidden="true">↗</span></button>
+        <div class="ins-bar"><span id="insN">01 / 12</span><div><button type="button" id="insPrev" aria-label="รูปก่อนหน้า">‹</button><button type="button" id="insNext" aria-label="รูปถัดไป">›</button></div></div>
+      </div>
+      <div class="igrid" hidden>
+      <figure class="i-big" aria-label="ดูภาพเต็ม: บรรยากาศภายในร้าน Art of Chopper"><img src="media/s2/01-t.jpg" alt="บรรยากาศภายในร้าน Art of Chopper" loading="lazy" width="1365" height="768"></figure>
+      <figure class="i-tall" aria-label="ดูภาพเต็ม: มุมโชว์หมวกและของสะสมในร้าน"><img src="media/s2/02-t.jpg" alt="มุมโชว์หมวกและของสะสมในร้าน" loading="lazy" width="672" height="1195"></figure>
+      <figure class="i-tall" aria-label="ดูภาพเต็ม: ผนังร้านกับชั้นวางหมวก"><img src="media/s2/03-t.jpg" alt="ผนังร้านกับชั้นวางหมวก" loading="lazy" width="672" height="1195"></figure>
+      <figure class="i-wide" aria-label="ดูภาพเต็ม: ชั้นวางหมวกที่พ่นลายแล้วกับรถในร้าน"><img src="media/s2/04-t.jpg" alt="ชั้นวางหมวกที่พ่นลายแล้วกับรถในร้าน" loading="lazy" width="1600" height="900"></figure>
+      <figure class="i-wide" aria-label="ดูภาพเต็ม: หมวกงานแอร์บรัชบนชั้นวาง"><img src="media/s2/05-t.jpg" alt="หมวกงานแอร์บรัชบนชั้นวาง" loading="lazy" width="1600" height="900"></figure>
+      <figure class="i-tall" aria-label="ดูภาพเต็ม: ทางเข้าและชั้นวางหมวกในร้าน"><img src="media/s2/06-t.jpg" alt="ทางเข้าและชั้นวางหมวกในร้าน" loading="lazy" width="576" height="1024"></figure>
+      <figure class="i-tall" aria-label="ดูภาพเต็ม: งานพ่นสีบนหมวกและถังในร้าน"><img src="media/s2/07-t.jpg" alt="งานพ่นสีบนหมวกและถังในร้าน" loading="lazy" width="554" height="739"></figure>
+      <figure class="i-wide" aria-label="ดูภาพเต็ม: หมวกงานสีเกล็ดบนชั้นวาง"><img src="media/s2/08-t.jpg" alt="หมวกงานสีเกล็ดบนชั้นวาง" loading="lazy" width="1600" height="900"></figure>
+      <figure class="i-wide" aria-label="ดูภาพเต็ม: หมวกลายภาพเหมือนบนชั้นไม้"><img src="media/s2/09-t.jpg" alt="หมวกลายภาพเหมือนบนชั้นไม้" loading="lazy" width="1600" height="900"></figure>
+      <figure class="i-big" aria-label="ดูภาพเต็ม: หมวกลายเปลวไฟบนชั้นวาง"><img src="media/s2/10-t.jpg" alt="หมวกลายเปลวไฟบนชั้นวาง" loading="lazy" width="1600" height="900"></figure>
+      <figure class="i-tall" aria-label="ดูภาพเต็ม: ชั้นวางหมวกเต็มผนัง"><img src="media/s2/11-t.jpg" alt="ชั้นวางหมวกเต็มผนัง" loading="lazy" width="570" height="1013"></figure>
+      <figure class="i-tall" aria-label="ดูภาพเต็ม: ช่องวางหมวกไม้ในร้าน"><img src="media/s2/12-t.jpg" alt="ช่องวางหมวกไม้ในร้าน" loading="lazy" width="900" height="1600"></figure>
+      </div>
+    </div>
+
+    <div class="ew reveal">
+      <div class="ew-top" aria-hidden="true"><img class="ew-logo" src="media/logo-180.png" alt="" width="46" height="46"></div>
+      <div class="ew-img">
+        <img src="media/w2/04_1.jpg" alt="ถังน้ำมันลายมังกร งานพ่นแอร์บรัชของร้าน" loading="lazy">
+        <span class="ew-tab t">งานพ่นสีและเครื่องหนัง ทำมือทุกชิ้น <b>✦</b></span>
+      </div>
+      <div class="ew-bottom">
+                <div class="ew-mid">
+          <p class="ew-title">ART OF CHOPPER</p>
+          <div class="facts">
+      <div><b>10+ <small>ปี</small></b><p>ประสบการณ์งานพ่นสีแอร์บรัช คัสตอมเพ้นท์ และงานเครื่องหนัง</p></div>
+      <div><b class="th">หน้าร้าน</b><p>เข้ามาดูชิ้นงานจริงและปรึกษาลายกับช่างได้ จันทร์–ศุกร์ 13:00–19:00 น.</p></div>
+      <div><b class="th">งานฝีมือ</b><p>ช่างของร้านลงมือเองทุกชิ้น ทั้งงานพ่นสีและงานหนังแท้ เลือกใช้เทคนิคให้เข้ากับแต่ละงาน</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="band" id="about" aria-labelledby="about-h">
+  <div class="wrap">
+    <div class="ab-stage reveal">
+      <div class="ab-pill ab-text">
+        <svg class="ab-arc" viewBox="0 0 300 160" aria-hidden="true"><path id="abArc1" d="M28,150 A122,122 0 0 1 272,150" fill="none"/><text><textPath href="#abArc1" startOffset="50%" text-anchor="middle">AIRBRUSH · CUSTOM PAINT · LEATHER</textPath></text></svg>
+        <img class="ab-logo" src="media/logo-180.png" alt="" width="56" height="56">
+        <h2 id="about-h">About<br>us</h2>
+        <a class="ab-btn" href="#visit">เยี่ยมชมร้าน</a>
+      </div>
+      <button class="ab-pill ab-img" type="button" data-g="4" data-k="1" aria-label="ดูภาพเต็ม: งานพ่นแอร์บรัชระยะใกล้"><img src="media/w2/05_2.jpg" alt="มือช่างกำลังพ่นแอร์บรัชบนถังน้ำมัน" loading="lazy"></button>
+      <span class="ab-amp" aria-hidden="true"><i>&amp;</i></span>
+      <button class="ab-pill ab-img ab-last" type="button" data-g="4" data-k="0" aria-label="ดูภาพเต็ม: ช่างกำลังพ่นสีในร้าน"><img src="media/w2/05_1.jpg" alt="ช่างของร้านกำลังพ่นสีด้วยแอร์บรัช" loading="lazy">
+        <span class="ab-over"><b>10+</b><small>years</small></span>
+        <svg class="ab-arc ab-arc-b" viewBox="0 0 300 160" aria-hidden="true"><path id="abArc2" d="M30,10 A122,122 0 0 0 270,10" fill="none"/><text><textPath href="#abArc2" startOffset="50%" text-anchor="middle">PAINT & LEATHER · BANGKOK</textPath></text></svg>
+      </button>
+    </div>
+    <div class="ab-row reveal">
+      <p class="ab-k" lang="en">Handmade craft art<br>for riders</p>
+      <div class="ab-p"><p>งานคราฟต์อาร์ตทำมือสำหรับคนขับขี่ที่อยากยกระดับสไตล์ของตัวเอง ทั้งงานพ่นสีแอร์บรัชและเครื่องหนังแท้ โดยช่างที่มีประสบการณ์กว่า 10 ปี พร้อมหน้าร้านให้เข้ามาชมงานจริงได้</p><p class="en" lang="en">Handmade craft art for riders who want to take their style further: airbrush paint and genuine leather goods, from craftsmen with over 10 years of experience. Visit our shop and see the work up close.</p></div>
+      <a class="ab-go" href="#shop" aria-label="ไปที่ร้านค้า"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="shop" aria-labelledby="shop-h">
+  <div class="wrap">
+    <a class="sbanner reveal" href="shop.html">
+      <div class="sb-txt">
+        <h2 class="big" id="shop-h"><span class="line"><span>Shop</span></span></h2>
+        <p class="lead">หมวกกะลา หมวกคลาสสิกเต็มใบ และเครื่องหนังจากช่างของร้าน เลือกชิ้นที่ชอบ ใส่ตะกร้า แล้วชำระเงินผ่าน QR พร้อมเพย์ได้ทันที</p>
+        <span class="shop-cta"><span>เข้าสู่หน้าร้านค้า</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <ol class="sb-steps" aria-label="ขั้นตอนการสั่งซื้อ"><li><b>1</b>เลือกสินค้า</li><li><b>2</b>ใส่ตะกร้า กรอกที่อยู่</li><li><b>3</b>สแกน QR ชำระเงิน</li></ol>
+      </div>
+      <div class="sb-img" aria-hidden="true"><img src="media/s2/04.jpg" alt="" loading="lazy"><img src="media/s2/10.jpg" alt="" loading="lazy"></div>
+    </a>
+    <div class="cats">
+      <a class="cat reveal" href="shop.html#cat=classic" data-cat="classic"><div class="arch"></div><div class="cb"><div><h3>หมวกเต็มใบ</h3><p>Classic 3/4 · แอร์บรัช สีเกล็ด พินสไตรป์</p></div><span class="go" aria-hidden="true">→</span></div></a>
+      <a class="cat reveal" href="shop.html#cat=half" data-cat="half"><div class="arch"></div><div class="cb"><div><h3>หมวกครึ่งใบ</h3><p>หมวกกะลา ลายพ่นมือทุกใบ</p></div><span class="go" aria-hidden="true">→</span></div></a>
+      <a class="cat reveal" href="shop.html#cat=bag" data-cat="bag"><div class="arch"></div><div class="cb"><div><h3>เครื่องหนัง</h3><p>กระเป๋าหนังข้างรถ งานหนังแท้</p></div><span class="go" aria-hidden="true">→</span></div></a>
+      <a class="cat reveal" href="shop.html#cups" data-cat="cups"><div class="arch"></div><div class="cb"><div><h3>แก้ว</h3><p>แก้วเก็บความเย็น งานสั่งทำ</p></div><span class="go" aria-hidden="true">→</span></div></a>
+    </div>
+  </div>
+</section>
+
+<section class="band studio" id="studio" aria-labelledby="studio-h">
+  <div class="wrap">
+    <h2 class="big reveal" id="studio-h"><span class="line"><span>Try your design</span></span></h2>
+    <p class="lead">เลือกชิ้นงานและสีพื้น แล้วอัปโหลดลายที่ต้องการมาทดลองจัดวางได้ ลากเพื่อหมุนดูรอบชิ้นงาน และใช้ล้อเมาส์หรือสองนิ้วเพื่อซูม</p>
+    <p style="margin:0 0 18px"><a class="btn solid" href="designer.html">เปิด Helmet Studio แบบเต็มจอ</a> <span class="note" style="margin-left:10px">ออกแบบสี ลาย ตัวอักษร เบอร์ และอะไหล่ แล้วบันทึกภาพทุกมุม</span></p>
+    <div class="lab">
+      <div class="stage" id="stage">
+        <div id="gl-msg">เบราว์เซอร์นี้แสดงภาพ 3D ไม่ได้ ลองเปิดด้วย Chrome หรือ Safari เวอร์ชันล่าสุดครับ</div>
+        <span class="hint">ลากไฟล์รูปมาวางที่นี่ได้</span>
+      </div>
+      <div class="panel">
+        <div><h4>ชิ้นงาน</h4>
+          <div class="seg" id="prod">
+            <button aria-pressed="true" data-p="full">หมวกเต็มใบ</button>
+            <button aria-pressed="false" data-p="half">หมวกครึ่งใบ</button>
+            <button aria-pressed="false" data-p="cup">แก้วเก็บความเย็น</button>
+          </div></div>
+        <div><h4>สีพื้น</h4>
+          <div class="sw" id="sw"><label>สีอื่น <input type="color" id="pick" value="#0f0f0f" aria-label="เลือกสีพื้นเอง"></label></div></div>
+        <div><h4>ผิวงาน</h4>
+          <div class="seg" id="fin">
+            <button aria-pressed="false" data-f="gloss">เงา</button>
+            <button aria-pressed="true" data-f="matte">ด้าน</button>
+            <button aria-pressed="false" data-f="candy">แคนดี้/มุก</button>
+          </div></div>
+        <div><h4>ลาย</h4>
+          <label class="up" id="upl"><input type="file" id="file" accept="image/*"><span>＋</span><span id="upname">อัปโหลดลายที่ต้องการ (แนะนำไฟล์ PNG พื้นหลังโปร่งใส)</span></label>
+          <div id="adj" style="display:none;margin-top:14px">
+            <div class="rng"><span>หมุนตำแหน่ง</span><input type="range" id="ru" min="0" max="1" step="0.005" value="0.5"></div>
+            <div class="rng"><span>สูง/ต่ำ</span><input type="range" id="rv" min="0.15" max="0.85" step="0.005" value="0.42"></div>
+            <div class="rng"><span>ขนาด</span><input type="range" id="rs" min="0.1" max="0.9" step="0.01" value="0.34"></div>
+            <div class="row" style="margin-top:8px"><button class="btn" id="rm" style="min-height:44px">เอาลายออก</button></div>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn" id="spin" aria-pressed="true">หยุดหมุน</button>
+          <button class="btn solid" id="use">ใช้แบบนี้ติดต่อร้าน</button>
+        </div>
+        <p class="note" style="margin:0">ภาพนี้เป็นการจำลองเพื่อให้เห็นโทนสีและตำแหน่งลายโดยประมาณ งานจริงพ่นด้วยมือ รายละเอียดจึงอาจแตกต่างจากภาพจำลอง</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band film" id="film" aria-labelledby="film-h">
+  <div class="wrap">
+    <div class="head"><h2 class="big reveal" id="film-h"><span class="line"><span>In the booth</span></span></h2></div>
+    <video controls playsinline preload="metadata" poster="media/poster.jpg"><source src="media/process.mp4" type="video/mp4"></video>
+  </div>
+</section>
+
+<section class="band" id="reviews" aria-labelledby="rev-h">
+  <div class="wrap">
+    <div class="head"><h2 class="big reveal" id="rev-h"><span class="line"><span>Reviews</span></span></h2>
+      <p class="lead" style="margin:0">ความเห็นจากลูกค้าที่ใช้บริการร้าน ทั้งบน Google Maps และที่ลูกค้าเขียนไว้ในเว็บไซต์นี้</p></div>
+    <div class="gbar">
+      <div class="gl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>
+        <div><b>รีวิวบน Google Maps</b><span>อ่านรีวิวทั้งหมด หรือให้คะแนนร้านบน Google</span></div></div>
+      <div class="row"><a class="btn" href="https://maps.app.goo.gl/g8odhsqhDdQbDub4A" target="_blank" rel="noopener">อ่านรีวิวบน Google</a><a class="btn solid" href="https://maps.app.goo.gl/g8odhsqhDdQbDub4A" target="_blank" rel="noopener">เขียนรีวิวบน Google</a></div>
+    </div>
+    <div class="rgrid" id="gRev" hidden></div>
+    <div class="rsplit">
+      <div><h3 class="rh">รีวิวจากลูกค้าในเว็บไซต์</h3><div class="rlist" id="rList"><p class="note" id="rEmpty">ยังไม่มีรีวิว เป็นคนแรกที่รีวิวร้านได้เลย</p></div></div>
+      <form class="form rform" id="rf" novalidate>
+        <h3 class="rh">เขียนรีวิว</h3>
+        <fieldset class="f"><legend>คะแนน <span class="req">*</span></legend>
+          <div class="stars" id="rStars">
+            <input type="radio" name="rs" id="rs5" value="5"><label for="rs5" title="5 ดาว">★</label>
+            <input type="radio" name="rs" id="rs4" value="4"><label for="rs4" title="4 ดาว">★</label>
+            <input type="radio" name="rs" id="rs3" value="3"><label for="rs3" title="3 ดาว">★</label>
+            <input type="radio" name="rs" id="rs2" value="2"><label for="rs2" title="2 ดาว">★</label>
+            <input type="radio" name="rs" id="rs1" value="1"><label for="rs1" title="1 ดาว">★</label>
+          </div></fieldset>
+        <div class="f"><label for="r-name">ชื่อที่ต้องการแสดง <span class="req">*</span></label><input id="r-name" maxlength="40" autocomplete="nickname"></div>
+        <div class="f"><label for="r-prod">ชิ้นงานที่ใช้บริการ</label><select id="r-prod"><option value="">ไม่ระบุ</option><option>หมวกกันน็อคเต็มใบ</option><option>หมวกกันน็อคครึ่งใบ</option><option>แก้วเก็บความเย็น</option><option>ถังน้ำมัน / ชิ้นส่วนรถ</option><option>อื่นๆ</option></select></div>
+        <div class="f"><label for="r-text">ความเห็น <span class="req">*</span></label><textarea id="r-text" maxlength="600" placeholder="เล่าประสบการณ์การใช้บริการ งานสี หรือการดูแลของร้าน"></textarea></div>
+        <p class="err" id="rErr" role="alert"></p>
+        <div class="row"><button class="btn solid" type="submit" id="rSend">ส่งรีวิว</button></div>
+        <p class="note" id="rNote"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="quote" aria-labelledby="quote-h">
+  <div class="wrap">
+    <h2 class="big reveal" id="quote-h"><span class="line"><span>Contact</span></span></h2>
+    <p class="lead">รับทั้งงานพ่นสีคัสตอมและงานเครื่องหนังสั่งทำ กรุณากรอกรายละเอียดชิ้นงาน งบประมาณ และช่องทางที่สะดวกให้ติดต่อกลับ ระบบจะจัดเตรียมข้อความสำหรับส่งถึงร้านทาง LINE หรืออีเมล</p>
+    <form class="form" id="qf" novalidate>
+      <div class="f"><label for="q-name">ชื่อ <span class="req">*</span></label><input id="q-name" autocomplete="name" required></div>
+      <div class="f"><label for="q-prod">ชิ้นงานที่ต้องการ <span class="req">*</span></label>
+        <select id="q-prod" required><option value="">เลือกชิ้นงาน</option><option>หมวกกันน็อคเต็มใบ</option><option>หมวกกันน็อคครึ่งใบ (กะลา)</option><option>แก้วเก็บความเย็น</option><option>ถังน้ำมัน / ชิ้นส่วนรถมอเตอร์ไซค์</option><option>กระเป๋าหนังข้างรถ / งานเครื่องหนัง</option><option>อื่นๆ</option></select></div>
+      <div class="f" id="q-other-w" hidden><label for="q-other">โปรดระบุชิ้นงาน <span class="req">*</span></label><input id="q-other" placeholder="เช่น บังโคลนหลัง ฝาครอบไฟหน้า กีตาร์"></div>
+      <div class="f"><label for="q-detail">ลายหรือสีที่ต้องการ</label><textarea id="q-detail" placeholder="เช่น ลายเปลวไฟสีแดงบนพื้นดำ ด้านข้างเป็นภาพเหมือนสัตว์เลี้ยง"></textarea></div>
+      <div class="f"><span class="flabel" id="q-img-l">แนบรูปตัวอย่าง (ไม่เกิน 6 รูป)</span>
+        <label class="drop" for="q-img"><input type="file" id="q-img" accept="image/*" multiple aria-labelledby="q-img-l"><span><b>+ เลือกรูป</b><br><span class="note">รูปลายที่ชอบ รูปชิ้นงาน หรือรูปรถ</span></span></label>
+        <div class="thumbs" id="q-thumbs"></div></div>
+      <div class="f"><label for="q-budget">งบประมาณ</label>
+        <select id="q-budget"><option>ยังไม่ระบุ (ขอรับคำแนะนำ)</option><option>ไม่เกิน 3,000 บาท</option><option>3,000 – 6,000 บาท</option><option>6,000 – 10,000 บาท</option><option>มากกว่า 10,000 บาท</option></select></div>
+      <fieldset class="f"><legend>ช่องทางติดต่อกลับ <span class="req">*</span></legend>
+        <div class="radios"><label><input type="radio" name="ch" value="LINE" checked> LINE</label><label><input type="radio" name="ch" value="โทรศัพท์"> โทรศัพท์</label><label><input type="radio" name="ch" value="อีเมล"> อีเมล</label></div></fieldset>
+      <div class="f"><label for="q-contact" id="q-contact-l">LINE ID <span class="req">*</span></label><input id="q-contact" required></div>
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn solid" type="submit">เตรียมข้อความ</button>
+    </form>
+    <div id="out" class="form" aria-live="polite">
+      <h3>ข้อความพร้อมส่ง</h3>
+      <p class="note" style="margin:0" id="outNote">ร้านจะได้รับข้อความเมื่อกดส่งในแอป LINE หรืออีเมล</p>
+      <pre id="msg"></pre>
+      <div class="row"><button class="btn solid" id="shareImg" type="button" hidden>ส่งข้อความพร้อมรูป</button><a class="btn solid" id="toLine" href="#">ส่งทาง LINE</a><a class="btn" id="toMail" href="#">ส่งทางอีเมล</a><button class="btn" id="copy" type="button">คัดลอกข้อความ</button></div>
+    </div>
+  </div>
+</section>
+
+
+
+<section class="band visit" id="visit" aria-labelledby="visit-h">
+  <div class="wrap vgrid">
+    <div class="map" id="map"></div>
+    <div>
+      <h2 class="big reveal" id="visit-h"><span class="line"><span>Visit</span></span></h2>
+      <p class="status" id="status"></p>
+      <table class="hours" aria-label="เวลาเปิดร้าน">
+        <tr><th scope="row">จันทร์ – ศุกร์</th><td>13:00 – 19:00 น.</td></tr>
+        <tr><th scope="row">เสาร์ – อาทิตย์</th><td>ปิดทำการ</td></tr>
+      </table>
+      <p class="lead" style="font-size:17px">หากต้องการนำชิ้นงานเข้ามาที่ร้าน กรุณาแจ้งล่วงหน้าทาง LINE</p>
+      <a class="btn" href="https://maps.app.goo.gl/g8odhsqhDdQbDub4A">นำทางด้วย Google Maps ↗</a>
+    </div>
+  </div>
+</section>
+
+<section class="band contact" id="contact" aria-labelledby="contact-h">
+  <div class="wrap">
+    <h2 class="big" id="contact-h">Art of Chopper</h2>
+    <div class="cgrid">
+      <div><small>LINE</small><a href="https://line.me/R/ti/p/%40521vtynt">@521vtynt</a></div>
+      <div><small>โทร</small><a href="tel:0880997756">088 099 7756</a></div>
+      <div><small>อีเมล</small><a href="mailto:artofchopper@artofchopper.com">artofchopper@artofchopper.com</a></div>
+      <div><small>เวลาเปิด</small><span>จันทร์ – ศุกร์ 13:00 – 19:00 น.</span></div>
+    </div>
+  </div>
+</section>
+</main>
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="ดูภาพเต็ม">
+  <div class="lbbar"><span id="lbNum"></span><button class="btn" id="lbClose">ปิด</button></div>
+  <div class="lbstage"><button class="lbnav" id="lbPrev" aria-label="ภาพก่อนหน้า">←</button><img id="lbImg" alt=""><button class="lbnav" id="lbNext" aria-label="ภาพถัดไป">→</button></div>
+  <div class="lbstrip" id="lbStrip"></div>
+</div>
+<footer>
+  <img class="flogo" src="media/logo.png" alt="โลโก้ Art of Chopper" width="96" height="96" loading="lazy">
+  <span>artofchopper.com · ESTD. 2026</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/fflate.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/EXRLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="media/studio-hdr.js"></script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+
+/* loader */
+const loader=$('#loader'), count=$('#count');
+let n=0; const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tick=()=>{n=Math.min(100,n+(reduce?100:Math.ceil(Math.random()*9)));count.textContent=String(n).padStart(3,'0');if(n<100)setTimeout(tick,45);else setTimeout(()=>{loader.classList.add('done');$$('.hero .reveal').forEach(e=>e.classList.add('in'))},250)};
+tick();
+
+/* reveal */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.2});
+$$('.reveal').forEach(e=>{if(!e.closest('.hero'))io.observe(e)});
+
+/* menu */
+const menu=$('#menu'), mb=$('#menuBtn');
+const setMenu=o=>{menu.classList.toggle('open',o);menu.setAttribute('aria-hidden',!o);mb.setAttribute('aria-expanded',o)};
+mb.onclick=()=>setMenu(true); $('#menuClose').onclick=()=>setMenu(false);
+$$('#menu a').forEach(a=>a.onclick=()=>setMenu(false));
+
+/* work */
+const GAL=[[{"f": "w2/01_1", "w": 739, "h": 554}, {"f": "w2/01_2", "w": 739, "h": 554}, {"f": "w2/01_3", "w": 739, "h": 554}, {"f": "w2/01_4", "w": 665, "h": 887}], [{"f": "w2/02_1", "w": 776, "h": 1034}, {"f": "w2/02_2", "w": 998, "h": 1330}], [{"f": "w2/03_1", "w": 776, "h": 1034}, {"f": "w2/03_2", "w": 554, "h": 739}, {"f": "w2/03_3", "w": 739, "h": 554}], [{"f": "w2/04_1", "w": 1255, "h": 836}], [{"f": "w2/05_1", "w": 1478, "h": 1108}, {"f": "w2/05_2", "w": 1035, "h": 776}], [{"f": "w2/06_1", "w": 1108, "h": 1477}], [{"f": "w2/07_1", "w": 836, "h": 1255}], [{"f": "w2/08_1", "w": 672, "h": 1195}]], INS=[{"f": "s2/01", "w": 1365, "h": 768}, {"f": "s2/02", "w": 672, "h": 1195}, {"f": "s2/03", "w": 672, "h": 1195}, {"f": "s2/04", "w": 1600, "h": 900}, {"f": "s2/05", "w": 1600, "h": 900}, {"f": "s2/06", "w": 576, "h": 1024}, {"f": "s2/07", "w": 554, "h": 739}, {"f": "s2/08", "w": 1600, "h": 900}, {"f": "s2/09", "w": 1600, "h": 900}, {"f": "s2/10", "w": 1600, "h": 900}, {"f": "s2/11", "w": 570, "h": 1013}, {"f": "s2/12", "w": 900, "h": 1600}];
+const ggrid=$('#ggrid');
+const COLL=[[4,0,[0,0,720,540],[0,0,300,225],1],[4,1,[580,230,600,450],[60,195,300,225],2]];
+if(ggrid)ggrid.innerHTML=COLL.map(([g,k,d,m,z])=>{const it=GAL[g][k];return `<button class="cl" data-g="${g}" data-k="${k}" style="--x:${d[0]};--y:${d[1]};--w:${d[2]};--h:${d[3]};--mx:${m[0]};--my:${m[1]};--mw:${m[2]};--mh:${m[3]};--z:${z}" aria-label="ดูภาพขนาดเต็ม"><img src="media/${it.f}-t.jpg" alt="" loading="lazy" width="${it.w}" height="${it.h}"></button>`}).join('');
+/* reviews */
+(()=>{
+  const GOOGLE_REVIEWS=[]; // {name, rating, text, when} — real reviews copied from the shop's Google Maps page
+  const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const starStr=n=>{n=Math.max(1,Math.min(5,Math.round(+n)||0));return '★'.repeat(n)+'<i>'+'★'.repeat(5-n)+'</i>'};
+  const card=(r,src)=>{const d=r.ts?new Date(r.ts).toLocaleDateString('th-TH',{year:'numeric',month:'short',day:'numeric'}):(r.when||'');
+    return `<article class="rcard"><div class="rt"><span class="rn">${esc(String(r.name||'ลูกค้า').slice(0,40))}</span><span class="rd">${esc(d)}${src?' · '+src:''}</span></div><div class="rr" aria-label="${Math.round(+r.rating)||0} จาก 5 ดาว">${starStr(r.rating)}</div><p>${esc(String(r.text||'').slice(0,600))}</p>${r.product?`<span class="rp">${esc(String(r.product).slice(0,40))}</span>`:''}</article>`};
+  const g=document.getElementById('gRev');
+  if(GOOGLE_REVIEWS.length){g.innerHTML=GOOGLE_REVIEWS.map(r=>card(r,'Google')).join('');g.hidden=false}
+  const list=document.getElementById('rList'),empty=document.getElementById('rEmpty'),f=document.getElementById('rf'),err=document.getElementById('rErr'),note=document.getElementById('rNote'),send=document.getElementById('rSend');
+  const SB=window.sb||null;
+  const render=rows=>{rows=rows.filter(r=>r&&r.text&&r.rating);
+    list.innerHTML=rows.length?rows.map(r=>card({...r,ts:Date.parse(r.created_at)||r.ts},'')).join(''):'';if(!rows.length)list.appendChild(empty)};
+  const load=async()=>{if(!SB){note.textContent='เมื่อกดส่ง ระบบจะเปิดอีเมลพร้อมข้อความรีวิวเพื่อส่งถึงร้าน';return}
+    try{const r=await SB.from('reviews').select('name,rating,text,product,created_at').order('created_at',{ascending:false}).limit(60);if(r.error)throw 0;render(r.data)}catch(_){empty.textContent='ยังโหลดรีวิวไม่ได้ในขณะนี้'}};
+  load();
+  f.addEventListener('submit',async e=>{e.preventDefault();err.textContent='';
+    const rating=+(f.querySelector('input[name=rs]:checked')||{}).value||0,name=document.getElementById('r-name').value.trim(),text=document.getElementById('r-text').value.trim(),product=document.getElementById('r-prod').value;
+    if(!rating){err.textContent='กรุณาให้คะแนนอย่างน้อย 1 ดาว';return}
+    if(!name){err.textContent='กรุณาระบุชื่อที่ต้องการแสดง';return}
+    if(text.length<5){err.textContent='กรุณาเขียนความเห็นอย่างน้อยหนึ่งประโยค';return}
+    const r={name:name.slice(0,40),rating,text:text.slice(0,600),product:product||null};
+    if(SB){send.disabled=true;try{const x=await SB.from('reviews').insert(r);if(x.error)throw x.error;f.reset();note.textContent='ขอบคุณสำหรับรีวิว รีวิวแสดงในรายการแล้ว';load()}
+      catch(_){err.textContent='ไม่สามารถบันทึกรีวิวได้ในขณะนี้ ระบบจะเปิดอีเมลเพื่อส่งรีวิวถึงร้านแทน';mail(r)}finally{send.disabled=false}}
+    else mail(r)});
+  function mail(r){const body=`รีวิวร้าน Art of Chopper\nคะแนน: ${r.rating}/5\nชื่อ: ${r.name}\nชิ้นงาน: ${r.product||'-'}\n\n${r.text}`;
+    location.href='mailto:artofchopper@artofchopper.com?subject='+encodeURIComponent('รีวิวร้าน Art of Chopper')+'&body='+encodeURIComponent(body)}
+})();
+
+/* lightbox */
+const lb=$('#lb'), lbImg=$('#lbImg'), lbNum=$('#lbNum'), lbStrip=$('#lbStrip'); let set=[],cur=0,lastFocus=null;
+const show=i=>{cur=(i+set.length)%set.length; lbImg.src=set[cur].u||('media/'+set[cur].f+'.jpg'); lbNum.textContent=(cur+1)+' / '+set.length;
+  $$('#lbStrip button').forEach((b,k)=>b.setAttribute('aria-current',k===cur)); $('#lbPrev').hidden=$('#lbNext').hidden=set.length<2};
+const openLB=(items,i)=>{set=items; lastFocus=document.activeElement;
+  lbStrip.innerHTML=items.length>1?items.map((it,k)=>`<button data-k="${k}" aria-label="ภาพที่ ${k+1}"><img src="${String(it.t||it.u||('media/'+it.f+'.jpg')).replace(/[<>"'&]/g,'')}" alt="" loading="lazy"></button>`).join(''):'';
+  $$('#lbStrip button').forEach(b=>b.onclick=()=>show(+b.dataset.k));
+  lb.hidden=false; document.body.style.overflow='hidden'; show(i); $('#lbClose').focus()};
+const closeLB=()=>{lb.hidden=true; document.body.style.overflow=''; lbImg.removeAttribute('src'); lastFocus&&lastFocus.focus()};
+$('#lbClose').onclick=closeLB; $('#lbPrev').onclick=()=>show(cur-1); $('#lbNext').onclick=()=>show(cur+1);
+lb.onclick=e=>{if(e.target===lb||e.target.classList.contains('lbstage'))closeLB()};
+document.addEventListener('keydown',e=>{if(lb.hidden)return; if(e.key==='Escape')closeLB(); if(e.key==='ArrowRight')show(cur+1); if(e.key==='ArrowLeft')show(cur-1)});
+let sx=null; lbImg.addEventListener('pointerdown',e=>sx=e.clientX); lbImg.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>50)show(cur+(e.clientX<sx?1:-1)); sx=null});
+$$('.cl,.ab-img').forEach(b=>b.onclick=()=>openLB(GAL[+b.dataset.g],+b.dataset.k));
+window.AOC_site={INS,GAL,openLB};
+$$('.igrid figure').forEach((f,k)=>{f.tabIndex=0; f.setAttribute('role','button'); f.onclick=()=>openLB(INS,k); f.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openLB(INS,k)}}});
+
+
+
+
+/* hero frame: hide the floating header while the framed hero is on screen; hero menu button opens the menu */
+{const hero=document.querySelector('.hero'); const chk=()=>document.body.classList.toggle('at-hero',scrollY<hero.offsetTop+hero.offsetHeight-90); chk(); addEventListener('scroll',chk,{passive:true}); addEventListener('resize',chk);
+ const hm=document.querySelector('.hmenu'); if(hm)hm.onclick=()=>document.querySelector('#menuBtn').click();}
+
+/* form */
+let qImgs=[];
+const drawThumbs=()=>{const t=$('#q-thumbs');t.innerHTML='';qImgs.forEach((f,i)=>{const d=document.createElement('div');d.className='th';const im=new Image();im.src=URL.createObjectURL(f);im.alt=f.name;const b=document.createElement('button');b.type='button';b.textContent='×';b.setAttribute('aria-label','ลบรูป '+f.name);b.onclick=()=>{qImgs.splice(i,1);drawThumbs()};d.append(im,b);t.append(d)})};
+$('#q-img').onchange=e=>{const add=[...e.target.files].filter(f=>f.type.startsWith('image/'));qImgs=qImgs.concat(add).slice(0,6);e.target.value='';drawThumbs()};
+const chInput=$('#q-contact'), chLabel=$('#q-contact-l');
+const chText={'LINE':'LINE ID','โทรศัพท์':'หมายเลขโทรศัพท์','อีเมล':'อีเมล'};
+$$('input[name=ch]').forEach(r=>r.onchange=()=>{chLabel.innerHTML=chText[r.value]+' <span class="req">*</span>';chInput.type=r.value==='อีเมล'?'email':r.value==='โทรศัพท์'?'tel':'text'});
+const otherW=$('#q-other-w'); $('#q-prod').onchange=e=>{otherW.hidden=e.target.value!=='อื่นๆ';if(!otherW.hidden)$('#q-other').focus()};
+$('#qf').onsubmit=e=>{
+  e.preventDefault();
+  const name=$('#q-name').value.trim(), prod=$('#q-prod').value, contact=chInput.value.trim(), other=$('#q-other').value.trim();
+  const prodName=prod==='อื่นๆ'?(other?'อื่นๆ: '+other:''):prod;
+  const miss=[!name&&'ชื่อ',!prod&&'ชิ้นงาน',prod==='อื่นๆ'&&!other&&'ชิ้นงานที่ต้องการ',!contact&&'ช่องทางติดต่อกลับ'].filter(Boolean);
+  if(miss.length){$('#err').textContent='กรุณากรอก '+miss.join(', ');return}
+  $('#err').textContent='';
+  const ch=$('input[name=ch]:checked').value;
+  const text=`สวัสดีครับ ขอสอบถามรายละเอียดงาน\nชื่อ: ${name}\nชิ้นงาน: ${prodName}\nลาย/สีที่อยากได้: ${$('#q-detail').value.trim()||'-'}\nงบประมาณ: ${$('#q-budget').value}\nติดต่อกลับทาง ${ch}: ${contact}${qImgs.length?`\nแนบรูปตัวอย่าง ${qImgs.length} รูป`:''}`;
+  $('#msg').textContent=text;
+  $('#toLine').href='https://line.me/R/oaMessage/%40521vtynt/?'+encodeURIComponent(text);
+  $('#toMail').href='mailto:artofchopper@artofchopper.com?subject='+encodeURIComponent('ติดต่อเรื่องงาน: '+prodName)+'&body='+encodeURIComponent(text);
+  const canShare=qImgs.length&&navigator.canShare&&navigator.canShare({files:qImgs});
+  $('#shareImg').hidden=!canShare; $('#toLine').classList.toggle('solid',!canShare);
+  $('#outNote').textContent=!qImgs.length?'ร้านจะได้รับข้อความเมื่อกดส่งในแอป LINE หรืออีเมล':canShare?`กด “ส่งข้อความพร้อมรูป” แล้วเลือก LINE เพื่อส่งข้อความและรูป ${qImgs.length} รูปถึงร้าน`:`ลิงก์ LINE และอีเมลแนบรูปให้อัตโนมัติไม่ได้ หลังกดส่งข้อความแล้ว กรุณาแนบรูป ${qImgs.length} รูปที่เลือกไว้ในแชทอีกครั้ง`;
+  $('#out').style.display='block'; $('#out').scrollIntoView({behavior:'smooth',block:'center'});
+};
+$('#shareImg').onclick=async()=>{try{await navigator.clipboard?.writeText($('#msg').textContent)}catch(_){}
+  try{await navigator.share({files:qImgs,text:$('#msg').textContent,title:'ติดต่อร้าน Art of Chopper'})}catch(e){if(e.name!=='AbortError')$('#outNote').textContent='แชร์รูปไม่สำเร็จ กรุณากดส่งทาง LINE แล้วแนบรูปในแชท'}};
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#msg').textContent);$('#copy').textContent='คัดลอกแล้ว'}catch(_){$('#copy').textContent='คัดลอกไม่ได้ เลือกข้อความแล้วคัดลอกเอง'}};
+
+/* map + hours */
+const map=$('#map');
+if(/claude|anthropic/.test(location.hostname)||location.protocol==='file:'){
+  map.innerHTML='<div class="mapcard"><svg viewBox="0 0 24 24" fill="none" stroke="#bfa98a" stroke-width="2" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><b>Art of Chopper</b><span class="note" style="margin:0">แผนที่จะแสดงเมื่อเปิดเว็บไซต์ผ่าน artofchopper.com</span><a class="btn" href="https://maps.app.goo.gl/g8odhsqhDdQbDub4A">เปิดใน Google Maps ↗</a></div>';
+}else{
+  map.innerHTML='<iframe title="แผนที่ร้าน Art of Chopper" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=13.7354438,100.4713852&z=16&hl=th&output=embed"></iframe>';
+}
+const st0=$('#status');
+const now=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{d:p.weekday,m:+p.hour*60+ +p.minute}};
+const upd=()=>{const {d,m}=now(), wk=!['Sat','Sun'].includes(d), open=wk&&m>=780&&m<1140;
+  st0.style.setProperty('--c',open?'#3ecf6b':'#bfa98a');
+  st0.textContent=open?'ขณะนี้ร้านเปิดทำการ (ปิด 19:00 น.)':wk&&m<780?'วันนี้ร้านเปิดทำการเวลา 13:00 น.':'ขณะนี้ร้านปิดทำการ'};
+upd(); setInterval(upd,60000);
+
+/* 3D studio */
+const stage=$('#stage');
+if(!window.THREE||!THREE.OrbitControls){$('#gl-msg').style.display='grid';return}
+let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(_){$('#gl-msg').style.display='grid';return}
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputEncoding=THREE.sRGBEncoding; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1;
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.physicallyCorrectLights=false;
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(32,1,.1,50); cam.position.set(3.6,1.4,5.1);
+const ctl=new THREE.OrbitControls(cam,renderer.domElement);
+window.__v={cam,ctl}; ctl.enableDamping=true; ctl.enablePan=false; ctl.minDistance=3.4; ctl.maxDistance=9; ctl.autoRotate=!reduce; ctl.autoRotateSpeed=1.4;
+
+/* studio lighting: real studio HDRI for reflections, soft key light for shadows */
+const pm=new THREE.PMREMGenerator(renderer);
+if(THREE.RoomEnvironment)scene.environment=pm.fromScene(new THREE.RoomEnvironment(),.04).texture;
+if(THREE.EXRLoader&&window.STUDIO_EXR){try{const bin=atob(window.STUDIO_EXR),u8=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u8[k]=bin.charCodeAt(k);
+  const d=new THREE.EXRLoader().setDataType(THREE.HalfFloatType).parse(u8.buffer), t=new THREE.DataTexture(d.data,d.width,d.height,d.format,d.type);
+  t.encoding=THREE.LinearEncoding; t.minFilter=t.magFilter=THREE.LinearFilter; t.generateMipmaps=false; if(d.flipY!==undefined)t.flipY=d.flipY; t.mapping=THREE.EquirectangularReflectionMapping; t.needsUpdate=true;
+  scene.environment=pm.fromEquirectangular(t).texture; t.dispose()}catch(_){}}
+scene.add(new THREE.HemisphereLight(0xffffff,0xbdbdbd,.35));
+const key=new THREE.DirectionalLight(0xffffff,1.1); key.position.set(2.5,6,3.5); key.castShadow=true;
+key.shadow.mapSize.set(2048,2048); key.shadow.radius=8; key.shadow.bias=-.0004; Object.assign(key.shadow.camera,{left:-2.5,right:2.5,top:2.5,bottom:-2.5,near:.5,far:20}); scene.add(key);
+/* subtle rim lights from behind to trace the curve of a black shell */
+const rim=new THREE.DirectionalLight(0xffffff,1.0); rim.position.set(-4,2.5,-3.5); scene.add(rim);
+const rim2=new THREE.DirectionalLight(0xdfe6ff,.85); rim2.position.set(4,1.5,-3.5); scene.add(rim2);
+const catcher=new THREE.Mesh(new THREE.PlaneGeometry(12,12),new THREE.ShadowMaterial({opacity:.38})); catcher.rotation.x=-Math.PI/2; catcher.receiveShadow=true; scene.add(catcher);
+
+/* ground shadow */
+const sc=document.createElement('canvas'); sc.width=sc.height=256; const sg=sc.getContext('2d');
+const grd=sg.createRadialGradient(128,128,10,128,128,128); grd.addColorStop(0,'rgba(0,0,0,.55)'); grd.addColorStop(1,'rgba(0,0,0,0)'); sg.fillStyle=grd; sg.fillRect(0,0,256,256);
+const shadow=new THREE.Mesh(new THREE.PlaneGeometry(3,3),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),transparent:true,depthWrite:false}));
+shadow.rotation.x=-Math.PI/2; scene.add(shadow); shadow.scale.setScalar(.85);
+
+/* paint texture */
+const W=2048,H=1024, pc=document.createElement('canvas'); pc.width=W; pc.height=H; const g=pc.getContext('2d');
+const tex=new THREE.CanvasTexture(pc); tex.encoding=THREE.sRGBEncoding; tex.anisotropy=renderer.capabilities.getMaxAnisotropy(); tex.wrapS=THREE.RepeatWrapping;
+const st={prod:'full',color:'#0f0f0f',fin:'gloss',design:'none',img:null,u:.5,v:.42,s:.34};
+const FRONT={full:.25,half:.25,cup:0};
+function paint(){
+  g.fillStyle=st.color; g.fillRect(0,0,W,H);
+  if(st.img){const h=st.s*H, w=h*st.img.width/st.img.height, cx=st.u*W, cy=(1-st.v)*H;
+    for(const x of [cx,cx-W,cx+W])g.drawImage(st.img,x-w/2,cy-h/2,w,h)}
+  tex.needsUpdate=true;
+}
+const paintMat=new THREE.MeshPhysicalMaterial({map:tex,clearcoat:1,clearcoatRoughness:.04,roughness:.35,metalness:.1,envMapIntensity:1.1});
+const FIN={gloss:{roughness:.22,metalness:0,clearcoat:1,clearcoatRoughness:.015,envMapIntensity:1.25},matte:{roughness:.52,metalness:0,clearcoat:0,clearcoatRoughness:1,envMapIntensity:.6},candy:{roughness:.25,metalness:.6,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:1.3}};
+/* small procedural textures: rubber grain, quilted padding, leather pebble */
+const noiseTex=(n,amp,rep)=>{const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),d=g.createImageData(n,n);for(let k=0;k<n*n;k++){const v=128+(Math.random()-.5)*amp;d.data.set([v,v,v,255],k*4)}g.putImageData(d,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);return t};
+const rubber=new THREE.MeshStandardMaterial({color:0x030303,roughness:.78,envMapIntensity:.25,bumpMap:noiseTex(128,100,6),bumpScale:.0015});
+const qc=document.createElement('canvas'); qc.width=qc.height=256; {const q=qc.getContext('2d'); const gr=q.createRadialGradient(64,64,4,64,64,64); gr.addColorStop(0,'#fff'); gr.addColorStop(1,'#222');
+  for(let y=-64;y<256+64;y+=64)for(let x=((y/64)%2?32:0)-64;x<256+64;x+=64){q.save();q.translate(x+32,y+32);q.rotate(Math.PI/4);q.translate(-32,-32);q.fillStyle=gr;q.globalAlpha=.55;q.fillRect(-14,-14,92,92);q.restore()}
+  q.strokeStyle='#000';q.lineWidth=5;for(let i=-256;i<512;i+=64){q.beginPath();q.moveTo(i,0);q.lineTo(i+256,256);q.stroke();q.beginPath();q.moveTo(i,256);q.lineTo(i+256,0);q.stroke()}}
+const quilt=new THREE.CanvasTexture(qc); quilt.wrapS=quilt.wrapT=THREE.RepeatWrapping; quilt.repeat.set(12,6); quilt.encoding=THREE.sRGBEncoding;
+const pad=new THREE.MeshStandardMaterial({color:0x0e0e10,roughness:.95,envMapIntensity:.12,map:quilt,bumpMap:quilt,bumpScale:.006,side:THREE.BackSide});
+const leather=new THREE.MeshStandardMaterial({color:0x040404,roughness:.55,envMapIntensity:.3,bumpMap:noiseTex(256,60,3),bumpScale:.0015,side:THREE.BackSide});
+const gunmetal=new THREE.MeshStandardMaterial({color:0x1f2226,metalness:1,roughness:.3,envMapIntensity:.8});
+const strapM=new THREE.MeshStandardMaterial({side:THREE.DoubleSide,color:0x040404,roughness:.65,envMapIntensity:.4,bumpMap:noiseTex(64,120,4),bumpScale:.003});
+const lc=document.createElement('canvas'); lc.width=lc.height=256; const lg=lc.getContext('2d'); lg.fillStyle='#2b2b2b'; lg.fillRect(0,0,256,256);
+lg.strokeStyle='#454545'; lg.lineWidth=3; for(let i=-256;i<512;i+=32){lg.beginPath();lg.moveTo(i,0);lg.lineTo(i+256,256);lg.stroke();lg.beginPath();lg.moveTo(i,256);lg.lineTo(i+256,0);lg.stroke()}
+const ltex=new THREE.CanvasTexture(lc); ltex.wrapS=ltex.wrapT=THREE.RepeatWrapping; ltex.repeat.set(14,7); ltex.encoding=THREE.sRGBEncoding;
+const liner=new THREE.MeshStandardMaterial({map:ltex,roughness:1,envMapIntensity:.15,side:THREE.BackSide});
+const clear=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.05,transmission:.9,transparent:true,opacity:.35,clearcoat:1});
+const steel=new THREE.MeshStandardMaterial({color:0xd8d8d8,metalness:1,roughness:.16});
+
+const P2=Math.PI*2, sp=(b,e)=>Math.sign(b)*Math.pow(Math.abs(b),e);
+/* superellipsoid shell: phi around (front = PI/2, +z), theta from top; same uv layout as a sphere */
+function shell(o){
+  const {nu=160,nv=90,rx,ry,rz,e1=1,e2=1,thMax,thRef,cut=()=>false,warp=null,r=1}=o;
+  const P=(phi,th)=>{const v=new THREE.Vector3(-rx*r*sp(Math.cos(phi),e2)*sp(Math.sin(th),e1),ry*r*sp(Math.cos(th),e1),rz*r*sp(Math.sin(phi),e2)*sp(Math.sin(th),e1));return warp?warp(v):v};
+  const pos=[],uv=[],idx=[];
+  for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const u=i/nu,phi=u*P2,th=j/nv*thMax(phi);const v=P(phi,th);pos.push(v.x,v.y,v.z);uv.push(u,1-th/thRef)}
+  for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,b=a+1,c=a+nu+1,d=c+1;
+    const phi=(i+.5)/nu*P2, th=(j+.5)/nv*thMax(phi); if(cut(phi,th))continue; idx.push(a,c,b,b,c,d)}
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); g.setIndex(idx); g.computeVertexNormals();
+  const n=g.attributes.normal; for(let j=0;j<=nv;j++){const a=j*(nu+1),b=a+nu,x=(n.getX(a)+n.getX(b))/2,y=(n.getY(a)+n.getY(b))/2,z=(n.getZ(a)+n.getZ(b))/2;n.setXYZ(a,x,y,z);n.setXYZ(b,x,y,z)}
+  g.userData.P=P; return g;
+}
+const tube=(pts,rad,closed=false)=>new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,closed),Math.max(40,pts.length*2),rad,12,closed),rubber);
+function stud(grp,P,phi,th,size,mat=steel){const p=P(phi,th), nrm=p.clone().normalize(), m=new THREE.Mesh(new THREE.CylinderGeometry(size,size*1.15,size*.6,28),mat);
+  m.geometry.rotateX(Math.PI/2); m.position.copy(p.clone().add(nrm.clone().multiplyScalar(size*.25))); m.lookAt(p.clone().multiplyScalar(2)); grp.add(m);
+  const w=new THREE.Mesh(new THREE.TorusGeometry(size*1.25,size*.28,10,32),mat); w.position.copy(p.clone().add(nrm.multiplyScalar(size*.05))); w.lookAt(p.clone().multiplyScalar(2)); grp.add(w)}
+const clamp01=x=>Math.max(0,Math.min(1,x));
+function flatSnap(grp,p,size){const n=p.clone().normalize(), cap=new THREE.Mesh(new THREE.CylinderGeometry(size,size*1.05,size*.28,32),gunmetal);
+  cap.geometry.rotateX(Math.PI/2); cap.position.copy(p.clone().add(n.clone().multiplyScalar(size*.1))); cap.lookAt(p.clone().multiplyScalar(2)); grp.add(cap);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(size*.62,size*.1,8,32),gunmetal); ring.position.copy(p.clone().add(n.clone().multiplyScalar(size*.26))); ring.lookAt(p.clone().multiplyScalar(2)); grp.add(ring)}
+/* flat strap: a thin rectangular section swept along a curve, width kept across the helmet's side */
+function webbing(curve,w,t,sx){const N=48,pos=[],idx=[],out=new THREE.Vector3(sx,0,0);
+  for(let i=0;i<=N;i++){const c=curve.getPoint(i/N),tg=curve.getTangent(i/N),wd=new THREE.Vector3().crossVectors(tg,out).normalize(),nd=new THREE.Vector3().crossVectors(wd,tg).normalize();
+    [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>{const v=c.clone().add(wd.clone().multiplyScalar(a*w/2)).add(nd.clone().multiplyScalar(b*t/2));pos.push(v.x,v.y,v.z)})}
+  for(let i=0;i<N;i++)for(let k=0;k<4;k++){const a=i*4+k,b=i*4+(k+1)%4,c=a+4,d=b+4;idx.push(a,c,b,b,c,d)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return new THREE.Mesh(g,strapM)}
+function dRing(r){const pts=[];for(let k=0;k<=24;k++){const a=-Math.PI/2+k/24*Math.PI;pts.push(new THREE.Vector3(Math.cos(a)*r*.9,Math.sin(a)*r,0))}pts.push(new THREE.Vector3(0,r,0),new THREE.Vector3(0,-r,0));
+  return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true,'catmullrom',.1),60,r*.13,10,true),steel)}
+function build(p){
+  const grp=new THREE.Group();
+  if(p==='full'){
+    /* classic 3/4 open face (Bell 500 proportions): near-spherical dome, wide, brow at about a third of the height */
+    const thMax=phi=>Math.PI*(.765+.01*Math.sin(phi));
+    /* face opening defined as seen from the front: a rounded rectangle with straight sides that runs to the bottom edge.
+       Cutting the shell with it gives the curved side edge a real 3/4 shell has when seen from the side */
+    const RX=.95,RY=1.06,RZ=1.1,E1=.9,E2=.94, OW=.66*RX, OY=.5, OR=.22;
+    const raw=(phi,th)=>new THREE.Vector3(-RX*sp(Math.cos(phi),E2)*sp(Math.sin(th),E1),RY*sp(Math.cos(th),E1),RZ*sp(Math.sin(phi),E2)*sp(Math.sin(th),E1));
+    const inOpen=v=>{if(v.z<=.05)return false; const ax=Math.abs(v.x); if(ax>OW||v.y>OY)return false;
+      if(ax>OW-OR&&v.y>OY-OR){const dx=ax-(OW-OR),dy=v.y-(OY-OR);return dx*dx+dy*dy<OR*OR} return true};
+    const open=(phi,th)=>inOpen(raw(phi,th));
+    const warp=v=>{if(v.z<0)v.z*=1.02; return v};
+    const o={rx:RX,ry:RY,rz:RZ,e1:E1,e2:E2,thMax,thRef:Math.PI*.78,cut:open,warp,nu:240,nv:140};
+    const g=shell(o), P=g.userData.P; grp.add(new THREE.Mesh(g,paintMat));
+    /* comfort liner: thick foam layer (inner surface well inside the shell), quilted crown, raised cheek pads that close in toward the jaw */
+    const sm=(a,b,x)=>{const t=clamp01((x-a)/(b-a));return t*t*(3-2*t)};
+    const padWarp=v=>{warp(v); const n=v.clone(); const yy=n.y/RY, sideness=Math.abs(n.x)/RX, front=clamp01(n.z/RZ+.4);
+      const cheek=sm(.05,-.35,yy)*sm(.45,.8,sideness)*sm(.0,.6,front);
+      const crown=sm(-.1,.5,yy)*.02*Math.abs(Math.sin(Math.atan2(n.z,n.x)*7))*Math.abs(Math.sin(yy*9));
+      return v.multiplyScalar(1-.025-crown-.11*cheek)};
+    grp.add(new THREE.Mesh(shell({...o,r:.9,warp:padWarp}),pad));
+    /* foam wall that closes the gap between shell and liner at the opening and the bottom */
+    /* rubber trim: trace the opening outline (front-view rounded rect) onto the shell surface */
+    const surf=(x,y)=>{let best=null;for(let j=0;j<=90;j++){const th=j/90*thMax(Math.PI/2);for(let i=0;i<=120;i++){const ph=Math.PI/2+(i/120-.5)*Math.PI*.95;const v=raw(ph,th);const d=(v.x-x)**2+(v.y-y)**2;if(v.z>0&&(!best||d<best[0]))best=[d,ph,th]}}
+      let [,ph,th]=best;for(let it=0;it<30;it++){const h=1e-3,f=(a,b)=>{const v=raw(a,b);return (v.x-x)**2+(v.y-y)**2},f0=f(ph,th),gx=(f(ph+h,th)-f0)/h,gy=(f(ph,th+h)-f0)/h;ph-=gx*.15;th-=gy*.15}return P(ph,th)};
+    const outline=[]; const yb=Math.cos(thMax(Math.PI/2)*.999)*RY;
+    const pushSide=(sx,y0,y1)=>{for(let k=0;k<=10;k++){const y=y0+(y1-y0)*k/10;outline.push([sx*OW,y])}};
+    pushSide(-1,-.95,OY-OR); for(let k=0;k<=12;k++){const a=Math.PI-k/12*Math.PI/2;outline.push([-(OW-OR)+OR*Math.cos(a),OY-OR+OR*Math.sin(a)])}
+    for(let k=1;k<10;k++)outline.push([-(OW-OR)+k/10*2*(OW-OR),OY]);
+    for(let k=0;k<=12;k++){const a=Math.PI/2-k/12*Math.PI/2;outline.push([(OW-OR)+OR*Math.cos(a),OY-OR+OR*Math.sin(a)])}
+    pushSide(1,OY-OR,-.95);
+    const edge=[]; outline.forEach(([x,y])=>{const v=surf(x,y); if(Math.abs(v.x-x)<.03&&Math.abs(v.y-y)<.03)edge.push(v.multiplyScalar(.985))});
+    grp.add(tube(edge,.062));
+    /* foam wall between shell and liner, so the opening shows real thickness */
+    const wall=(pts,closed)=>{const pos=[],idx=[];pts.forEach(v=>{const inn=padWarp(v.clone().divideScalar(.985).multiplyScalar(.9));pos.push(v.x,v.y,v.z,inn.x,inn.y,inn.z)});
+      for(let i=0;i<pts.length-1+(closed?1:0);i++){const a=2*i,b=2*((i+1)%pts.length);idx.push(a,a+1,b,b,a+1,b+1)}
+      const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));gg.setIndex(idx);gg.computeVertexNormals();
+      grp.add(new THREE.Mesh(gg,new THREE.MeshStandardMaterial({color:0x060606,roughness:.95,envMapIntensity:.08,side:THREE.DoubleSide})))};
+    wall(edge,false);
+    const rim=[]; for(let ph=0;ph<=P2+.001;ph+=.02){const v=raw(ph,thMax(ph));if(!(v.z>0&&Math.abs(v.x)<OW))rim.push(P(ph,thMax(ph)).multiplyScalar(.985))}
+    {const k=rim.findIndex((v,i)=>i>0&&v.distanceTo(rim[i-1])>.2); if(k>0)rim.push(...rim.splice(0,k))}
+    grp.add(tube(rim,.058)); wall(rim,false);
+    /* chrome ear snaps on each side and a leather tab with snap at the back, as on a 500-TX */
+    [0,Math.PI].forEach(ph=>stud(grp,P,ph,Math.PI*.6,.032));
+    {const pb=P(Math.PI*1.5,thMax(Math.PI*1.5)), tab=new THREE.Mesh(new THREE.BoxGeometry(.16,.2,.025),strapM); tab.position.copy(pb).add(new THREE.Vector3(0,.06,-.035)); grp.add(tab); stud(grp,P,Math.PI*1.5,thMax(Math.PI*1.5)-.06,.03)}
+    /* three small flush snaps on the forehead */
+    [[-.62,.27],[0,.235],[.62,.27]].forEach(([d,t])=>stud(grp,P,Math.PI/2+d,Math.PI*t,.03));
+    /* flat webbing chin straps hanging from inside the cheek pads; D-rings on the left */
+    [-1,1].forEach(sx=>{const pc=Math.PI/2+sx*1.2, a0=P(pc,thMax(pc)).multiplyScalar(.9);
+      const len=sx<0?.62:.42, end=new THREE.Vector3(a0.x*.55,a0.y-len,a0.z+.3);
+      const curve=new THREE.CatmullRomCurve3([a0.clone().add(new THREE.Vector3(0,.12,0)),a0,new THREE.Vector3(a0.x*.9,a0.y-len*.45,a0.z+.12),end]);
+      grp.add(webbing(curve,.075,.012,sx));
+      if(sx<0){const t=curve.getTangent(1); [0,.028].forEach(k=>{const d=dRing(.065);d.position.copy(end).add(t.clone().multiplyScalar(.03+k));d.lookAt(d.position.clone().add(new THREE.Vector3(sx,0,0)));d.rotateZ(Math.PI);grp.add(d)})}
+      else{const tip=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.012,20),steel); const t=curve.getTangent(.96); tip.position.copy(curve.getPoint(.9)).add(new THREE.Vector3(sx*.008,0,0)); tip.rotation.z=Math.PI/2; grp.add(tip)}});
+    grp.position.y=.1; shadow.position.y=-.6;
+  }else if(p==='half'){
+    /* low-profile half shell: long and shallow, slightly narrower at the front, rim rises toward the brow */
+    const thMax=phi=>Math.PI*(.5-.035*Math.sin(phi));
+    const warp=v=>{const f=Math.max(0,v.z)/1.15; v.x*=1-.1*f; return v};
+    const o={rx:.9,ry:1.02,rz:1.15,e1:.84,e2:1.05,thMax,thRef:Math.PI*.54,warp};
+    const g=shell(o), P=g.userData.P; grp.add(new THREE.Mesh(g,paintMat));
+    grp.add(new THREE.Mesh(shell({...o,r:.96}),liner));
+    const rim=[]; for(let ph=0;ph<P2;ph+=.03)rim.push(P(ph,thMax(ph)));
+    grp.add(tube(rim,.042,true));
+    [Math.PI/2-.7,Math.PI/2+.7,Math.PI*1.5-.75,Math.PI*1.5+.75].forEach(ph=>stud(grp,P,ph,thMax(ph)-.13,.04));
+    [-1,1].forEach(sx=>{const j=new THREE.Vector3(sx*.46,-.6,.1), y0=P(0,thMax(0)).y-.02;
+      [.28,-.22].forEach(z=>grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(sx*.84,y0,z),new THREE.Vector3(sx*.72,y0-.28,z*.6+.04),j]),24,.02,6),rubber)));
+      grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([j,new THREE.Vector3(sx*.26,-.86,.18),new THREE.Vector3(sx*.06,-.97,.22)]),24,.02,6),rubber))});
+    const buckle=new THREE.Mesh(new THREE.BoxGeometry(.15,.09,.035),rubber); buckle.position.set(0,-.98,.23); grp.add(buckle);
+    grp.position.y=.22; shadow.position.y=-.82;
+  }else{
+    /* 30 oz tumbler: height about twice the rim diameter, narrow lower third, stepped waist */
+    const H0=-1.3,H1=1.25, pts=[]; for(let i=0;i<=80;i++){const t=i/80,y=H0+t*(H1-H0), k=Math.min(1,Math.max(0,(y+.4)/.26)), e=k*k*(3-2*k);
+      pts.push(new THREE.Vector2(.525+.01*t+e*.11+.012*t*e,y))}
+    grp.add(new THREE.Mesh(new THREE.LatheGeometry(pts,160),paintMat));
+    const rimR=pts[80].x+.004;
+    const band=new THREE.Mesh(new THREE.CylinderGeometry(rimR,rimR,.07,128,1,true),steel); band.position.y=H1+.035; grp.add(band);
+    const lid=new THREE.Mesh(new THREE.CylinderGeometry(rimR+.012,rimR+.012,.07,128),clear); lid.position.y=H1+.1; grp.add(lid);
+    const slot=new THREE.Mesh(new THREE.BoxGeometry(.22,.015,.05),rubber); slot.position.set(0,H1+.14,rimR*.7); grp.add(slot);
+    const bot=new THREE.Mesh(new THREE.CylinderGeometry(.525,.525,.02,96),rubber); bot.position.y=H0; grp.add(bot);
+    grp.scale.setScalar(.84); grp.position.y=.05; shadow.position.y=H0*.84+.04;
+  }
+  return grp;
+}
+let obj=null;
+const DEF={full:'matte',half:'matte',cup:'matte'};
+function setProd(p){st.prod=p; setFin(DEF[p]); $$('#fin button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===DEF[p])); if(obj){scene.remove(obj);obj.traverse(o=>o.geometry&&o.geometry.dispose())}
+  obj=build(p); obj.traverse(o=>{if(o.isMesh)o.castShadow=true}); scene.add(obj); catcher.position.y=shadow.position.y-.002; st.u=(FRONT[p]+.25)%1; $('#ru').value=st.u; paint();}
+function setFin(f){st.fin=f; Object.assign(paintMat,FIN[f]); paintMat.needsUpdate=true}
+
+const fit=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+const ro=new ResizeObserver(fit); ro.observe(stage);
+let visible=true; new IntersectionObserver(es=>visible=es[0].isIntersecting).observe(stage);
+renderer.setAnimationLoop(()=>{if(!visible)return;ctl.update();renderer.render(scene,cam)});
+
+/* controls */
+const press=(wrap,btn)=>$$(wrap+' button').forEach(b=>b.setAttribute('aria-pressed',b===btn));
+$$('#prod button').forEach(b=>b.onclick=()=>{press('#prod',b);setProd(b.dataset.p)});
+$$('#fin button').forEach(b=>b.onclick=()=>{press('#fin',b);setFin(b.dataset.f)});
+const colors=[['#0f0f0f','ดำ'],['#AD0B16','แดง Cornell'],['#efe9df','ขาวงาช้าง'],['#8a8f93','เทาเมทัล'],['#1d3b2a','เขียวทหาร'],['#16324f','น้ำเงินเข้ม'],['#d9a21b','เหลืองมัสตาร์ด']];
+const sw=$('#sw');
+sw.insertAdjacentHTML('afterbegin',colors.map(([c,n],i)=>`<button style="background:${c}" data-c="${c}" aria-label="${n}" title="${n}" aria-pressed="${i===0}"></button>`).join(''));
+$$('#sw button').forEach(b=>b.onclick=()=>{press('#sw',b);st.color=b.dataset.c;$('#pick').value=b.dataset.c;paint()});
+$('#pick').oninput=e=>{press('#sw',null);st.color=e.target.value;paint()};
+const spin=$('#spin'); if(reduce){spin.textContent='หมุนอัตโนมัติ';spin.setAttribute('aria-pressed','false')}
+spin.onclick=()=>{ctl.autoRotate=!ctl.autoRotate;spin.textContent=ctl.autoRotate?'หยุดหมุน':'หมุนอัตโนมัติ';spin.setAttribute('aria-pressed',ctl.autoRotate)};
+function loadImg(file){if(!file||!file.type.startsWith('image/'))return;const im=new Image();im.onload=()=>{st.img=im;$('#adj').style.display='block';$('#upname').textContent=file.name;paint()};im.src=URL.createObjectURL(file)}
+$('#file').onchange=e=>loadImg(e.target.files[0]);
+['dragover','dragenter'].forEach(t=>stage.addEventListener(t,e=>{e.preventDefault();stage.classList.add('drop')}));
+['dragleave','drop'].forEach(t=>stage.addEventListener(t,e=>{e.preventDefault();stage.classList.remove('drop')}));
+stage.addEventListener('drop',e=>loadImg(e.dataTransfer.files[0]));
+$('#ru').oninput=e=>{st.u=+e.target.value;paint()}; $('#rv').oninput=e=>{st.v=+e.target.value;paint()}; $('#rs').oninput=e=>{st.s=+e.target.value;paint()};
+$('#rm').onclick=()=>{st.img=null;$('#adj').style.display='none';$('#upname').textContent='อัปโหลดลายที่ต้องการ (แนะนำไฟล์ PNG พื้นหลังโปร่งใส)';$('#file').value='';paint()};
+$('#use').onclick=()=>{
+  const pn={full:'หมวกกันน็อคเต็มใบ',half:'หมวกกันน็อคครึ่งใบ (กะลา)',cup:'แก้วเก็บความเย็น'}[st.prod];
+  $('#q-prod').value=pn; otherW.hidden=true;
+  const fn={gloss:'เงา',matte:'ด้าน',candy:'แคนดี้/มุก'}[st.fin];
+  const cn=(colors.find(c=>c[0].toLowerCase()===st.color.toLowerCase())||[0,st.color])[1];
+  const line=`แบบที่ลองบนเว็บ: สีพื้น ${cn}, ผิว${fn}${st.img?', มีลายที่อัปโหลด (จะส่งไฟล์ในแชท)':''}`;
+  const d=$('#q-detail'); d.value=d.value.replace(/^แบบที่ลองบนเว็บ:.*\n?/,''); d.value=line+(d.value?'\n'+d.value:'');
+  $('#quote').scrollIntoView({behavior:'smooth'});
+};
+setProd('full');
+})();
+</script>
+<script>
+/* inside the shop: one large photo under the big title, cross-fading through the shop photos */
+(()=>{const box=document.getElementById('insImg');if(!box)return;const [A,B]=box.querySelectorAll(':scope>img');let a=A,b=B,cur=0,hover=false,vis=false;
+const L=()=>{const S=window.AOC_site;return S?S.INS:[]};const url=x=>x.u||('media/'+x.f+'.jpg');
+const show=i=>{const l=L();if(!l.length)return;cur=(i+l.length)%l.length;b.onload=()=>{b.classList.add('on');a.classList.remove('on');[a,b]=[b,a]};b.src=url(l[cur]);
+  document.getElementById('insN').textContent=String(cur+1).padStart(2,'0')+' / '+String(l.length).padStart(2,'0')};
+document.getElementById('insPrev').onclick=()=>show(cur-1);document.getElementById('insNext').onclick=()=>show(cur+1);
+document.getElementById('insAll').onclick=()=>{const S=window.AOC_site;if(S)S.openLB(S.INS,cur)};
+let sx=null,swiped=false;box.addEventListener('pointerdown',e=>{sx=e.clientX;swiped=false});box.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>40){swiped=true;show(cur+(e.clientX<sx?1:-1))}sx=null});
+box.addEventListener('click',e=>{if(swiped||e.target.closest('button,a'))return;const S=window.AOC_site;if(S)S.openLB(S.INS,cur)});
+box.tabIndex=0;box.setAttribute('role','button');box.setAttribute('aria-label','ดูรูปนี้ขนาดเต็ม');box.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===box){e.preventDefault();const S=window.AOC_site;if(S)S.openLB(S.INS,cur)}});
+box.addEventListener('mouseenter',()=>hover=true);box.addEventListener('mouseleave',()=>hover=false);
+new IntersectionObserver(e=>{vis=e[0].isIntersecting}).observe(box);
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(vis&&!hover&&!document.hidden)show(cur+1)},5000);
+new MutationObserver(()=>{cur=-1;show(0)}).observe(document.querySelector('.ins .igrid'),{childList:true});
+setTimeout(()=>{const l=L();if(l.length)document.getElementById('insN').textContent='01 / '+String(l.length).padStart(2,'0')},0);
+})();
+</script>
+<script src="shop/products.js"></script>
+<script>
+/* shop categories: each arch cross-fades between photos of products in that category, staggered so they change one after another */
+(()=>{const P=window.AOC_PRODUCTS||[],cats=[...document.querySelectorAll('.cat[data-cat]')];if(!cats.length)return;
+const src=k=>/^(\/_blob\/|https:\/\/)/.test(k)?k:'media/shop/'+k+'-t.jpg';
+const pool=c=>c==='cups'?Array.from({length:10},(_,i)=>'media/cups/'+String(i+1).padStart(2,'0')+'-t.jpg'):P.filter(p=>p.type===c).map(p=>src(p.img[0]));
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const st=cats.map(el=>{const L=shuf(pool(el.dataset.cat)),box=el.querySelector('.arch');const a=new Image(),b=new Image();a.alt=b.alt='';a.decoding=b.decoding='async';a.src=L[0]||'';b.className='off';box.append(a,b);return{L,i:0,a,b,box}});
+window.AOC_setCatPools=f=>st.forEach((s,k)=>{const L=f(cats[k].dataset.cat);if(L&&L.length){s.L=shuf(L);s.i=0}});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let vis=false;new IntersectionObserver(e=>{vis=e[0].isIntersecting},{rootMargin:'100px'}).observe(document.querySelector('.cats'));
+let turn=0;if(!reduce)setInterval(()=>{if(!vis||document.hidden)return;const s=st[turn%st.length];turn++;if(s.L.length<2)return;s.i=(s.i+1)%s.L.length;
+  const nx=s.b;nx.onload=()=>{nx.classList.remove('off');s.a.classList.add('off');[s.a,s.b]=[nx,s.a]};nx.src=s.L[s.i]},1400);
+const sb=document.querySelectorAll('.sb-img img');let bi=0;if(!reduce&&sb.length>1)setInterval(()=>{if(!vis)return;sb[bi].classList.add('off');bi=(bi+1)%sb.length;sb[bi].classList.remove('off')},5200);sb.forEach((im,i)=>i&&im.classList.add('off'));
+})();
+</script>
+<script src="cms.js"></script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop · Art of Chopper</title>
+<meta name="description" content="สั่งซื้อหมวกกะลา หมวกคลาสสิกเต็มใบ และกระเป๋าหนังข้างรถ งานแอร์บรัช สีเกล็ด และพินสไตรป์ จาก Art of Chopper">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="media/logo-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0b;--bg2:#141313;--bg3:#1b1a19;--ink:#efe9df;--mute:#bdb6ab;--line:#2d2b29;--red:#bfa98a;--red2:#d2bf9f;--ok:#8fc79a;--warn:#e7c06b;--bad:#ff7b80}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg) url(media/tex-velvet.png) repeat;background-size:512px;color:var(--ink);font:400 18px/1.65 Kanit,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+img{display:block;max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.top{position:sticky;top:0;z-index:20;background:rgba(11,11,11,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;min-height:68px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:400 22px/1 Anton,sans-serif;text-transform:uppercase;letter-spacing:.03em;margin-right:auto}
+.brand img{width:36px;height:36px;border-radius:50%}
+.top nav{display:flex;align-items:center;gap:8px}
+.top .btn{min-height:44px;padding:0 18px;font-size:16px}
+.cartbtn{position:relative}
+.cartbtn b{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:var(--ink);color:#151515;font-size:14px;font-weight:600;line-height:1}
+@media(max-width:640px){.top .hide-s{display:none}.brand span{display:none}}
+.intro{padding:clamp(40px,6vw,84px) 0 24px}
+.intro h1{font-size:clamp(60px,11vw,150px)}
+.intro p{max-width:58ch;color:var(--mute);font-size:clamp(18px,1.7vw,21px);margin:18px 0 0}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--mute);font-size:16px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
+.cups{border-top:1px solid var(--line);padding:56px 0 80px}
+.cups-hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:24px}
+.cups h2{font-size:clamp(48px,7vw,96px)}.cups p{max-width:56ch;margin:12px 0 0}
+.cupgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.cupgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.cupgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.cupc{aspect-ratio:4/5;padding:0;border:0;border-radius:18px;overflow:hidden;background:#000;cursor:zoom-in}
+.cupc img{width:100%;height:100%;object-fit:cover;transition:transform .5s}@media(hover:hover){.cupc:hover img{transform:scale(1.04)}}
+.cupview{width:auto!important;max-width:min(1000px,calc(100vw - 24px));padding:12px;text-align:center}
+.cupview img{max-height:calc(100dvh - 130px);width:auto;margin:0 auto;border-radius:14px}
+.cupview .x{position:absolute;top:18px;right:18px;z-index:2}.cupnav{display:flex;justify-content:center;gap:10px;margin-top:10px}
+</style>
+<link rel="stylesheet" href="shop/shop.css">
+<link rel="stylesheet" href="ui-buttons.css">
+</head>
+<body class="aoc-shop">
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="media/logo-180.png" alt="" width="36" height="36"><span>Art of Chopper</span></a>
+    <nav aria-label="เมนูร้านค้า">
+      <a class="btn hide-s" href="index.html">หน้าเว็บหลัก</a>
+      <button class="btn" type="button" id="openTrack">ติดตามคำสั่งซื้อ</button>
+      
+      <button class="btn solid cartbtn" type="button" id="openCart" aria-label="ตะกร้าสินค้า">ตะกร้า <b id="cartN">0</b></button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <h1 class="big">Shop</h1>
+    <p>หมวกลายจากช่างของร้าน มีทั้งหมวกกะลาและหมวกคลาสสิกเต็มใบ พร้อมงานเครื่องหนังทำมืออย่างกระเป๋าหนังข้างรถ เลือกใส่ตะกร้าได้หลายใบ ชำระเงินผ่าน QR พร้อมเพย์ แล้วติดตามสถานะการจัดส่งได้จากหน้านี้</p>
+  </section>
+
+  <div class="filters">
+    <div><h2>ประเภทสินค้า</h2><div class="chips" id="fType"></div></div>
+    <div><h2>เทคนิคงานสี</h2><div class="chips" id="fTech"></div></div>
+  </div>
+  <p class="count" id="shopCount" aria-live="polite"></p>
+  <div class="grid" id="grid"></div>
+  <section class="cups" aria-labelledby="cups-h">
+    <div class="cups-hd"><div><h2 class="big" id="cups-h">Tumblers</h2>
+      <p class="mute">ตัวอย่างงานพ่นสีแก้วเก็บความเย็นจากช่างของร้าน เป็นงานสั่งทำ ไม่มีสินค้าพร้อมส่ง หากต้องการลายแบบนี้หรือลายของตัวเอง ติดต่อร้านเพื่อสั่งทำได้</p></div>
+      <a class="btn solid" href="index.html#quote">สั่งทำแก้วลายของคุณ</a></div>
+    <div class="cupgrid"><button class="cupc" type="button" data-i="1" aria-label="ดูภาพเต็ม ตัวอย่างงานแก้ว 1"><img src="media/cups/01-t.jpg" alt="ตัวอย่างงานพ่นสีแก้วเก็บความเย็น" loading="lazy"></button><button class="cupc" type="button" data-i="2" aria-label="ดูภาพเต็ม ตัวอย่างงานแก้ว 2"><img src="media/cups/02-t.jpg" alt="ตัวอย่างงานพ่นสีแก้วเก็บความเย็น" loading="lazy"></button><button class="cupc" type="button" data-i="3" aria-label="ดูภาพเต็ม ตัวอย่างงานแก้ว 3"><img src="media/cups/03-t.jpg" alt="ตัวอย่างงานพ่นสีแก้วเก็บความเย็น" loading="lazy"></button><button class="cupc" type="button" data-i="4" aria-label="ดูภาพเต็ม ตัวอย่างงานแก้ว 4"><img src="media/cups/04-t.jpg" alt="ตัวอย่างงานพ่นสีแก้วเก็บความเย็น" loading="lazy"></button><button class="cupc" type="button" data-i="5" aria-label="ดูภาพเต็ม ตัวอย่างงานแก้ว 5"><img src="media/cups/05-t.jpg" alt="ตัวอย่างงานพ่นสีแก้วเก็บความเย็น" loading="lazy"></button><button class="cupc" type="button" data-i="6" aria-label="ดูภาพเต็ม ตัวอย่างงานแก้ว 6"><img src="media/cups/06-t.jpg" alt="ตัวอย่างงานพ่นสีแก้วเก็บความเย็น" loading="lazy"></button><button class="cupc" type="button" data-i="7" aria-label="ดูภาพเต็ม ตัวอย่างงานแก้ว 7"><img src="media/cups/07-t.jpg" alt="ตัวอย่างงานพ่นสีแก้วเก็บความเย็น" loading="lazy"></button><button class="cupc" type="button" data-i="8" aria-label="ดูภาพเต็ม ตัวอย่างงานแก้ว 8"><img src="media/cups/08-t.jpg" alt="ตัวอย่างงานพ่นสีแก้วเก็บความเย็น" loading="lazy"></button><button class="cupc" type="button" data-i="9" aria-label="ดูภาพเต็ม ตัวอย่างงานแก้ว 9"><img src="media/cups/09-t.jpg" alt="ตัวอย่างงานพ่นสีแก้วเก็บความเย็น" loading="lazy"></button><button class="cupc" type="button" data-i="10" aria-label="ดูภาพเต็ม ตัวอย่างงานแก้ว 10"><img src="media/cups/10-t.jpg" alt="ตัวอย่างงานพ่นสีแก้วเก็บความเย็น" loading="lazy"></button></div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span>Art of Chopper · LINE @521vtynt · โทร 088-099-7756</span><span>เปิดจันทร์–ศุกร์ 13:00–19:00 น.</span></div></footer>
+
+<!-- product -->
+<dialog id="dProd" aria-labelledby="pdTitle"><div class="sheet">
+  <div class="sheet-h"><h2 id="pdTitle">รายละเอียดสินค้า</h2><button class="x" type="button" data-close aria-label="ปิด">×</button></div>
+  <div class="sheet-b"><div class="pd">
+    <div><div class="main"><img id="pdImg" alt=""></div><div class="thumbs" id="pdThumbs"></div></div>
+    <div>
+      <h3 id="pdCode"></h3>
+      <div class="price" id="pdPrice"></div>
+      <dl><dt>ประเภท</dt><dd id="pdType"></dd><dt>เทคนิค</dt><dd id="pdTech"></dd><dt>ภาพ</dt><dd id="pdAng"></dd></dl>
+      <p class="note">ภาพถ่ายจากชิ้นงานจริงในร้าน สีอาจต่างจากของจริงเล็กน้อยตามหน้าจอที่ใช้ดู</p>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px">
+        <div class="qty"><button type="button" id="pdMinus" aria-label="ลดจำนวน">−</button><output id="pdQty">1</output><button type="button" id="pdPlus" aria-label="เพิ่มจำนวน">+</button></div>
+        <button class="btn solid" type="button" id="pdAdd">เพิ่มลงตะกร้า</button>
+      </div>
+    </div>
+  </div></div>
+</div></dialog>
+
+<!-- cart -->
+<dialog id="dCart" class="drawer" aria-labelledby="cartTitle"><div class="sheet">
+  <div class="sheet-h"><h2 id="cartTitle">ตะกร้าสินค้า</h2><button class="x" type="button" data-close aria-label="ปิด">×</button></div>
+  <div class="sheet-b" id="cartList"></div>
+  <div class="sheet-f"><div class="tot"><span>ยอดรวม (รวมค่าส่ง)</span><b id="cartTot">฿0</b></div><p class="note" id="cartShip" style="margin:-8px 0 12px"></p><button class="btn solid block" type="button" id="toCheckout">สั่งซื้อ</button></div>
+</div></dialog>
+
+<!-- checkout -->
+<dialog id="dCo" aria-labelledby="coTitle"><div class="sheet">
+  <div class="sheet-h"><h2 id="coTitle">สั่งซื้อ</h2><button class="x" type="button" data-close aria-label="ปิด">×</button></div>
+  <div class="sheet-b">
+    <ol class="steps"><li id="st1">1 ข้อมูลจัดส่ง</li><li id="st2">2 ชำระเงิน</li><li id="st3">3 เสร็จสิ้น</li></ol>
+
+    <form id="coForm" class="co" novalidate>
+      <div>
+        <div class="two">
+          <div class="f"><label for="cFirst">ชื่อ <span class="req">*</span></label><input id="cFirst" autocomplete="given-name" maxlength="60"></div>
+          <div class="f"><label for="cLast">นามสกุล <span class="req">*</span></label><input id="cLast" autocomplete="family-name" maxlength="60"></div>
+        </div>
+        <div class="f"><label for="cPhone">เบอร์โทร <span class="req">*</span></label><input id="cPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="08x-xxx-xxxx"></div>
+        <div class="f"><label for="cAddr">ที่อยู่จัดส่ง <span class="req">*</span></label><textarea id="cAddr" autocomplete="street-address" maxlength="400" placeholder="บ้านเลขที่ ถนน ตำบล/แขวง อำเภอ/เขต จังหวัด"></textarea></div>
+        <div class="two">
+          <div class="f"><label for="cZip">รหัสไปรษณีย์ <span class="req">*</span></label><input id="cZip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="10xxx"></div>
+          <div class="f"><label for="cNote">หมายเหตุถึงร้าน</label><input id="cNote" maxlength="200"></div>
+        </div>
+        <p class="err" id="coErr" role="alert"></p>
+        <button class="btn solid block" type="submit">ไปขั้นตอนชำระเงิน</button>
+      </div>
+      <aside class="sum" id="coSum"></aside>
+    </form>
+
+    <div id="payStep" class="pay" hidden>
+      <div>
+        <div class="qrbox">
+          <div class="pp">THAI QR PAYMENT · PROMPTPAY</div>
+          <canvas id="qr" width="280" height="280" aria-label="คิวอาร์โค้ดพร้อมเพย์สำหรับชำระเงิน"></canvas>
+          <img class="q" id="qrShop" src="media/shop/promptpay.jpg" alt="คิวอาร์พร้อมเพย์ของร้าน" hidden>
+          <p class="amt" id="payAmt"></p>
+          <p class="acc">น.ส. มัทรี ศรีโพธิ์งาม<br>เลขที่อ้างอิง 004641001137659</p>
+        </div>
+        <button class="alt" type="button" id="qrSwap">สแกนไม่ได้? ใช้คิวอาร์ของร้านแล้วกรอกยอดเอง</button>
+      </div>
+      <div>
+        <p class="oid" id="payOid" hidden></p>
+        <p class="note">สแกนคิวอาร์ด้วยแอปธนาคาร ยอดเงินจะขึ้นให้อัตโนมัติ เมื่อโอนแล้วให้แนบสลิปด้านล่าง ร้านจะตรวจสอบยอดเงินเข้าแล้วยืนยันคำสั่งซื้อ</p>
+        <label class="slip" id="slipBox"><input type="file" id="slipIn" accept="image/*"><span id="slipTxt"><b>แนบสลิปการโอน</b><br><span class="note">รูปภาพจากแอปธนาคาร</span></span><img id="slipPrev" alt="ตัวอย่างสลิปที่แนบ" hidden></label>
+        <p class="err" id="payErr" role="alert"></p>
+        <button class="btn solid block" type="button" id="paySend">แจ้งชำระเงิน</button>
+        <button class="alt" type="button" id="payBack">แก้ไขข้อมูลจัดส่ง</button>
+      </div>
+    </div>
+
+    <div id="doneStep" class="done" hidden>
+      <div class="ic" aria-hidden="true">✓</div>
+      <h3 style="font-size:24px;font-weight:500;margin:0 0 6px">ได้รับคำสั่งซื้อแล้ว</h3>
+      <p class="oid" id="doneOid"></p>
+      <p id="doneMsg"></p>
+      <div class="row2" id="doneActs"></div>
+    </div>
+  </div>
+</div></dialog>
+
+<!-- tracking -->
+<dialog id="dTrack" aria-labelledby="trTitle"><div class="sheet" style="width:min(720px,calc(100vw - 24px))">
+  <div class="sheet-h"><h2 id="trTitle">ติดตามคำสั่งซื้อ</h2><button class="x" type="button" data-close aria-label="ปิด">×</button></div>
+  <div class="sheet-b">
+    <form class="track" id="trForm"><input id="trIn" placeholder="เช่น AOC-2611-ABC123" aria-label="หมายเลขคำสั่งซื้อ" autocomplete="off"><button class="btn solid" type="submit">ตรวจสอบ</button></form>
+    <div id="trOut" aria-live="polite"></div>
+    <div id="myOrders"></div>
+  </div>
+</div></dialog>
+
+
+<dialog id="dCup" aria-label="ภาพตัวอย่างงานแก้ว"><div class="sheet cupview"><button class="x" type="button" data-close aria-label="ปิด">×</button><img id="cupImg" alt="ตัวอย่างงานพ่นสีแก้วเก็บความเย็น"><div class="cupnav"><button class="btn" type="button" id="cupPrev" aria-label="ภาพก่อนหน้า">←</button><button class="btn" type="button" id="cupNext" aria-label="ภาพถัดไป">→</button></div></div></dialog>
+<div id="toast" role="status"></div>
+
+<script src="shop/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="sb.js"></script>
+<script src="shop/products.js"></script>
+<script src="shop/shop.js"></script>
+<script>(()=>{const d=document.getElementById('dCup'),im=document.getElementById('cupImg');let i=0;
+window.AOC_CUPS=[...document.querySelectorAll('.cupc img')].map(x=>({t:x.getAttribute('src'),u:x.getAttribute('src').replace('-t.jpg','.jpg')}));
+const show=n=>{const L=window.AOC_CUPS;i=(n+L.length)%L.length;im.src=L[i].u};
+window.AOC_bindCups=()=>document.querySelectorAll('.cupc').forEach((b,k)=>b.onclick=()=>{show(k);d.showModal()});AOC_bindCups();
+document.getElementById('cupPrev').onclick=()=>show(i-1);document.getElementById('cupNext').onclick=()=>show(i+1);
+d.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(i-1);if(e.key==='ArrowRight')show(i+1)})})();</script>
+<script src="cms.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+/* Art of Chopper: one button system for the whole site.
+   Flat, solid-colour oval pills: no gloss, no bevel. Graphite for everyday
+   controls, logo tan for main actions, bone white for the selected option.
+   Arrow controls are wide ovals rather than circles. Loaded after each page's own styles. */
+:root{--ab-fill:#2a2a2b;--ab-fill-hover:#363638;--ab-fill-press:#1c1c1d;--ab-text:#efe9df;
+  --ab-red:#bfa98a;--ab-red-hover:#ccb898;--ab-red-press:#a8926f;--ab-sel:#efe9df;--ab-sel-text:#151515}
+
+:is(.btn,.pill,.hcta,.hico,.hmenu,.hnav a.on,.lbnav,.ctrl button,.seg button,.chips button,.radios label,.up,
+    .seg-b,.chip-color,.badge-b,.mini,.gfx-item,.tab){
+  border:0!important;border-radius:999px!important;background:var(--ab-fill)!important;color:var(--ab-text)!important;
+  box-shadow:none!important;text-shadow:none!important;filter:none!important;
+  transition:background-color .18s ease,transform .12s ease,color .18s ease;cursor:pointer;-webkit-tap-highlight-color:transparent
+}
+@media(hover:hover){
+  :is(.btn,.pill,.hcta,.hico,.hmenu,.lbnav,.ctrl button,.seg button,.chips button,.radios label,.up,.seg-b,.chip-color,.badge-b,.mini,.gfx-item,.tab):hover{background:var(--ab-fill-hover)!important}
+}
+:is(.btn,.pill,.hcta,.hico,.hmenu,.lbnav,.ctrl button,.seg button,.chips button,.radios label,.up,.seg-b,.chip-color,.badge-b,.mini,.gfx-item,.tab):active{background:var(--ab-fill-press)!important;transform:scale(.97)}
+
+/* selected option: solid bone white */
+html body :is(.seg button,.chips button,.seg-b,.chip-color,.gfx-item,.tab,#spin)[aria-pressed=true],
+html body .tab[aria-selected=true],html body .hnav a.on,html body .radios label:has(input:checked){background:var(--ab-sel)!important;color:var(--ab-sel-text)!important}
+html body .tab[aria-selected=true] b{color:#7d6849!important}
+
+/* main actions: solid brand red */
+html body :is(.btn.solid,.btn.primary,.pill.light,.hcta>span){background:var(--ab-red)!important;color:#151515!important}
+@media(hover:hover){html body :is(.btn.solid,.btn.primary,.pill.light):hover{background:var(--ab-red-hover)!important}}
+html body :is(.btn.solid,.btn.primary,.pill.light):active{background:var(--ab-red-press)!important}
+.hcta>span{border:0;box-shadow:none}
+
+:is(.btn,.pill,.hcta,.hico,.hmenu,.lbnav,.ctrl button,.seg button,.chips button,.seg-b,.chip-color,.badge-b,.mini,.gfx-item,.tab):focus-visible,
+:is(.radios label,.up):focus-within{outline:2px solid var(--ab-sel)!important;outline-offset:3px}
+:is(.btn,.pill,.mini,.seg-b)[disabled]{opacity:.45;pointer-events:none}
+
+/* arrow controls: wide ovals, not circles */
+html body .ctrl button,html body .lbnav{width:76px!important;height:46px!important;padding:0!important;display:inline-grid;place-items:center;font-size:20px}
+html body .hico{width:52px!important;height:40px!important}
+
+/* grouped controls read as separate keys */
+.seg{border:0!important;gap:8px;overflow:visible!important}
+.seg button{border-right:0!important}
+.segs,.badges,.colors{gap:10px!important}
+.tabs{gap:8px!important;padding:12px!important;border-bottom:1px solid var(--line)}
+.tab{min-height:52px;padding:6px 8px!important;line-height:1.2}
+.tab b{color:#9a958d!important}
+.gfx-item{text-align:left}
+.up{justify-content:center}
+
+/* colour swatches: plain circles, a bone ring when selected */
+:is(#sw button,.sws .sw){border:0!important;border-radius:50%!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)!important;transition:transform .12s ease}
+:is(#sw button,.sws .sw):active{transform:scale(.94)}
+:is(#sw button,.sws .sw)[aria-pressed=true]{box-shadow:0 0 0 2px #151515,0 0 0 4px var(--ab-sel)!important}
+:is(#sw button,.sws .sw):focus-visible{outline:2px solid var(--ab-sel);outline-offset:5px}
+.chip-color i{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)!important}
+
+@media(prefers-reduced-motion:reduce){:is(.btn,.pill,.hcta,.hico,.hmenu,.lbnav,.ctrl button,.seg button,.chips button,.radios label,.up,.seg-b,.chip-color,.badge-b,.mini,.gfx-item,.tab,#sw button,.sws .sw){transition:none;transform:none!important}}
