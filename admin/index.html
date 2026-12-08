@@ -113,9 +113,9 @@ dialog.modal .sheet{height:auto;max-height:calc(100dvh - 24px);border-radius:22p
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="https://artofchopper.netlify.app/" target="_blank" rel="noopener"><img src="media/logo-180.png" alt="" width="34" height="34"><b>Art of Chopper</b><span>Back office</span></a>
+  <a class="brand" href="https://artofchopper-shop.netlify.app/" target="_blank" rel="noopener"><img src="media/logo-180.png" alt="" width="34" height="34"><b>Art of Chopper</b><span>Back office</span></a>
   <button class="btn sm" type="button" id="refresh">รีเฟรชข้อมูล</button>
-  <a class="btn sm" href="https://artofchopper.netlify.app/shop.html" target="_blank" rel="noopener">หน้า Shop</a><button class="btn sm" type="button" id="logout" hidden>ออกจากระบบ</button>
+  <a class="btn sm" href="https://artofchopper-shop.netlify.app/shop.html" target="_blank" rel="noopener">หน้า Shop</a><button class="btn sm" type="button" id="logout" hidden>ออกจากระบบ</button>
 </header>
 
 <div class="gate" id="gate"><h1>Back office</h1><p id="gateMsg">กำลังตรวจสอบสิทธิ์…</p>
@@ -257,7 +257,7 @@ const baht=n=>'฿'+Math.round(Number(n)||0).toLocaleString('th-TH');
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2400)};
 const BASEP=(window.AOC_PRODUCTS||[]).map(p=>({...p}));
 const isUrl=u=>/^https:\/\//.test(u||'');
-const STORE='https://artofchopper.netlify.app/';const abs=u=>/^https:\/\//.test(u||'')?u:STORE+String(u||'').replace(/^\//,'');
+const STORE='https://artofchopper-shop.netlify.app/';const abs=u=>/^https:\/\//.test(u||'')?u:STORE+String(u||'').replace(/^\//,'');
 const imgUrl=(k,t)=>isUrl(k)?k:`${STORE}media/shop/${k}${t?'-t':''}.jpg`;
 const allP=()=>[...BASEP,...(cat.custom||[])];
 const byIdF=id=>allP().find(p=>p.id===id);
