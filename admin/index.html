@@ -258,7 +258,7 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearT
 const BASEP=(window.AOC_PRODUCTS||[]).map(p=>({...p}));
 const isUrl=u=>/^https:\/\//.test(u||'');
 const STORE='https://artofchopper-shop.netlify.app/';const abs=u=>/^https:\/\//.test(u||'')?u:STORE+String(u||'').replace(/^\//,'');
-const imgUrl=(k,t)=>isUrl(k)?k:`${STORE}media/shop/${k}${t?'-t':''}.jpg`;
+const imgUrl=(k,t)=>isUrl(k)?k:`media/shop/${k}${t?'-t':''}.jpg`;
 const allP=()=>[...BASEP,...(cat.custom||[])];
 const byIdF=id=>allP().find(p=>p.id===id);
 const byId=new Proxy({},{get:(_,id)=>byIdF(id)});
