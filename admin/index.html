@@ -107,7 +107,11 @@ dialog.modal .sheet{height:auto;max-height:calc(100dvh - 24px);border-radius:22p
 #toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:#151515;padding:10px 18px;border-radius:999px;font-weight:500;z-index:90;transition:.25s;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 .label{display:none}
-@media print{body *{visibility:hidden}.label,.label *{visibility:visible}.label{display:block;position:fixed;inset:0;padding:12mm;color:#000;background:#fff;font:14pt/1.5 Kanit,sans-serif}}
+.lb-box{border:2px solid #000;border-radius:3mm;padding:3mm 4mm;margin-bottom:3mm}
+.lb-k{font-size:9pt;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.lb-bc{text-align:center;margin-top:2mm}.lb-bc svg{width:100%;height:auto;max-height:26mm}
+@page{size:100mm 150mm;margin:0}
+@media print{body *{visibility:hidden}.label,.label *{visibility:visible}.label{display:block;position:fixed;inset:0;width:100mm;padding:5mm;color:#000;background:#fff;font:11pt/1.35 Kanit,sans-serif}}
 </style>
 <link rel="stylesheet" href="ui-buttons.css">
 </head>
@@ -157,7 +161,7 @@ dialog.modal .sheet{height:auto;max-height:calc(100dvh - 24px);border-radius:22p
       <div class="ph"><div><h1>คำสั่งซื้อ</h1><p>กดที่แถวเพื่อดูรายละเอียด ตรวจสลิป ยืนยันยอดเงิน และบันทึกเลขพัสดุ</p></div>
         <div class="tools"><button class="btn sm" type="button" id="newOrder">+ เพิ่มคำสั่งซื้อเอง</button><button class="btn sm" type="button" id="csv">ดาวน์โหลด CSV</button></div></div>
       <div class="tools" style="margin-bottom:12px"><div class="chips" id="oF"></div></div>
-      <div class="tools" style="margin-bottom:14px"><input type="search" id="oQ" placeholder="ค้นหาเลขคำสั่งซื้อ ชื่อ หรือเบอร์โทร" aria-label="ค้นหาคำสั่งซื้อ" style="flex:1 1 260px"><select id="oM" aria-label="เดือน"></select></div>
+      <div class="tools" style="margin-bottom:14px"><input type="text" id="scanBox" placeholder="สแกนบาร์โค้ดที่นี่ (เลขคำสั่งซื้อหรือเลขพัสดุ)" aria-label="ช่องสแกนบาร์โค้ด" autocomplete="off" style="flex:1 1 260px"><input type="search" id="oQ" placeholder="ค้นหาเลขคำสั่งซื้อ ชื่อ หรือเบอร์โทร" aria-label="ค้นหาคำสั่งซื้อ" style="flex:1 1 260px"><select id="oM" aria-label="เดือน"></select></div>
       <div class="tblw"><table class="tbl"><thead><tr><th>คำสั่งซื้อ</th><th>วันที่</th><th>ลูกค้า</th><th>รายการ</th><th class="r">ยอด</th><th>สถานะ</th></tr></thead><tbody id="oBody"></tbody></table></div>
     </section>
 
@@ -249,6 +253,7 @@ dialog.modal .sheet{height:auto;max-height:calc(100dvh - 24px);border-radius:22p
 <script src="shop/products.js"></script>
 <script>window.AOC_CMS_NOAUTO=true</script>
 <script src="cms.js"></script>
+<script src="jsbarcode.code128.min.js"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -386,7 +391,7 @@ function openOrder(oid){const r=rows.find(x=>x.o.id===oid);if(!r)return;const o=
     <div class="f" style="margin-top:12px"><label for="aNote">ข้อความถึงลูกค้า (แสดงในหน้าติดตามคำสั่งซื้อ)</label><div class="acts"><input type="text" id="aNote" value="${esc(st.note||'')}"><button class="btn sm" type="button" id="svNote">บันทึก</button></div></div></div>
     ${hist.length?`<div class="sec"><h3>ประวัติ</h3><ul class="hist">${hist.map(h=>`<li><b>${esc(ST[h.state]||h.state)}</b> · ${dLong(h.ts)}</li>`).join('')}</ul></div>`:''}`;
   $('#cpAddr').onclick=()=>navigator.clipboard?.writeText(`${c.first||''} ${c.last||''}\n${c.address||''} ${c.zip||''}\nโทร ${c.phone||''}`).then(()=>toast('คัดลอกแล้ว'),()=>toast('คัดลอกไม่ได้'));
-  $('#prLabel').onclick=()=>{$('#label').innerHTML=`<div style="font-size:11pt;margin-bottom:6mm">ผู้ส่ง: Art of Chopper · โทร 088-099-7756</div><div style="font-size:12pt">ผู้รับ</div><div style="font-size:20pt;font-weight:600">${esc(c.first)} ${esc(c.last)}</div><div style="font-size:15pt;white-space:pre-line">${esc(c.address)}</div><div style="font-size:24pt;letter-spacing:4px;margin-top:4mm">${esc(c.zip)}</div><div style="font-size:15pt">โทร ${esc(c.phone)}</div><div style="margin-top:8mm;font-size:11pt">คำสั่งซื้อ ${esc(o.id)} · ${(o.items||[]).map(i=>esc(i.id)+' ×'+(+i.qty||1)).join(', ')}</div>`;try{print()}catch(_){toast('พิมพ์จากหน้านี้ไม่ได้')}};
+  $('#prLabel').onclick=()=>printLabel(o);
   const ld=$('#ldSlip');if(ld)ld.onclick=async()=>{ld.disabled=true;try{if(!o.slip)throw 0;const u=await SB.storage.from('slips').createSignedUrl(o.slip,600);if(u.error)throw 0;const im=new Image();im.src=u.data.signedUrl;im.alt='สลิปการโอน '+o.id;$('#slipBox').replaceChildren(im)}catch(_){$('#slipBox').innerHTML='<p class="mute">ไม่พบสลิป</p>'}};
   $$('#dOb [data-a]').forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
     if(a==='cancelled'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='กดอีกครั้งเพื่อยืนยันการยกเลิก';setTimeout(()=>{delete b.dataset.sure;b.textContent='ยกเลิกคำสั่งซื้อ'},4000);return}
@@ -530,6 +535,35 @@ function drawReviews(){const list=reviews.slice().sort((a,b)=>(+b.ts||0)-(+a.ts|
   $('#rList').innerHTML=list.length?list.map(r=>`<div class="card" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(String(r.name||'ลูกค้า').slice(0,40))} <span style="color:var(--red)">${'★'.repeat(Math.max(0,Math.min(5,+r.rating||0)))}</span></b><span class="mute" style="font-size:14px">${dShort(r.ts)}${r.product?' · '+esc(r.product):''}</span></div><p style="margin:8px 0 10px;white-space:pre-line">${esc(String(r.text||'').slice(0,600))}</p><button class="btn sm" type="button" data-del="${esc(r.id)}">ลบรีวิว</button></div>`).join(''):'<p class="empty">ยังไม่มีรีวิว</p>';
   $$('#rList [data-del]').forEach(b=>b.onclick=async()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='กดอีกครั้งเพื่อยืนยัน';return}
     try{const x=await SB.from('reviews').delete().eq('id',b.dataset.del);if(x.error)throw x.error;reviews=reviews.filter(r=>r.id!==b.dataset.del);drawReviews();toast('ลบรีวิวแล้ว')}catch(_){toast('ลบไม่สำเร็จ')}})}
+
+/* ---------- shipping label: shop address + unique Code128 barcode (the order number) ---------- */
+const SHOP={name:'Art of Chopper',addr:'30/7 ซ.จรัญสนิทวงศ์ 6 แขวงวัดท่าพระ\nเขตบางกอกใหญ่ กรุงเทพมหานคร 10600',tel:'088-099-7756'};
+function barcodeSvg(text){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  try{JsBarcode(svg,text,{format:'CODE128',width:2,height:70,margin:0,displayValue:true,fontSize:16,font:'monospace',textMargin:2})}catch(_){return ''}return svg.outerHTML}
+function printLabel(o){const c=o.customer||{};
+  $('#label').innerHTML=`<div class="lb-box"><div class="lb-k">ผู้ส่ง</div><div style="font-weight:600">${esc(SHOP.name)}</div><div style="white-space:pre-line;font-size:10pt">${esc(SHOP.addr)}</div><div style="font-size:10pt">โทร ${esc(SHOP.tel)}</div></div>
+  <div class="lb-box" style="border-width:3px"><div class="lb-k">ผู้รับ</div><div style="font-size:16pt;font-weight:600">${esc(c.first)} ${esc(c.last)}</div><div style="font-size:12pt;white-space:pre-line">${esc(c.address)}</div><div style="font-size:22pt;font-weight:600;letter-spacing:3px">${esc(c.zip)}</div><div style="font-size:12pt">โทร ${esc(c.phone)}</div></div>
+  <div class="lb-bc">${barcodeSvg(o.id)}</div>
+  <div style="font-size:9pt;margin-top:1mm">${(o.items||[]).map(i=>esc(i.id)+' ×'+(+i.qty||1)).join(', ')}</div>`;
+  try{print()}catch(_){toast('พิมพ์จากหน้านี้ไม่ได้')}}
+
+/* ---------- barcode scanner (USB/Bluetooth scanners type like a keyboard and end with Enter) ---------- */
+const guessCarrier=t=>/^[A-Z]{2}\d{9}TH$/.test(t)?'ไปรษณีย์ไทย':/^TH\d{10,}/.test(t)?'Flash Express':/^(KER|KEX|KBK)/.test(t)?'Kerry Express':'';
+function onScan(raw){const code=String(raw||'').trim().toUpperCase();if(code.length<4)return;
+  if(/^AOC-[A-Z0-9-]+$/.test(code)){const r=rows.find(x=>x.o.id===code);if(!r){toast('ไม่พบคำสั่งซื้อ '+code);return}
+    openOrder(code);setTimeout(()=>{const t=$('#aTrk');if(t){t.focus();toast('สแกนบาร์โค้ดใบปะหน้าขนส่งต่อได้เลย')}},150);return}
+  const t=$('#aTrk');if($('#dO').open&&t){t.value=code;const cr=$('#aCar');if(cr&&!cr.value)cr.value=guessCarrier(code);toast('ใส่เลขพัสดุแล้ว กด Enter หรือ "บันทึกการจัดส่ง"');t.focus();return}
+  const r=rows.find(x=>(x.st&&x.st.tracking||'').toUpperCase()===code);if(r){openOrder(r.o.id);return}
+  toast('ไม่พบคำสั่งซื้อที่ตรงกับ '+code)}
+(()=>{let buf='',last=0;
+  addEventListener('keydown',e=>{const el=document.activeElement,typing=el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+    if(typing&&el.id!=='scanBox')return;if(e.ctrlKey||e.metaKey||e.altKey)return;
+    const now=performance.now();if(now-last>60)buf='';last=now;
+    if(e.key==='Enter'){if(el&&el.id==='scanBox'){e.preventDefault();const v=el.value;el.value='';buf='';onScan(v);return}if(buf.length>=4){e.preventDefault();const v=buf;buf='';onScan(v)}return}
+    if(e.key.length===1)buf+=e.key});
+})();
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='aTrk'){e.preventDefault();const b=document.querySelector('#dOb [data-a="shipped"]');if(b)b.click()}});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='aTrk'){const cr=$('#aCar');if(cr&&!cr.value){const g=guessCarrier(e.target.value.trim().toUpperCase());if(g)cr.value=g}}});
 
 /* ---------- settings ---------- */
 $('#sPwSave').onclick=async()=>{const p=$('#sPw').value;if(p.length<10){toast('รหัสผ่านต้องยาวอย่างน้อย 10 ตัวอักษร');return}const x=await SB.auth.updateUser({password:p});if(x.error)toast('เปลี่ยนไม่สำเร็จ');else{$('#sPw').value='';toast('เปลี่ยนรหัสผ่านแล้ว')}};
