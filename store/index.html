@@ -374,12 +374,17 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
 .riders{margin:clamp(26px,3.4vw,44px) 0 clamp(34px,4vw,54px)}
 .riders-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 24px;margin-bottom:18px}
 .riders-h p{margin:0;color:var(--mute);font-size:clamp(15px,1.3vw,17px)}
-.rdgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.6vw,22px)}
-.rdr{position:relative;display:block;padding:0;border:1px solid rgba(191,169,138,.28);border-radius:26px;overflow:hidden;background:#141313;aspect-ratio:3/4;cursor:zoom-in}
-.rdr img{width:100%;height:100%;object-fit:cover;object-position:50% 28%;display:block;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.rdwrap{position:relative}
+.rdgrid{display:flex;gap:clamp(12px,1.4vw,18px);overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding-bottom:4px}
+.rdgrid::-webkit-scrollbar{display:none}
+.rdr{flex:0 0 auto;position:relative;display:block;height:clamp(300px,30vw,440px);padding:0;border:1px solid rgba(191,169,138,.28);border-radius:26px;overflow:hidden;background:#141313;cursor:zoom-in;scroll-snap-align:start}
+.rdr img{display:block;height:100%;width:auto;max-width:none;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
 .rdr:hover img{transform:scale(1.04)}
 .rdr:focus-visible{outline:2px solid var(--red);outline-offset:3px}
-@media(max-width:860px){.rdgrid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:0 20px 6px;scrollbar-width:none}.rdgrid::-webkit-scrollbar{display:none}.rdr{flex:0 0 62%;scroll-snap-align:start}}
+.rdnav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:52px;height:52px;border-radius:50%;border:1px solid rgba(191,169,138,.5);background:rgba(15,14,14,.78);color:var(--ink);font-size:20px;cursor:pointer;backdrop-filter:blur(6px);transition:background .2s}
+.rdnav:hover{background:var(--red);color:#151515}
+.rdnav.prev{left:-14px}.rdnav.next{right:-14px}
+@media(max-width:860px){.rdgrid{margin:0 -20px;padding:0 20px 6px;scroll-padding-left:20px}.rdr{height:min(110vw,420px)}.rdnav{display:none}}
 .trk{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:clamp(22px,3vw,36px);padding:clamp(18px,2.4vw,26px) clamp(20px,3vw,34px);border:1px solid rgba(191,169,138,.35);border-radius:28px;background:rgba(255,255,255,.035);backdrop-filter:blur(10px)}
 .trk-t{flex:1 1 260px}.trk-t h3{margin:0;font:600 clamp(20px,1.9vw,24px) Kanit,sans-serif;color:var(--ink)}.trk-t p{margin:4px 0 0;color:var(--mute);font-size:clamp(15px,1.3vw,17px)}
 .trk form{flex:2 1 380px;display:flex;gap:10px}
@@ -689,7 +694,7 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
       <p class="lead" style="margin:0">ความเห็นจากลูกค้าที่ใช้บริการร้าน ทั้งบน Google Maps และที่ลูกค้าเขียนไว้ในเว็บไซต์นี้</p></div>
     <div class="riders reveal" id="riders">
       <div class="riders-h"><h3 class="rh" id="riders-h" style="margin:0">ลูกค้าของร้าน</h3><p id="riders-p">ไรเดอร์ที่มารับงานหมวกและเครื่องหนังจากช่างของร้าน</p></div>
-      <div class="rdgrid" role="list" aria-labelledby="riders-h"><button class="rdr" type="button" data-k="0" aria-label="ดูภาพเต็ม: ลูกค้ารับหมวกลายเสือพร้อมลายเซ็นช่าง"><img src="media/riders/01-t.jpg" alt="ลูกค้ารับหมวกลายเสือพร้อมลายเซ็นช่าง" loading="lazy" width="720" height="960"></button><button class="rdr" type="button" data-k="1" aria-label="ดูภาพเต็ม: ลูกค้ากับหมวกกะลาลายหน้าเสือ"><img src="media/riders/02-t.jpg" alt="ลูกค้ากับหมวกกะลาลายหน้าเสือ" loading="lazy" width="720" height="960"></button><button class="rdr" type="button" data-k="2" aria-label="ดูภาพเต็ม: ลูกค้ากับหมวกลายตัวตลกในร้าน"><img src="media/riders/03-t.jpg" alt="ลูกค้ากับหมวกลายตัวตลกในร้าน" loading="lazy" width="720" height="960"></button><button class="rdr" type="button" data-k="3" aria-label="ดูภาพเต็ม: ลูกค้ากับรถคัสตอมหน้าร้าน Art of Chopper"><img src="media/riders/04-t.jpg" alt="ลูกค้ากับรถคัสตอมหน้าร้าน Art of Chopper" loading="lazy" width="720" height="960"></button></div>
+      <div class="rdwrap"><button class="rdnav prev" type="button" aria-label="รูปก่อนหน้า" hidden>←</button><div class="rdgrid" aria-labelledby="riders-h"><button class="rdr" type="button" data-k="0" aria-label="ดูภาพเต็ม: ลูกค้ารับหมวกลายเสือพร้อมลายเซ็นช่าง"><img src="media/riders/01-t.jpg" alt="ลูกค้ารับหมวกลายเสือพร้อมลายเซ็นช่าง" loading="lazy" width="720" height="960"></button><button class="rdr" type="button" data-k="1" aria-label="ดูภาพเต็ม: ลูกค้ากับหมวกกะลาลายหน้าเสือ"><img src="media/riders/02-t.jpg" alt="ลูกค้ากับหมวกกะลาลายหน้าเสือ" loading="lazy" width="720" height="960"></button><button class="rdr" type="button" data-k="2" aria-label="ดูภาพเต็ม: ลูกค้ากับหมวกลายตัวตลกในร้าน"><img src="media/riders/03-t.jpg" alt="ลูกค้ากับหมวกลายตัวตลกในร้าน" loading="lazy" width="540" height="960"></button><button class="rdr" type="button" data-k="3" aria-label="ดูภาพเต็ม: ลูกค้ากับรถคัสตอมหน้าร้าน Art of Chopper"><img src="media/riders/04-t.jpg" alt="ลูกค้ากับรถคัสตอมหน้าร้าน Art of Chopper" loading="lazy" width="720" height="960"></button><button class="rdr" type="button" data-k="4" aria-label="ดูภาพเต็ม: ลูกค้ากับงานพ่นสีบนแผ่นไม้ในงานอีเวนต์"><img src="media/riders/05-t.jpg" alt="ลูกค้ากับงานพ่นสีบนแผ่นไม้ในงานอีเวนต์" loading="lazy" width="660" height="880"></button><button class="rdr" type="button" data-k="5" aria-label="ดูภาพเต็ม: ลูกค้ารับหมวกลายหัวกะโหลกที่ร้าน"><img src="media/riders/06-t.jpg" alt="ลูกค้ารับหมวกลายหัวกะโหลกที่ร้าน" loading="lazy" width="1173" height="880"></button><button class="rdr" type="button" data-k="6" aria-label="ดูภาพเต็ม: ลูกค้ารับแก้วลายไฟและหมวกหัวกะโหลก"><img src="media/riders/07-t.jpg" alt="ลูกค้ารับแก้วลายไฟและหมวกหัวกะโหลก" loading="lazy" width="1173" height="880"></button><button class="rdr" type="button" data-k="7" aria-label="ดูภาพเต็ม: ลูกค้ากับหมวกกะลาลายมอนสเตอร์สีเขียว"><img src="media/riders/08-t.jpg" alt="ลูกค้ากับหมวกกะลาลายมอนสเตอร์สีเขียว" loading="lazy" width="406" height="880"></button><button class="rdr" type="button" data-k="8" aria-label="ดูภาพเต็ม: ลูกค้าใส่หมวกลายเปลวไฟที่ร้าน"><img src="media/riders/09-t.jpg" alt="ลูกค้าใส่หมวกลายเปลวไฟที่ร้าน" loading="lazy" width="720" height="880"></button></div><button class="rdnav next" type="button" aria-label="รูปถัดไป">→</button></div>
     </div>
     <div class="gbar">
       <div class="gl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>
@@ -868,6 +873,11 @@ $$('.cl,.ab-img').forEach(b=>b.onclick=()=>openLB(GAL[+b.dataset.g],+b.dataset.k
 const RIDERS=[...document.querySelectorAll('.rdr img')].map(i=>{const t=i.getAttribute('src');return{t,u:t.replace('-t.jpg','.jpg')}});
 document.querySelector('.rdgrid')&&document.querySelector('.rdgrid').addEventListener('click',e=>{const b=e.target.closest('.rdr');if(b)openLB(RIDERS,+b.dataset.k)});
 window.AOC_site={INS,GAL,openLB,RIDERS};
+const rdG=document.querySelector('.rdgrid');if(rdG){const pv=document.querySelector('.rdnav.prev'),nx=document.querySelector('.rdnav.next');
+  const upd=()=>{pv.hidden=rdG.scrollLeft<8;nx.hidden=rdG.scrollLeft+rdG.clientWidth>=rdG.scrollWidth-8};
+  pv.onclick=()=>rdG.scrollBy({left:-rdG.clientWidth*.8});nx.onclick=()=>rdG.scrollBy({left:rdG.clientWidth*.8});
+  rdG.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);setTimeout(upd,300);window.AOC_rdUpd=upd}
+
 $$('.igrid figure').forEach((f,k)=>{f.tabIndex=0; f.setAttribute('role','button'); f.onclick=()=>openLB(INS,k); f.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openLB(INS,k)}}});
 
 
