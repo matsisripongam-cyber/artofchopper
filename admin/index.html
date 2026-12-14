@@ -493,6 +493,7 @@ async function loadDefaults(){try{const [ix,sh]=await Promise.all([parsePage(STO
   galDef.inside=[...ix.querySelectorAll('.igrid figure img')].map(i=>{const t=i.getAttribute('src');return{t,u:t.replace('-t.jpg','.jpg'),w:+i.getAttribute('width')||0,h:+i.getAttribute('height')||0}});
   galDef.ew=[...ix.querySelectorAll('.ew-img>img')].map(i=>({u:i.getAttribute('src'),t:i.getAttribute('src')}));
   galDef.about=[...ix.querySelectorAll('.ab-img img')].map(i=>({u:i.getAttribute('src'),t:i.getAttribute('src')}));
+  galDef.riders=[...ix.querySelectorAll('.rdr img')].map(i=>{const t=i.getAttribute('src');return{t,u:t.replace('-t.jpg','.jpg')}});
   galDef.cups=[...sh.querySelectorAll('.cupc img')].map(i=>{const t=i.getAttribute('src');return{t,u:t.replace('-t.jpg','.jpg')}});}catch(_){}}
 const defReady=loadDefaults();
 async function drawContent(){await defReady;ctDraft=JSON.parse(JSON.stringify(content));

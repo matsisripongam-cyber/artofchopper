@@ -61,7 +61,7 @@ const FIELDS=[
   F('shop','หน้า Shop','cups.p','คำอธิบายตัวอย่างงานแก้ว','.cups-hd p','long'),
   F('shop','หน้า Shop','cups.btn','ปุ่มสั่งทำแก้ว','.cups-hd .btn')
 ];
-const GALLERIES=[{k:'inside',label:'รูปบรรยากาศร้าน (Inside the shop)',page:'index'},{k:'ew',label:'รูปในการ์ดรายละเอียดร้าน (Inside the shop)',page:'index',fixed:1},{k:'about',label:'รูป 2 รูปใน About us',page:'index',fixed:2},{k:'cups',label:'ตัวอย่างงานแก้ว (หน้า Shop)',page:'shop'}];
+const GALLERIES=[{k:'inside',label:'รูปบรรยากาศร้าน (Inside the shop)',page:'index'},{k:'ew',label:'รูปในการ์ดรายละเอียดร้าน (Inside the shop)',page:'index',fixed:1},{k:'about',label:'รูป 2 รูปใน About us',page:'index',fixed:2},{k:'riders',label:'รูปลูกค้าของร้าน (ส่วนรีวิว)',page:'index'},{k:'cups',label:'ตัวอย่างงานแก้ว (หน้า Shop)',page:'shop'}];
 const okUrl=u=>typeof u==='string'&&(/^https:\/\//.test(u)||/^media\/[\w./-]+\.(jpe?g|png|webp)$/.test(u));
 const okHref=u=>typeof u==='string'&&/^(https:\/\/|tel:|mailto:|#)/.test(u);
 const read=(el,f)=>!el?'':f.type==='href'?el.getAttribute('href')||'':f.type==='lines'?[...el.childNodes].map(n=>n.nodeName==='BR'?'\n':n.textContent).join(''):el.textContent;
@@ -89,6 +89,9 @@ function applyContent(c){
     if(Array.isArray(g.about)&&S){const btns=[...document.querySelectorAll('.ab-img')];const L=g.about.filter(x=>x&&okUrl(x.u));
       if(L.length){const grp=L.map(x=>({u:x.u,t:okUrl(x.t)?x.t:x.u}));btns.forEach((b,k)=>{const x=L[k%L.length];const im=b.querySelector('img');if(im)im.src=x.u;b.onclick=()=>S.openLB(grp,k%grp.length)})}}
   }
+  if(page==='index'&&Array.isArray(g.riders)&&g.riders.length&&window.AOC_site){const L=g.riders.filter(x=>x&&okUrl(x.u)).slice(0,24);const grid=document.querySelector('.rdgrid');
+    if(grid&&L.length){const R=window.AOC_site.RIDERS;R.splice(0,R.length,...L.map(x=>({u:x.u,t:okUrl(x.t)?x.t:x.u})));
+      grid.replaceChildren(...L.map((x,k)=>{const b=document.createElement('button');b.type='button';b.className='rdr';b.dataset.k=k;b.setAttribute('aria-label','ดูภาพเต็ม รูปลูกค้า '+(k+1));const im=new Image();im.src=okUrl(x.t)?x.t:x.u;im.alt=String(x.alt||'ลูกค้าของร้าน Art of Chopper').slice(0,120);im.loading='lazy';b.appendChild(im);return b}))}}
   if(page==='shop'&&Array.isArray(g.cups)&&g.cups.length&&window.AOC_CUPS){const L=g.cups.filter(x=>x&&okUrl(x.u)).slice(0,60);const grid=document.querySelector('.cupgrid');
     if(grid&&L.length){window.AOC_CUPS.splice(0,window.AOC_CUPS.length,...L.map(x=>({u:x.u,t:okUrl(x.t)?x.t:x.u})));
       grid.replaceChildren(...L.map((x,k)=>{const b=document.createElement('button');b.type='button';b.className='cupc';b.setAttribute('aria-label','ดูภาพเต็ม ตัวอย่างงานแก้ว '+(k+1));const im=new Image();im.src=okUrl(x.t)?x.t:x.u;im.alt='ตัวอย่างงานพ่นสีแก้วเก็บความเย็น';im.loading='lazy';b.appendChild(im);return b}));
