@@ -164,7 +164,7 @@ function openTrack(oid){$('#trIn').value=oid||'';$('#trOut').innerHTML='';open($
 $('#openTrack').onclick=()=>openTrack('');
 
 /* deep link: shop.html#track=AOC-... */
-const m=location.hash.match(/track=([A-Z0-9-]+)/i);if(m)openTrack(m[1]);
+const m=location.hash.match(/track=([A-Z0-9-]+)/i);if(m)openTrack(m[1]);else if(location.hash==='#track')openTrack();
 const route=()=>{const h=location.hash;const cm=h.match(/cat=(half|classic|bag)/);if(cm){const b=document.querySelector(`#fType button[data-k=${cm[1]}]`);if(b)b.click();setTimeout(()=>document.querySelector('.filters')?.scrollIntoView({behavior:'smooth'}),60)}
   if(/^#cups/.test(h))setTimeout(()=>document.querySelector('.cups')?.scrollIntoView({behavior:'smooth'}),60)};route();addEventListener('hashchange',route);
 function route2(){const pm=location.hash.match(/p=([A-Z0-9]+)/i);if(pm&&byId[pm[1].toUpperCase()]&&!$('#dProd').open)showProd(pm[1].toUpperCase())}
