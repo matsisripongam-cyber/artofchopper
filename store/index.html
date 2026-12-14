@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Art of Chopper</title>
-<meta name="description" content="Art of Chopper งานพ่นแอร์บรัช ทำสีคัสตอม และเครื่องหนังทำมือ สำหรับหมวกกันน็อค ถังน้ำมัน รถมอเตอร์ไซค์ กระเป๋าหนังข้างรถ และแก้วเก็บความเย็น">
+<meta name="description" content="Art of Chopper งานพ่นแอร์บรัช พินสไตรป์ ทำสีคัสตอม และเครื่องหนังทำมือ สำหรับหมวกกันน็อค ถังน้ำมัน รถมอเตอร์ไซค์ กระเป๋าหนังข้างรถ และแก้วเก็บความเย็น">
 <meta name="theme-color" content="#0b0b0b">
 <link rel="icon" type="image/png" href="media/logo-180.png">
 <link rel="apple-touch-icon" href="media/logo-180.png">
@@ -577,9 +577,9 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
                 <div class="ew-mid">
           <p class="ew-title">ART OF CHOPPER</p>
           <div class="facts">
-      <div><b>10+ <small>ปี</small></b><p>ประสบการณ์งานพ่นสีแอร์บรัช คัสตอมเพ้นท์ และงานเครื่องหนัง</p></div>
+      <div><b>10+ <small>ปี</small></b><p>ประสบการณ์งานพ่นสีแอร์บรัช พินสไตรป์ คัสตอมเพ้นท์ และงานเครื่องหนัง</p></div>
       <div><b class="th">หน้าร้าน</b><p>เข้ามาดูชิ้นงานจริงและปรึกษาลายกับช่างได้ จันทร์–ศุกร์ 13:00–19:00 น.</p></div>
-      <div><b class="th">งานฝีมือ</b><p>ช่างของร้านลงมือเองทุกชิ้น ทั้งงานพ่นสีและงานหนังแท้ เลือกใช้เทคนิคให้เข้ากับแต่ละงาน</p></div>
+      <div><b class="th">งานฝีมือ</b><p>ช่างของร้านลงมือเองทุกชิ้น ทั้งงานพ่นสี พินสไตรป์ และงานหนังแท้ เลือกใช้เทคนิคให้เข้ากับแต่ละงาน</p></div>
           </div>
         </div>
       </div>
@@ -606,7 +606,7 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
     </div>
     <div class="ab-row reveal">
       <p class="ab-k" lang="en">Handmade craft art<br>for riders</p>
-      <div class="ab-p"><p>งานคราฟต์อาร์ตทำมือสำหรับคนขับขี่ที่อยากยกระดับสไตล์ของตัวเอง ทั้งงานพ่นสีแอร์บรัชและเครื่องหนังแท้ โดยช่างที่มีประสบการณ์กว่า 10 ปี พร้อมหน้าร้านให้เข้ามาชมงานจริงได้</p><p class="en" lang="en">Handmade craft art for riders who want to take their style further: airbrush paint and genuine leather goods, from craftsmen with over 10 years of experience. Visit our shop and see the work up close.</p></div>
+      <div class="ab-p"><p>งานคราฟต์อาร์ตทำมือสำหรับคนขับขี่ที่อยากยกระดับสไตล์ของตัวเอง ทั้งงานพ่นสีแอร์บรัช งานเขียนเส้นพินสไตรป์ และเครื่องหนังแท้ โดยช่างที่มีประสบการณ์กว่า 10 ปี พร้อมหน้าร้านให้เข้ามาชมงานจริงได้</p><p class="en" lang="en">Handmade craft art for riders who want to take their style further: airbrush paint, pinstriping and genuine leather goods, from craftsmen with over 10 years of experience. Visit our shop and see the work up close.</p></div>
       <a class="ab-go" href="#shop" aria-label="ไปที่ร้านค้า"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
   </div>
@@ -660,7 +660,7 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
           <div class="seg" id="fin">
             <button aria-pressed="false" data-f="gloss">เงา</button>
             <button aria-pressed="true" data-f="matte">ด้าน</button>
-            <button aria-pressed="false" data-f="candy">แคนดี้/มุก</button>
+            <button aria-pressed="false" data-f="flake">สีเกล็ด</button>
           </div></div>
         <div><h4>ลาย</h4>
           <label class="up" id="upl"><input type="file" id="file" accept="image/*"><span>＋</span><span id="upname">อัปโหลดลายที่ต้องการ (แนะนำไฟล์ PNG พื้นหลังโปร่งใส)</span></label>
@@ -977,7 +977,7 @@ function paint(){
   tex.needsUpdate=true;
 }
 const paintMat=new THREE.MeshPhysicalMaterial({map:tex,clearcoat:1,clearcoatRoughness:.04,roughness:.35,metalness:.1,envMapIntensity:1.1});
-const FIN={gloss:{roughness:.22,metalness:0,clearcoat:1,clearcoatRoughness:.015,envMapIntensity:1.25},matte:{roughness:.52,metalness:0,clearcoat:0,clearcoatRoughness:1,envMapIntensity:.6},candy:{roughness:.25,metalness:.6,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:1.3}};
+const FIN={gloss:{roughness:.22,metalness:0,clearcoat:1,clearcoatRoughness:.015,envMapIntensity:1.25},matte:{roughness:.52,metalness:0,clearcoat:0,clearcoatRoughness:1,envMapIntensity:.6},flake:{roughness:.26,metalness:.85,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:1.45}};
 /* small procedural textures: rubber grain, quilted padding, leather pebble */
 const noiseTex=(n,amp,rep)=>{const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),d=g.createImageData(n,n);for(let k=0;k<n*n;k++){const v=128+(Math.random()-.5)*amp;d.data.set([v,v,v,255],k*4)}g.putImageData(d,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);return t};
 const rubber=new THREE.MeshStandardMaterial({color:0x030303,roughness:.78,envMapIntensity:.25,bumpMap:noiseTex(128,100,6),bumpScale:.0015});
@@ -1114,7 +1114,7 @@ let obj=null;
 const DEF={full:'matte',half:'matte',cup:'matte'};
 function setProd(p){st.prod=p; setFin(DEF[p]); $$('#fin button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===DEF[p])); if(obj){scene.remove(obj);obj.traverse(o=>o.geometry&&o.geometry.dispose())}
   obj=build(p); obj.traverse(o=>{if(o.isMesh)o.castShadow=true}); scene.add(obj); catcher.position.y=shadow.position.y-.002; st.u=(FRONT[p]+.25)%1; $('#ru').value=st.u; paint();}
-function setFin(f){st.fin=f; Object.assign(paintMat,FIN[f]); paintMat.needsUpdate=true}
+let FLAKE=null;function setFin(f){st.fin=f; Object.assign(paintMat,FIN[f]); if(f==='flake'&&!FLAKE){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),d=x.createImageData(512,512);for(let k=0;k<512*512;k++){const v=Math.random()<.14?(Math.random()<.5?20:235):128;d.data.set([v,v,v,255],k*4)}x.putImageData(d,0,0);FLAKE=new THREE.CanvasTexture(c);FLAKE.wrapS=FLAKE.wrapT=THREE.RepeatWrapping;FLAKE.repeat.set(26,26)} paintMat.bumpMap=f==='flake'?FLAKE:null; paintMat.bumpScale=.0016; paintMat.needsUpdate=true}
 
 const fit=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
 const ro=new ResizeObserver(fit); ro.observe(stage);
@@ -1142,7 +1142,7 @@ $('#rm').onclick=()=>{st.img=null;$('#adj').style.display='none';$('#upname').te
 $('#use').onclick=()=>{
   const pn={full:'หมวกกันน็อคเต็มใบ',half:'หมวกกันน็อคครึ่งใบ (กะลา)',cup:'แก้วเก็บความเย็น'}[st.prod];
   $('#q-prod').value=pn; otherW.hidden=true;
-  const fn={gloss:'เงา',matte:'ด้าน',candy:'แคนดี้/มุก'}[st.fin];
+  const fn={gloss:'เงา',matte:'ด้าน',flake:'สีเกล็ด'}[st.fin];
   const cn=(colors.find(c=>c[0].toLowerCase()===st.color.toLowerCase())||[0,st.color])[1];
   const line=`แบบที่ลองบนเว็บ: สีพื้น ${cn}, ผิว${fn}${st.img?', มีลายที่อัปโหลด (จะส่งไฟล์ในแชท)':''}`;
   const d=$('#q-detail'); d.value=d.value.replace(/^แบบที่ลองบนเว็บ:.*\n?/,''); d.value=line+(d.value?'\n'+d.value:'');
