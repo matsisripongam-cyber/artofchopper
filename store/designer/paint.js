@@ -25,7 +25,7 @@
     tex.encoding = THREE.sRGBEncoding; tex.wrapS = THREE.RepeatWrapping;
     tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
     const R = 1.04; // mean radius of the shell
-    const THREF = Math.PI * 0.75, thMaxF = 0.74 / 0.75; // hem as a fraction of the canvas height
+    const THREF = Math.PI * 0.78, thMaxF = 0.775 / 0.78; // hem as a fraction of the canvas height
 
     const rowTh = y => ((y + 0.5) / H) * THREF;
     // half-width in canvas px of a band `w` (world units) at a row
@@ -39,7 +39,7 @@
       }
     }
     function band(at, size, rows, draw) {
-      const th0 = at * 0.74 * Math.PI, y0 = (th0 / THREF) * H;
+      const th0 = at * 0.765 * Math.PI, y0 = (th0 / THREF) * H;
       const n = Math.max(8, Math.round((2 * Math.PI * R * Math.sin(th0)) / size));
       const cw = W / n, ch = (size / (R * THREF)) * H;
       draw({ y0, n, cw, ch, rows });
@@ -53,7 +53,7 @@
         case 'triple': meridian(0.25, w, L.color); meridian(0.75, w, L.color); meridianOffset(w * 0.28, -1, L.color, w * 0.85); meridianOffset(w * 0.28, 1, L.color, w * 0.85); break;
         case 'checker': band(L.pos, w * 0.9, 2, ({ y0, n, cw, ch, rows }) => { g.fillStyle = L.color2; g.fillRect(0, y0, W, ch * rows); g.fillStyle = L.color; for (let r = 0; r < rows; r++) for (let i = 0; i < n; i++) if ((i + r) % 2 === 0) g.fillRect(i * cw, y0 + r * ch, cw + 0.5, ch + 0.5); }); break;
         case 'diamond': band(L.pos, w * 1.2, 1, ({ y0, n, cw, ch }) => { g.fillStyle = L.color2; g.fillRect(0, y0, W, ch); g.fillStyle = L.color; for (let i = 0; i < n; i++) { g.beginPath(); g.moveTo(i * cw + cw / 2, y0); g.lineTo(i * cw + cw, y0 + ch / 2); g.lineTo(i * cw + cw / 2, y0 + ch); g.lineTo(i * cw, y0 + ch / 2); g.closePath(); g.fill(); } }); break;
-        case 'pinline': { const y = (L.pos * 0.74 * Math.PI / THREF) * H, t = Math.max(2, (w * 0.12 / (R * THREF)) * H); g.fillStyle = L.color; g.fillRect(0, y, W, t); g.fillRect(0, y + t * 2.2, W, t * 0.6); break; }
+        case 'pinline': { const y = (L.pos * 0.765 * Math.PI / THREF) * H, t = Math.max(2, (w * 0.12 / (R * THREF)) * H); g.fillStyle = L.color; g.fillRect(0, y, W, t); g.fillRect(0, y + t * 2.2, W, t * 0.6); break; }
       }
     }
     // a stripe running parallel to the centre line, a fixed distance to one side

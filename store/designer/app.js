@@ -19,33 +19,29 @@
   stage.prepend(renderer.domElement);
 
   const scene = new THREE.Scene();
-  { // soft studio backdrop, screen-fixed so exports match the viewer
-    const c = document.createElement('canvas'); c.width = 64; c.height = 512; const g = c.getContext('2d');
-    const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#f4f4f2'); gr.addColorStop(0.62, '#e9e9e6'); gr.addColorStop(1, '#d9d9d5');
-    g.fillStyle = gr; g.fillRect(0, 0, 64, 512); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; scene.background = t;
+  { // dark studio backdrop, as on the home-page viewer; screen-fixed so exports match the viewer
+    const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d');
+    const gr = g.createRadialGradient(256, 230, 20, 256, 256, 380); gr.addColorStop(0, '#2a2a2a'); gr.addColorStop(0.55, '#141414'); gr.addColorStop(1, '#070707');
+    g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+    const d = g.getImageData(0, 0, 512, 512); for (let k = 0; k < d.data.length; k += 4) { const n = (Math.random() - 0.5) * 14; d.data[k] += n; d.data[k + 1] += n; d.data[k + 2] += n; } g.putImageData(d, 0, 0);
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; scene.background = t;
   }
-  { // reflections come from a softbox room: one big overhead box and two tall strip lights
-    const env = new THREE.Scene(), box = new THREE.Mesh(new THREE.BoxGeometry(30, 30, 30), new THREE.MeshBasicMaterial({ color: 0x5a5a5a, side: THREE.BackSide }));
-    env.add(box);
-    const panel = (w, h, x, y, z, i, look) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 1, 1).multiplyScalar(i), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); };
-    panel(10, 6, 0, 9, 2, 5);        // overhead softbox
-    panel(2.2, 9, -8, 1, 3, 6);      // left strip
-    panel(2.2, 9, 8, 1, -2, 4.5);    // right strip
-    panel(14, 4, 0, 0, -10, 1.6);    // background sweep
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({ color: 0xbdbdbd })); floor.rotation.x = -Math.PI / 2; floor.position.y = -4; env.add(floor);
-    const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(env, 0.03).texture;
+  { // reflections: the same studio HDRI as the home-page viewer, room environment as fallback
+    const pm = new THREE.PMREMGenerator(renderer);
+    if (THREE.RoomEnvironment) scene.environment = pm.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+    if (THREE.EXRLoader && window.STUDIO_EXR) { try {
+      const bin = atob(window.STUDIO_EXR), u8 = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k);
+      const d = new THREE.EXRLoader().setDataType(THREE.HalfFloatType).parse(u8.buffer), t = new THREE.DataTexture(d.data, d.width, d.height, d.format, d.type);
+      t.encoding = THREE.LinearEncoding; t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; if (d.flipY !== undefined) t.flipY = d.flipY;
+      t.mapping = THREE.EquirectangularReflectionMapping; t.needsUpdate = true; scene.environment = pm.fromEquirectangular(t).texture; t.dispose();
+    } catch (_) {} }
   }
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x9a9a9a, 0.25));
-  const key = new THREE.DirectionalLight(0xffffff, 0.9); key.position.set(2.5, 6, 3.5); key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 10; key.shadow.bias = -0.0004;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xbdbdbd, 0.35));
+  const key = new THREE.DirectionalLight(0xffffff, 1.1); key.position.set(2.5, 6, 3.5); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 8; key.shadow.bias = -0.0004;
   Object.assign(key.shadow.camera, { left: -2.5, right: 2.5, top: 2.5, bottom: -2.5, near: 0.5, far: 20 }); scene.add(key);
-  const rimL = new THREE.DirectionalLight(0xffffff, 0.6); rimL.position.set(-4, 2.5, -3.5); scene.add(rimL);
-  const rimR = new THREE.DirectionalLight(0xe8eeff, 0.5); rimR.position.set(4, 1.5, -3.5); scene.add(rimR);
-  if (THREE.RectAreaLightUniformsLib) { // real softbox highlights on the clearcoat
-    THREE.RectAreaLightUniformsLib.init();
-    const sb = new THREE.RectAreaLight(0xffffff, 3.2, 3, 1.6); sb.position.set(-2.6, 2.6, 2.4); sb.lookAt(0, 0, 0); scene.add(sb);
-    const sb2 = new THREE.RectAreaLight(0xffffff, 1.6, 0.8, 3); sb2.position.set(3, 1, 1.8); sb2.lookAt(0, 0, 0); scene.add(sb2);
-  }
+  const rimL = new THREE.DirectionalLight(0xffffff, 1.0); rimL.position.set(-4, 2.5, -3.5); scene.add(rimL);
+  const rimR = new THREE.DirectionalLight(0xdfe6ff, 0.85); rimR.position.set(4, 1.5, -3.5); scene.add(rimR);
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
   const controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -66,12 +62,15 @@
 
   /* ---------- state ---------- */
   const COLORS = [['#0b0b0b', 'ดำเงา', 'gloss'], ['#121212', 'ดำด้าน', 'matte'], ['#eee3c4', 'ครีม / งาช้าง'], ['#173a28', 'เขียว British racing'], ['#f3f2ee', 'ขาว'], ['#18243b', 'น้ำเงินเนวี่'], ['#5a1420', 'เบอร์กันดี'], ['#ad0b16', 'แดง Art of Chopper']];
-  const FINISH = {
-    gloss: { label: 'เงา', shell: { roughness: 0.16, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.25 } },
-    satin: { label: 'ซาติน', shell: { roughness: 0.38, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.35, envMapIntensity: 0.9 } },
-    matte: { label: 'ด้าน', shell: { roughness: 0.62, metalness: 0, clearcoat: 0, clearcoatRoughness: 1, envMapIntensity: 0.55 } },
-    metallic: { label: 'เมทัลลิก', shell: { roughness: 0.3, metalness: 0.55, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.35 } },
+  const FINISH = { // same three finishes as the home-page viewer
+    gloss: { label: 'เงา', shell: { roughness: 0.22, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.015, envMapIntensity: 1.25 } },
+    matte: { label: 'ด้าน', shell: { roughness: 0.52, metalness: 0, clearcoat: 0, clearcoatRoughness: 1, envMapIntensity: 0.6 } },
+    flake: { label: 'สีเกล็ด', shell: { roughness: 0.26, metalness: 0.85, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.45 } },
   };
+  let FLAKE = null; // sparse sparkle bump for metal flake, as on the home-page viewer
+  const flakeTex = () => { if (FLAKE) return FLAKE; const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'), d = x.createImageData(512, 512);
+    for (let k = 0; k < 512 * 512; k++) { const v = Math.random() < 0.14 ? (Math.random() < 0.5 ? 20 : 235) : 128; d.data.set([v, v, v, 255], k * 4); }
+    x.putImageData(d, 0, 0); FLAKE = new THREE.CanvasTexture(c); FLAKE.wrapS = FLAKE.wrapT = THREE.RepeatWrapping; FLAKE.repeat.set(52, 26); return FLAKE; };
   const TRIM = [['#141414', 'ดำ'], ['#3a2315', 'น้ำตาลเข้ม'], ['#9c5b2a', 'น้ำตาลแทน'], ['#e9dfc6', 'ครีม'], ['#8e0c16', 'แดง']];
   const PADS = [['#26272a', 'เทาถ่าน'], ['#111112', 'ดำ'], ['#3b2618', 'น้ำตาล'], ['#4a1218', 'แดงเลือดนก'], ['#8a6a4a', 'แทน']];
   const STRAPS = [['#121212', 'ดำ'], ['#3a2315', 'น้ำตาล'], ['#9c5b2a', 'แทน'], ['#8e0c16', 'แดง']];
@@ -80,7 +79,7 @@
   let S = JSON.parse(JSON.stringify(DEFAULT)), selected = null;
 
   const applyShell = () => { paint.render(S.color, S.patterns); };
-  const applyFinish = () => { const f = FINISH[S.finish].shell; Object.assign(helmet.mats.shell, f); helmet.mats.shell.needsUpdate = true; gfx.setFinish({ roughness: f.roughness, clearcoat: f.clearcoat, clearcoatRoughness: f.clearcoatRoughness, metalness: Math.min(f.metalness, 0.15), envMapIntensity: f.envMapIntensity }); };
+  const applyFinish = () => { const f = FINISH[S.finish].shell; Object.assign(helmet.mats.shell, f); const fl = S.finish === 'flake'; helmet.mats.shell.bumpMap = fl ? flakeTex() : null; helmet.mats.shell.bumpScale = 0.0009; helmet.mats.shell.needsUpdate = true; gfx.setFinish({ roughness: f.roughness, clearcoat: f.clearcoat, clearcoatRoughness: f.clearcoatRoughness, metalness: Math.min(f.metalness, 0.15), envMapIntensity: f.envMapIntensity }); };
   const applyDetails = () => { helmet.setColor('trim', S.trim); helmet.setColor('pad', S.pad); helmet.setColor('strap', S.strap); helmet.setHardware(S.hardware); helmet.parts.sideSnaps.visible = S.deco.sideSnaps; helmet.parts.rearTab.visible = S.deco.rearTab; helmet.parts.straps.visible = S.deco.straps; };
   const applyAll = () => { applyShell(); applyFinish(); applyDetails(); };
 
@@ -94,7 +93,7 @@
   });
 
   /* ---------- camera views ---------- */
-  const VIEWS = { three: [3.3, 1.35, 4.3], front: [0, 0.35, 5.6], back: [0, 0.6, -5.6], left: [5.6, 0.35, 0.01], right: [-5.6, 0.35, 0.01], top: [0.01, 5.6, 0.6] };
+  const VIEWS = { three: [3.6, 1.4, 5.1], front: [0, 0.35, 6.3], back: [0, 0.6, -6.3], left: [6.3, 0.35, 0.01], right: [-6.3, 0.35, 0.01], top: [0.01, 6.3, 0.6] };
   const goView = name => { const to = new THREE.Vector3(...VIEWS[name]); tween = { from: camera.position.clone(), to, t0: performance.now() }; controls.autoRotate = false; syncRotate(); };
   camera.position.set(...VIEWS.three);
   $$('[data-view]').forEach(b => b.onclick = () => goView(b.dataset.view));
