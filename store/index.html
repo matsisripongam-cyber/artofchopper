@@ -301,6 +301,24 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
 .rsplit{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start}
 @media(max-width:860px){.rsplit{grid-template-columns:minmax(0,1fr)}}
 .rh{font-weight:500;font-size:20px;margin:0 0 18px}
+.navpromo[hidden],#promo[hidden]{display:none!important}
+.promo{padding-bottom:0}
+.pm-h{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:clamp(20px,3vw,32px)}
+.pm-h .tagp{display:inline-block;border:1px solid var(--red);color:var(--red);border-radius:999px;padding:4px 14px;font-size:15px;margin-bottom:12px}
+.pm-list{display:grid;gap:18px}
+.pm{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center;background:#141313;border:1px solid #2d2b29;border-radius:28px;padding:clamp(14px,2vw,22px);color:inherit;text-decoration:none}
+.pm-ph{display:grid;grid-template-columns:3fr 1fr;gap:10px}
+.pm-ph img{width:100%;height:100%;object-fit:cover;border-radius:18px;display:block}
+.pm-ph .main{aspect-ratio:4/5;position:relative}.pm-ph .side{display:grid;gap:10px;grid-template-rows:repeat(3,1fr)}
+.pm-off{position:absolute;left:12px;top:12px;background:var(--red);color:#151515;font-weight:600;border-radius:999px;padding:4px 14px;font-size:16px}
+.pm-b h3{font-size:clamp(24px,2.6vw,34px);font-weight:500;margin:0 0 6px;line-height:1.25}
+.pm-b .code{color:var(--mute);font-size:15px}
+.pm-pr{display:flex;align-items:baseline;gap:14px;margin:18px 0 6px;flex-wrap:wrap}
+.pm-pr s{color:var(--mute);font-size:clamp(20px,2vw,26px)}
+.pm-pr b{font-family:Anton,Kanit,sans-serif;font-weight:400;font-size:clamp(52px,6vw,84px);line-height:1;color:var(--red)}
+.pm-b p{color:var(--mute);margin:8px 0 22px;max-width:46ch}
+.pm-b .btn{min-height:52px;padding:0 26px}
+@media(max-width:820px){.pm{grid-template-columns:1fr}.pm-ph{grid-template-columns:1fr}.pm-ph .side{grid-template-rows:none;grid-template-columns:repeat(3,1fr)}.pm-ph .side img{aspect-ratio:1}}
 .rlist{display:grid;gap:14px}
 .rsum{display:flex;align-items:baseline;gap:10px;margin:-4px 0 14px;color:var(--mute);font-size:15px}.rsum b{font-size:28px;color:var(--ink);font-weight:500}.rsum .rr{color:var(--red);letter-spacing:2px}.rsum .rr i{color:#4a4744;font-style:normal}
 .rcard p.clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
@@ -520,6 +538,7 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
     <a href="#studio">ลองลาย 3D</a>
     <a href="#film">วิดีโอ</a>
     <a href="#reviews">รีวิว</a>
+    <a href="#promo" class="navpromo" hidden>โปรโมชัน</a>
     <a href="#shop">Shop</a>
     <a href="#track">ติดตามคำสั่งซื้อ</a>
     <a class="btn solid" href="#quote">Contact</a>
@@ -528,7 +547,7 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
 </header>
 <div id="menu" aria-hidden="true">
   <button class="btn" id="menuClose">ปิด</button>
-  <a href="#inside">หน้าร้าน</a><a href="#about">About us</a><a href="#studio">ลองลาย 3D</a><a href="#film">วิดีโอ</a><a href="#reviews">รีวิว</a><a href="#shop">Shop</a><a href="#track">ติดตามคำสั่งซื้อ</a><a href="#quote">Contact</a>
+  <a href="#inside">หน้าร้าน</a><a href="#about">About us</a><a href="#studio">ลองลาย 3D</a><a href="#film">วิดีโอ</a><a href="#reviews">รีวิว</a><a href="#promo" class="navpromo" hidden>โปรโมชัน</a><a href="#shop">Shop</a><a href="#track">ติดตามคำสั่งซื้อ</a><a href="#quote">Contact</a>
 </div>
 
 <main id="top">
@@ -555,6 +574,14 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
   </div>
   <a class="hnotch" href="#inside" aria-label="เลื่อนลงไปส่วนถัดไป"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
  </div>
+</section>
+
+<section class="band promo" id="promo" aria-labelledby="promo-h" hidden>
+  <div class="wrap">
+    <div class="pm-h"><div><span class="tagp">#โปรเปิดร้าน</span><h2 class="big reveal" id="promo-h"><span class="line"><span>Promotion</span></span></h2></div>
+      <p class="lead" style="margin:0">ราคาพิเศษช่วงเปิดร้าน จำนวนจำกัด สั่งซื้อและชำระเงินผ่านหน้า Shop ได้ทันที</p></div>
+    <div class="pm-list" id="pmList"></div>
+  </div>
 </section>
 
 <section class="band" id="inside" aria-labelledby="inside-h">
@@ -1211,5 +1238,20 @@ const sb=document.querySelectorAll('.sb-img img');let bi=0;if(!reduce&&sb.length
 <script src="cms.js"></script>
 <script>(function(){var f=document.getElementById('trkF');if(!f)return;f.addEventListener('submit',function(e){e.preventDefault();var v=document.getElementById('trkIn').value.trim().toUpperCase().replace(/\s+/g,''),er=document.getElementById('trkErr');
 if(!/^AOC-[A-Z0-9-]{4,}$/.test(v)){er.textContent='กรุณาใส่หมายเลขคำสั่งซื้อที่ขึ้นต้นด้วย AOC- เช่น AOC-6912-ABC123';return}er.textContent='';location.href='shop.html#track='+encodeURIComponent(v)})})();</script>
+<script>(async function(){
+  const NAME={half:'หมวกกะลา',classic:'หมวกคลาสสิกเต็มใบ',bag:'กระเป๋าหนังข้างรถ',wallet:'กระเป๋าเงินใบยาวหนังวัวแท้'};
+  const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const baht=n=>'฿'+Number(n||0).toLocaleString('th-TH');
+  const im=(k,t)=>/^(\/_blob\/|https:\/\/)/.test(k)?k:`media/shop/${k}${t?'-t':''}.jpg`;
+  let list=(window.AOC_PRODUCTS||[]).map(p=>({...p}));
+  const SB=window.sb||null;if(SB){try{const r=await SB.from('products').select('id,type,price,was_price,img,hidden,soldout').order('sort');if(r.data&&r.data.length)list=r.data.map(x=>({id:x.id,type:x.type,price:+x.price,was:+x.was_price||0,img:x.img||[],hidden:x.hidden,soldout:x.soldout}))}catch(_){}}
+  const sale=list.filter(p=>!p.hidden&&!p.soldout&&+p.was>+p.price&&p.img&&p.img.length);
+  const sec=document.getElementById('promo');if(!sec)return;
+  if(!sale.length){sec.hidden=true;return}
+  document.getElementById('pmList').innerHTML=sale.map(p=>{const off=Math.round((1-p.price/p.was)*100),side=p.img.slice(1,4);
+    return `<a class="pm" href="shop.html#p=${esc(p.id)}"><div class="pm-ph"><div class="main"><img src="${esc(im(p.img[0]))}" alt="${esc(NAME[p.type]||'')} ${esc(p.id)}" loading="lazy"><span class="pm-off">ลด ${off}%</span></div>${side.length?`<div class="side">${side.map(k=>`<img src="${esc(im(k,1))}" alt="" loading="lazy">`).join('')}</div>`:''}</div>
+      <div class="pm-b"><span class="code">${esc(p.id)}</span><h3>${esc(NAME[p.type]||'')}</h3><div class="pm-pr"><s>ปกติ ${baht(p.was)}</s><b>${baht(p.price)}</b></div><p>${p.type==='bag'||p.type==='wallet'?'งานหนังวัวแท้จากช่างของร้าน':'งานพ่นมือจากช่างของร้าน'} พร้อมส่ง สั่งซื้อและชำระเงินผ่าน QR พร้อมเพย์ได้ทันที</p><span class="btn solid">สั่งซื้อเลย</span></div></a>`}).join('');
+  sec.hidden=false;document.querySelectorAll('.navpromo').forEach(a=>a.hidden=false);
+})();</script>
 </body>
 </html>

@@ -1,8 +1,11 @@
 (()=>{
 const BASE=window.AOC_PRODUCTS||[];
 const PRODUCTS=BASE.map(p=>({...p}));
-const TYPE={half:'หมวกกะลา',classic:'หมวกคลาสสิกเต็มใบ',bag:'กระเป๋าหนังข้างรถ'};
-const noun=p=>p.type==='bag'?'กระเป๋า':'หมวก';
+const TYPE={half:'หมวกกะลา',classic:'หมวกคลาสสิกเต็มใบ',bag:'กระเป๋าหนังข้างรถ',wallet:'กระเป๋าเงินใบยาวหนังวัวแท้'};
+const noun=p=>p.type==='bag'||p.type==='wallet'?'กระเป๋า':'หมวก';
+const onSale=p=>+p.was>+p.price;
+const offPct=p=>Math.round((1-p.price/p.was)*100);
+const priceHTML=p=>onSale(p)?`<span class="was">${baht(p.was)}</span> <span class="price">${baht(p.price)}</span>`:`<span class="price">${baht(p.price)}</span>`;
 const TECH={air:'แอร์บรัช',flake:'สีเกล็ด',pin:'พินสไตรป์'};
 const STATES=[['pending','รอชำระเงิน','ยังไม่ได้แนบสลิป'],['verifying','รอร้านตรวจสอบยอดเงิน','แนบสลิปแล้ว ร้านกำลังตรวจสอบ'],['paid','ชำระเงินแล้ว · คำสั่งซื้อสำเร็จ','ร้านยืนยันยอดเงินเข้าแล้ว กำลังเตรียมจัดส่ง'],['shipped','จัดส่งแล้ว','พัสดุอยู่ระหว่างขนส่ง'],['delivered','ได้รับสินค้าแล้ว','']];
 const LINE='https://line.me/R/ti/p/%40521vtynt';
@@ -24,15 +27,17 @@ let fType='all',fTech='all';
 const chips=(el,opts,get,set)=>{el.innerHTML=opts.map(([k,n])=>`<button type="button" data-k="${k}">${n}</button>`).join('');
   const sync=()=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===get()));
   el.querySelectorAll('button').forEach(b=>b.onclick=()=>{set(b.dataset.k);sync();render()});sync()};
-chips($('#fType'),[['all','ทั้งหมด'],['half',TYPE.half],['classic',TYPE.classic],['bag',TYPE.bag]],()=>fType,v=>{fType=v;if(v==='bag'){fTech='all';$$('#fTech button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==='all'))}const w=$('#fTech').closest('div').parentElement;if(w)w.hidden=v==='bag'});
+const noTech=v=>!['all','half','classic'].includes(v);
+chips($('#fType'),[['all','ทั้งหมด'],['promo','โปรโมชัน'],['half',TYPE.half],['classic',TYPE.classic],['bag',TYPE.bag],['wallet','กระเป๋าเงิน']],()=>fType,v=>{fType=v;if(noTech(v)){fTech='all';$$('#fTech button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==='all'))}const w=$('#fTech').closest('div').parentElement;if(w)w.hidden=noTech(v)});
 chips($('#fTech'),[['all','ทั้งหมด'],['air',TECH.air],['flake',TECH.flake],['pin',TECH.pin]],()=>fTech,v=>fTech=v);
 function render(){
-  const list=PRODUCTS.filter(p=>!p.hidden&&(fType==='all'||p.type===fType)&&(fTech==='all'||p.tech.includes(fTech)));
+  const list=PRODUCTS.filter(p=>!p.hidden&&(fType==='all'||(fType==='promo'?onSale(p):p.type===fType))&&(fTech==='all'||p.tech.includes(fTech))).sort((a,b)=>onSale(b)-onSale(a));
+  const pb=$('#fType button[data-k=promo]');if(pb)pb.hidden=!PRODUCTS.some(p=>!p.hidden&&onSale(p));
   $('#shopCount').textContent=`${list.length} รายการ`;
   $('#grid').innerHTML=list.map(p=>`<article class="card">
-    <button class="ph" type="button" data-open="${p.id}" aria-label="ดูรายละเอียด ${p.id}"><img src="${img(p.img[0],1)}" alt="${noun(p)} ${p.id} ${TYPE[p.type]}" loading="lazy">${p.img.length>1?`<span class="ang">${p.img.length} มุม</span>`:''}</button>
+    <button class="ph" type="button" data-open="${p.id}" aria-label="ดูรายละเอียด ${p.id}"><img src="${img(p.img[0],1)}" alt="${noun(p)} ${p.id} ${TYPE[p.type]}" loading="lazy">${onSale(p)?`<span class="promo">ลด ${offPct(p)}%</span>`:''}${p.img.length>1?`<span class="ang">${p.img.length} มุม</span>`:''}</button>
     <div class="bd"><div class="code">${p.id}</div><div class="meta">${TYPE[p.type]}</div><div class="tags">${p.tech.map(t=>`<span>${TECH[t]}</span>`).join('')}</div>
-    <div class="row"><span class="price">${baht(p.price)}</span>${p.soldout?'<button class="btn" type="button" disabled>ขายแล้ว</button>':`<button class="btn solid" type="button" data-add="${p.id}">ใส่ตะกร้า</button>`}</div></div></article>`).join('')||'<p class="empty">ไม่มีสินค้าในหมวดนี้</p>';
+    <div class="row"><span>${priceHTML(p)}</span>${p.soldout?'<button class="btn" type="button" disabled>ขายแล้ว</button>':`<button class="btn solid" type="button" data-add="${p.id}">ใส่ตะกร้า</button>`}</div></div></article>`).join('')||'<p class="empty">ไม่มีสินค้าในหมวดนี้</p>';
 }
 $('#grid').addEventListener('click',e=>{const a=e.target.closest('[data-add]'),o=e.target.closest('[data-open]');if(a)addCart(a.dataset.add,1);else if(o)showProd(o.dataset.open)});
 render();
@@ -40,7 +45,7 @@ render();
 /* ---------- product ---------- */
 let cur=null,q=1;
 function showProd(id){cur=byId[id];q=1;$('#pdQty').textContent=q;
-  $('#pdCode').textContent=cur.id;$('#pdPrice').textContent=baht(cur.price);$('#pdType').textContent=TYPE[cur.type];$('#pdTech').textContent=cur.tech.map(t=>TECH[t]).join(' · ');$('#pdTech').hidden=$('#pdTech').previousElementSibling.hidden=!cur.tech.length;$('#pdAng').textContent=cur.img.length+' มุม';
+  $('#pdCode').textContent=cur.id;$('#pdPrice').innerHTML=onSale(cur)?`<span class="was">${baht(cur.was)}</span> ${baht(cur.price)} <span class="off">ลด ${offPct(cur)}%</span>`:baht(cur.price);$('#pdType').textContent=TYPE[cur.type];$('#pdTech').textContent=cur.tech.map(t=>TECH[t]).join(' · ');$('#pdTech').hidden=$('#pdTech').previousElementSibling.hidden=!cur.tech.length;$('#pdAng').textContent=cur.img.length+' มุม';
   $('#pdThumbs').innerHTML=cur.img.map((k,i)=>`<button type="button" data-i="${i}" aria-label="ภาพมุมที่ ${i+1}"><img src="${img(k,1)}" alt=""></button>`).join('');
   setImg(0);open($('#dProd'))}
 function setImg(i){$('#pdImg').src=img(cur.img[i]);$('#pdImg').alt=`${noun(cur)} ${cur.id} มุมที่ ${i+1}`;$$('#pdThumbs button').forEach((b,k)=>b.setAttribute('aria-current',k===i))}
@@ -72,7 +77,7 @@ drawCart();
 /* ---------- data (shared order store) ---------- */
 const SB=window.sb||null;
 const okImg=k=>/^https:\/\//.test(k)||/^[A-Z]\d\d-\d$/.test(k);
-const applyRows=rows=>{const L=rows.map(r=>({id:r.id,type:r.type,price:+r.price||0,tech:(r.tech||[]).filter(t=>TECH[t]),img:(r.img||[]).filter(okImg),soldout:!!r.soldout,hidden:!!r.hidden})).filter(p=>TYPE[p.type]&&p.img.length);
+const applyRows=rows=>{const L=rows.map(r=>({id:r.id,type:r.type,price:+r.price||0,was:+r.was_price||0,tech:(r.tech||[]).filter(t=>TECH[t]),img:(r.img||[]).filter(okImg),soldout:!!r.soldout,hidden:!!r.hidden})).filter(p=>TYPE[p.type]&&p.img.length);
   if(!L.length)return;PRODUCTS.splice(0,PRODUCTS.length,...L);Object.keys(byId).forEach(k=>delete byId[k]);PRODUCTS.forEach(p=>byId[p.id]=p);
   cart=cart.filter(i=>byId[i.id]&&!byId[i.id].hidden&&!byId[i.id].soldout);saveCart();render()};
 const ready=(async()=>{if(!SB)return;try{
@@ -165,7 +170,7 @@ $('#openTrack').onclick=()=>openTrack('');
 
 /* deep link: shop.html#track=AOC-... */
 const m=location.hash.match(/track=([A-Z0-9-]+)/i);if(m)openTrack(m[1]);else if(location.hash==='#track')openTrack();
-const route=()=>{const h=location.hash;const cm=h.match(/cat=(half|classic|bag)/);if(cm){const b=document.querySelector(`#fType button[data-k=${cm[1]}]`);if(b)b.click();setTimeout(()=>document.querySelector('.filters')?.scrollIntoView({behavior:'smooth'}),60)}
+const route=()=>{const h=location.hash;const cm=h.match(/cat=(half|classic|bag|wallet|promo)/);if(cm){const b=document.querySelector(`#fType button[data-k=${cm[1]}]`);if(b)b.click();setTimeout(()=>document.querySelector('.filters')?.scrollIntoView({behavior:'smooth'}),60)}
   if(/^#cups/.test(h))setTimeout(()=>document.querySelector('.cups')?.scrollIntoView({behavior:'smooth'}),60)};route();addEventListener('hashchange',route);
 function route2(){const pm=location.hash.match(/p=([A-Z0-9]+)/i);if(pm&&byId[pm[1].toUpperCase()]&&!$('#dProd').open)showProd(pm[1].toUpperCase())}
 const pm=location.hash.match(/p=([A-Z0-9]+)/i);if(pm&&byId[pm[1].toUpperCase()])showProd(pm[1].toUpperCase());
