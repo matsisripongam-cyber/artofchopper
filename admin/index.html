@@ -110,7 +110,7 @@ dialog.modal .sheet{height:auto;max-height:calc(100dvh - 24px);border-radius:22p
 .lb-box{border:2px solid #000;border-radius:3mm;padding:3mm 4mm;margin-bottom:3mm}
 .lb-k{font-size:9pt;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .lb-bc{text-align:center;margin-top:2mm}.lb-bc svg{width:100%;height:auto;max-height:26mm}
-@media print{body *{visibility:hidden}body[data-pr=label] .label,body[data-pr=label] .label *,body[data-pr=rcpt] .rcpt,body[data-pr=rcpt] .rcpt *{visibility:visible}body[data-pr=label] .label{display:block;position:fixed;inset:0;width:100mm;padding:5mm;color:#000;background:#fff;font:11pt/1.35 Kanit,sans-serif}body[data-pr=rcpt] .rcpt{display:block;position:absolute;left:0;top:0;width:100%;padding:14mm 16mm;color:#000;background:#fff;font:11pt/1.5 Kanit,sans-serif}}
+@media print{body *{visibility:hidden}body[data-pr=label] .label,body[data-pr=label] .label *,body[data-pr=rcpt] .rcpt,body[data-pr=rcpt] .rcpt *{visibility:visible}body[data-pr=label] .label{display:block;position:fixed;inset:0;width:100mm;padding:5mm;color:#000;background:#fff;font:11pt/1.35 Kanit,sans-serif}body[data-pr=rcpt] .rcpt{display:block;position:absolute;left:0;top:0;width:100%;padding:14mm 16mm;color:#000;background:#fff;font:11pt/1.5 Kanit,sans-serif}body[data-pr=rcpt] .rcpt.th{width:var(--rw);padding:3mm var(--rp) 6mm;font:600 9pt/1.35 Kanit,sans-serif}body[data-pr=rcpt] .rcpt.th.w58{font-size:8pt}}
 .rc-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8mm;border-bottom:2px solid #000;padding-bottom:5mm;margin-bottom:6mm}
 .rc-h img{width:22mm;height:22mm;border-radius:50%}
 .rc-t{font-size:20pt;font-weight:600;text-align:right;line-height:1.2}.rc-t small{display:block;font-size:10pt;font-weight:400}
@@ -120,6 +120,15 @@ dialog.modal .sheet{height:auto;max-height:calc(100dvh - 24px);border-radius:22p
 .rc-tot td{font-weight:600}.rc-w{margin-top:3mm;padding:2mm 3mm;border:1px solid #999;background:#f6f6f6}
 .rc-sg{display:flex;justify-content:flex-end;margin-top:20mm}.rc-sg div{width:65mm;text-align:center;border-top:1px solid #000;padding-top:2mm;font-size:10pt}
 .nt-st{font-size:14px;margin:4px 0 10px}
+.rcpt.th{font:600 9pt/1.35 Kanit,sans-serif;color:#000;background:#fff}
+.rcpt.th.w58{font-size:8pt}
+.th .c{text-align:center}.th .lg{width:16mm;height:16mm;border-radius:50%;filter:grayscale(1) contrast(1.4);display:block;margin:0 auto 1mm}
+.th .nm{font-size:1.35em;font-weight:700}.th .tt{font-size:1.25em;font-weight:700;margin:1mm 0}
+.th hr{border:0;border-top:1px dashed #000;margin:1.6mm 0}
+.th .rw{display:flex;justify-content:space-between;gap:2mm}.th .rw span:last-child{white-space:nowrap;text-align:right}
+.th .it{margin:0 0 1mm}.th .it .q{padding-left:2mm}
+@media print{body[data-pr]>*:not(.label):not(.rcpt){display:none!important}html,body{background:#fff!important;margin:0}}
+.th .tot{font-size:1.3em;font-weight:700}.th .sm{font-size:.88em}
 </style>
 <link rel="stylesheet" href="ui-buttons.css">
 </head>
@@ -210,6 +219,7 @@ dialog.modal .sheet{height:auto;max-height:calc(100dvh - 24px);border-radius:22p
         <div class="f"><label for="sShip">ค่าจัดส่งต่อคำสั่งซื้อ (บาท)</label><input type="number" id="sShip" min="0" step="10"></div>
         <label style="display:flex;align-items:center;gap:12px;margin:6px 0 16px"><span class="sw"><input type="checkbox" id="sAuto"></span>เมื่อยืนยันยอดเงินแล้ว ให้ทำเครื่องหมายสินค้าในคำสั่งซื้อว่า “ขายแล้ว” อัตโนมัติ</label>
         <div class="f"><label for="sFee">หักจากทุกคำสั่งซื้อ (% ของยอดรวม)</label><input type="number" id="sFee" min="0" max="100" step="0.5"></div>
+        <div class="f"><label for="sRc">ขนาดกระดาษใบเสร็จ</label><select id="sRc"><option value="80">เครื่องพิมพ์ใบเสร็จ 80 มม.</option><option value="58">เครื่องพิมพ์ใบเสร็จ 58 มม.</option><option value="A4">กระดาษ A4</option></select></div>
         <button class="btn solid" type="button" id="sSave">บันทึกการตั้งค่า</button>
         <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
         <h2>แจ้งเตือนคำสั่งซื้อใหม่</h2>
@@ -578,9 +588,25 @@ function bahtText(n){n=Math.round((+n||0)*100)/100;const D=['ศูนย์','�
   const rd=x=>{if(!x)return '';let o='';const s=String(x);if(s.length>6)return rd(+s.slice(0,-6))+'ล้าน'+rd(+s.slice(-6));
     for(let i=0;i<s.length;i++){const d=+s[i],p=s.length-i-1;if(!d)continue;if(p===1&&d===1)o+='สิบ';else if(p===1&&d===2)o+='ยี่สิบ';else if(p===0&&d===1&&s.length>1)o+='เอ็ด';else o+=D[d]+U[p]}return o};
   const b=Math.floor(n),st=Math.round((n-b)*100);return (b?rd(b):'ศูนย์')+'บาท'+(st?rd(st)+'สตางค์':'ถ้วน')}
+function printThermal(o,r,w){const c=o.customer||{},items=o.items||[],paid=(r&&r.o&&r.o.paidAt)||o.ts,el=$('#rcpt');
+  const n2=v=>baht2(v).slice(1),dt=new Date(+paid||Date.now()).toLocaleString('th-TH',{day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'});
+  el.className='rcpt th'+(w===58?' w58':'');el.style.setProperty('--rw',w+'mm');el.style.setProperty('--rp',w===58?'2mm':'4mm');
+  el.innerHTML=`<div class="c"><img class="lg" src="media/logo-180.png" alt=""><div class="nm">${esc(SHOP.name)}</div><div class="sm" style="white-space:pre-line">${esc(SHOP.addr)}</div><div class="sm">โทร ${esc(SHOP.tel)}</div><div class="sm">www.artofchopper.com</div></div>
+  <hr><div class="c tt">ใบเสร็จรับเงิน</div>
+  <div class="rw sm"><span>เลขที่</span><span>${esc(o.id)}</span></div><div class="rw sm"><span>วันที่</span><span>${dt}</span></div>
+  <div class="rw sm"><span>ลูกค้า</span><span>${esc(c.first)} ${esc(c.last)}</span></div>${c.phone?`<div class="rw sm"><span>โทร</span><span>${esc(c.phone)}</span></div>`:''}
+  <hr>${items.map(i=>{const q=+i.qty||1,pr=+i.price||0;return `<div class="it"><div>${esc(i.id)}${TYPE[i.type]?' '+esc(TYPE[i.type]):''}</div><div class="rw q"><span>${q} × ${n2(pr)}</span><span>${n2(pr*q)}</span></div></div>`}).join('')}
+  ${+o.shipping?`<div class="rw"><span>ค่าจัดส่ง</span><span>${n2(o.shipping)}</span></div>`:''}
+  <hr><div class="rw tot"><span>รวมทั้งสิ้น</span><span>${baht2(o.total)}</span></div><div class="c sm" style="margin-top:1mm">(${bahtText(o.total)})</div>
+  <div class="rw sm" style="margin-top:1mm"><span>ชำระโดย</span><span>โอนเงิน</span></div>
+  <hr><div class="c sm">ได้รับเงินเรียบร้อยแล้ว<br>ขอบคุณที่อุดหนุนครับ</div>`;
+  const go=()=>{document.body.dataset.pr='rcpt';el.style.cssText+=';display:block;position:absolute;left:-9999px;top:0;width:'+w+'mm;padding:3mm '+(w===58?'2mm':'4mm')+' 6mm';
+    const hmm=Math.ceil(el.getBoundingClientRect().height*25.4/96)+4;el.style.removeProperty('display');el.style.removeProperty('position');el.style.removeProperty('left');el.style.removeProperty('top');el.style.removeProperty('width');el.style.removeProperty('padding');
+    doPrint('rcpt',`${w}mm ${Math.max(hmm,60)}mm`)};
+  const im=el.querySelector('img');if(im&&!im.complete){im.onload=im.onerror=go}else go()}
 const dTH=t=>new Date(+t||Date.now()).toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'});
-function printReceipt(o,r){const c=o.customer||{},items=o.items||[];let n=0;
-  const paid=(r&&r.o&&r.o.paidAt)||o.ts;
+function printReceipt(o,r){const sz=settings.rcSize||'80';if(sz!=='A4')return printThermal(o,r,+sz);const c=o.customer||{},items=o.items||[];let n=0;
+  const paid=(r&&r.o&&r.o.paidAt)||o.ts;$('#rcpt').className='rcpt';
   $('#rcpt').innerHTML=`<div class="rc-h"><div style="display:flex;gap:5mm;align-items:center"><img src="media/logo-180.png" alt=""><div><div style="font-size:15pt;font-weight:600">${esc(SHOP.name)}</div><div style="white-space:pre-line;font-size:10pt">${esc(SHOP.addr)}</div><div style="font-size:10pt">โทร ${esc(SHOP.tel)} · artofchopper@artofchopper.com</div><div style="font-size:10pt">www.artofchopper.com</div></div></div>
     <div class="rc-t">ใบเสร็จรับเงิน<small>RECEIPT</small></div></div>
   <div class="rc-g"><div><div class="rc-k">ลูกค้า</div><div style="font-weight:600">${esc(c.first)} ${esc(c.last)}</div><div style="white-space:pre-line;font-size:10pt">${esc(c.address)} ${esc(c.zip)}</div><div style="font-size:10pt">โทร ${esc(c.phone)}</div></div>
@@ -614,9 +640,9 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='aTrk'){const c
 
 /* ---------- settings ---------- */
 $('#sPwSave').onclick=async()=>{const p=$('#sPw').value;if(p.length<10){toast('รหัสผ่านต้องยาวอย่างน้อย 10 ตัวอักษร');return}const x=await SB.auth.updateUser({password:p});if(x.error)toast('เปลี่ยนไม่สำเร็จ');else{$('#sPw').value='';toast('เปลี่ยนรหัสผ่านแล้ว')}};
-function drawSettings(){$('#sShip').value=settings.ship??50;$('#sAuto').checked=settings.autoSold!==false;$('#sFee').value=feeP();ntDraw()}
+function drawSettings(){$('#sShip').value=settings.ship??50;$('#sAuto').checked=settings.autoSold!==false;$('#sFee').value=feeP();$('#sRc').value=settings.rcSize||'80';ntDraw()}
 $('#sSave').onclick=async()=>{const v=+$('#sShip').value;if(!(v>=0)){toast('ค่าจัดส่งต้องเป็นตัวเลข');return}
-  try{const fp=+$('#sFee').value;if(!(fp>=0&&fp<=100)){toast('เปอร์เซ็นต์ต้องอยู่ระหว่าง 0–100');return}settings={...settings,ship:v,autoSold:$('#sAuto').checked,feePct:fp};const x=await SB.from('site').upsert({key:'settings',data:settings,updated_at:new Date().toISOString()});if(x.error)throw x.error;toast('บันทึกการตั้งค่าแล้ว');renderAll()}catch(_){toast('บันทึกไม่สำเร็จ')}};
+  try{const fp=+$('#sFee').value;if(!(fp>=0&&fp<=100)){toast('เปอร์เซ็นต์ต้องอยู่ระหว่าง 0–100');return}settings={...settings,ship:v,autoSold:$('#sAuto').checked,feePct:fp,rcSize:$('#sRc').value};const x=await SB.from('site').upsert({key:'settings',data:settings,updated_at:new Date().toISOString()});if(x.error)throw x.error;toast('บันทึกการตั้งค่าแล้ว');renderAll()}catch(_){toast('บันทึกไม่สำเร็จ')}};
 
 /* ---------- new-order alerts: realtime + polling fallback, sound, desktop notification, tab badge ---------- */
 const NT={get on(){try{return localStorage.getItem('aoc_nt')!=='0'}catch(_){return true}},set on(v){try{localStorage.setItem('aoc_nt',v?'1':'0')}catch(_){}},
