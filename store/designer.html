@@ -45,7 +45,7 @@ button,input,select{font:inherit;color:inherit}
 .hint{position:absolute;left:16px;bottom:14px;color:#b3ab9f;font-size:15px;pointer-events:none}
 #gl-fail{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--mute)}
 .side{display:flex;flex-direction:column;background:var(--side);border-left:1px solid var(--line);min-height:0}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line)}
 .tab{border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:none;padding:9px 4px 8px;cursor:pointer;font-size:14px;color:var(--mute);line-height:1.25;min-height:52px}
 .tab:nth-child(4n){border-right:0}
 .tab b{display:block;font-weight:500;font-size:13px;color:#a5a29c}
@@ -119,7 +119,7 @@ body.present #exitPresent{display:inline-flex}
   .app{grid-template-columns:minmax(0,1fr);height:auto}
   #viewport{position:sticky;top:0;z-index:6;height:46svh;min-height:300px;box-shadow:0 6px 16px -10px #0006}
   .side{border-left:0;border-top:1px solid var(--line)}
-  .tabs{grid-template-columns:repeat(7,minmax(78px,1fr));overflow-x:auto}
+  .tabs{grid-template-columns:repeat(6,minmax(78px,1fr));overflow-x:auto}
   .tab{border-bottom:0}
   #editor{max-height:none}
   .hint{display:none}
@@ -163,8 +163,7 @@ body.present #exitPresent{display:inline-flex}
       <button class="tab" role="tab" aria-selected="false" aria-controls="p-gfx"><b>3</b>ลายและกราฟิก</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p-up"><b>4</b>อัปโหลดลาย</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p-txt"><b>5</b>ตัวอักษร / เบอร์</button>
-      <button class="tab" role="tab" aria-selected="false" aria-controls="p-in"><b>6</b>ด้านใน</button>
-      <button class="tab" role="tab" aria-selected="false" aria-controls="p-pre"><b>7</b>พรีวิว</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p-pre"><b>6</b>พรีวิว</button>
     </div>
     <div class="panes">
       <section class="pane" id="p-color" role="tabpanel">
@@ -199,10 +198,6 @@ body.present #exitPresent{display:inline-flex}
           <div class="row"><select id="txtFont" aria-label="ฟอนต์"></select><button class="btn" id="txtAdd">เพิ่มข้อความ</button></div></div>
         <h3>เบอร์แข่งในวงกลม</h3>
         <div class="row"><input type="text" id="numIn" placeholder="7" maxlength="3" inputmode="numeric" aria-label="เบอร์"><button class="btn" id="numAdd">เพิ่มเบอร์</button></div>
-      </section>
-      <section class="pane" id="p-in" role="tabpanel" hidden>
-        <h2>ด้านใน</h2><p class="sub">สีของบุนวมและแก้ม</p>
-        <div class="sws" id="padList"></div><label class="pick">สีอื่น <input type="color" id="padPick" value="#26272a"></label>
       </section>
       <section class="pane" id="p-pre" role="tabpanel" hidden>
         <h2>พรีวิวและบันทึก</h2><p class="sub">ดูทุกมุม บันทึก และส่งออกแบบ</p>

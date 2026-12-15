@@ -126,8 +126,7 @@
   syncers.push(syncFinish);
   // 6/7. trim, hardware, interior
   // trim / hardware / straps are fixed (not customisable at the shop)
-  syncers.push(swatches($('#padList'), PADS, () => S.pad, v => { S.pad = v; applyDetails(); }));
-  $('#padPick').oninput = e => { S.pad = e.target.value; applyDetails(); syncers.forEach(f => f()); };
+  // inner liner colour is fixed (no picker); the liner always uses the default
 
   /* ---------- 3. patterns ---------- */
   $('#patType').innerHTML = Object.entries(AOC.PATTERNS).map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
@@ -266,7 +265,7 @@
     if (!cfg || typeof cfg !== 'object') throw new Error('bad');
     S = { ...JSON.parse(JSON.stringify(DEFAULT)), ...cfg, deco: { ...DEFAULT.deco, ...(cfg.deco || {}) } };
     S.patterns = Array.isArray(cfg.patterns) ? cfg.patterns.filter(p => AOC.PATTERNS[p.type]) : [];
-    S.trim = DEFAULT.trim; S.strap = DEFAULT.strap; S.hardware = DEFAULT.hardware; S.deco = { ...DEFAULT.deco }; if (!FINISH[S.finish]) S.finish = 'gloss'; if (!helmet.HARDWARE[S.hardware]) S.hardware = 'chrome';
+    S.trim = DEFAULT.trim; S.pad = DEFAULT.pad; S.strap = DEFAULT.strap; S.hardware = DEFAULT.hardware; S.deco = { ...DEFAULT.deco }; if (!FINISH[S.finish]) S.finish = 'gloss'; if (!helmet.HARDWARE[S.hardware]) S.hardware = 'chrome';
     gfx.clear(); select(null);
     for (const g of (Array.isArray(cfg.graphics) ? cfg.graphics : [])) if (['text', 'number', 'badge', 'image'].includes(g.kind)) await gfx.add(g);
     applyAll(); syncers.forEach(f => f()); renderPatterns(); renderGfxList();
