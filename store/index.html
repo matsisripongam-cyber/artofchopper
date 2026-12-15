@@ -302,6 +302,10 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
 @media(max-width:860px){.rsplit{grid-template-columns:minmax(0,1fr)}}
 .rh{font-weight:500;font-size:20px;margin:0 0 18px}
 .rlist{display:grid;gap:14px}
+.rsum{display:flex;align-items:baseline;gap:10px;margin:-4px 0 14px;color:var(--mute);font-size:15px}.rsum b{font-size:28px;color:var(--ink);font-weight:500}.rsum .rr{color:var(--red);letter-spacing:2px}.rsum .rr i{color:#4a4744;font-style:normal}
+.rcard p.clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.rmore-t{background:none;border:0;padding:4px 0 0;color:var(--red);font:inherit;font-size:15px;cursor:pointer}
+.rmore{margin-top:14px;width:100%}
 .rcard{border:1px solid var(--line);border-radius:18px;padding:18px 20px;background:var(--bg2)}
 .rcard .rt{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
 .rcard .rn{font-weight:500}.rcard .rd{color:var(--mute);font-size:15px}
@@ -714,7 +718,7 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
     </div>
     <div class="rgrid" id="gRev" hidden></div>
     <div class="rsplit">
-      <div><h3 class="rh">รีวิวจากลูกค้าในเว็บไซต์</h3><div class="rlist" id="rList"><p class="note" id="rEmpty">ยังไม่มีรีวิว เป็นคนแรกที่รีวิวร้านได้เลย</p></div></div>
+      <div><h3 class="rh">รีวิวจากลูกค้าในเว็บไซต์</h3><div class="rsum" id="rSum" hidden></div><div class="rlist" id="rList"><p class="note" id="rEmpty">ยังไม่มีรีวิว เป็นคนแรกที่รีวิวร้านได้เลย</p></div></div>
       <form class="form rform" id="rf" novalidate>
         <h3 class="rh">เขียนรีวิว</h3>
         <fieldset class="f"><legend>คะแนน <span class="req">*</span></legend>
@@ -850,10 +854,18 @@ if(ggrid)ggrid.innerHTML=COLL.map(([g,k,d,m,z])=>{const it=GAL[g][k];return `<bu
   if(GOOGLE_REVIEWS.length){g.innerHTML=GOOGLE_REVIEWS.map(r=>card(r,'Google')).join('');g.hidden=false}
   const list=document.getElementById('rList'),empty=document.getElementById('rEmpty'),f=document.getElementById('rf'),err=document.getElementById('rErr'),note=document.getElementById('rNote'),send=document.getElementById('rSend');
   const SB=window.sb||null;
-  const render=rows=>{rows=rows.filter(r=>r&&r.text&&r.rating);
-    list.innerHTML=rows.length?rows.map(r=>card({...r,ts:Date.parse(r.created_at)||r.ts},'')).join(''):'';if(!rows.length)list.appendChild(empty)};
+  /* show a few at a time so the section stays short however many reviews come in */
+  const STEP=4;let all=[],shown=0;const sum=document.getElementById('rSum');
+  const more=document.createElement('button');more.type='button';more.className='btn rmore';more.onclick=()=>{shown+=6;draw()};
+  const draw=()=>{list.innerHTML=all.slice(0,shown).map(r=>card({...r,ts:Date.parse(r.created_at)||r.ts},'')).join('');
+    if(!all.length){list.appendChild(empty);more.remove();return}
+    list.querySelectorAll('.rcard p').forEach(p=>{p.classList.add('clamp');if(p.scrollHeight>p.clientHeight+2){const b=document.createElement('button');b.type='button';b.className='rmore-t';b.textContent='อ่านต่อ';b.onclick=()=>{p.classList.remove('clamp');b.remove()};p.after(b)}});
+    const left=all.length-shown;if(left>0){more.textContent=`ดูรีวิวเพิ่มเติม (อีก ${left} รีวิว)`;list.after(more)}else more.remove()};
+  const render=rows=>{all=rows.filter(r=>r&&r.text&&r.rating);shown=STEP;
+    if(all.length){const avg=all.reduce((a,r)=>a+(+r.rating||0),0)/all.length;sum.innerHTML=`<b>${avg.toFixed(1)}</b><span class="rr">${starStr(avg)}</span><span>จาก ${all.length} รีวิว</span>`;sum.hidden=false}else sum.hidden=true;
+    draw()};
   const load=async()=>{if(!SB){note.textContent='เมื่อกดส่ง ระบบจะเปิดอีเมลพร้อมข้อความรีวิวเพื่อส่งถึงร้าน';return}
-    try{const r=await SB.from('reviews').select('name,rating,text,product,created_at').order('created_at',{ascending:false}).limit(60);if(r.error)throw 0;render(r.data)}catch(_){empty.textContent='ยังโหลดรีวิวไม่ได้ในขณะนี้'}};
+    try{const r=await SB.from('reviews').select('name,rating,text,product,created_at').order('created_at',{ascending:false}).limit(500);if(r.error)throw 0;render(r.data)}catch(_){empty.textContent='ยังโหลดรีวิวไม่ได้ในขณะนี้'}};
   load();
   f.addEventListener('submit',async e=>{e.preventDefault();err.textContent='';
     const rating=+(f.querySelector('input[name=rs]:checked')||{}).value||0,name=document.getElementById('r-name').value.trim(),text=document.getElementById('r-text').value.trim(),product=document.getElementById('r-prod').value;
