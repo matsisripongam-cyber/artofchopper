@@ -106,12 +106,20 @@ dialog.modal .sheet{height:auto;max-height:calc(100dvh - 24px);border-radius:22p
 .gate p{color:var(--mute)}
 #toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:#151515;padding:10px 18px;border-radius:999px;font-weight:500;z-index:90;transition:.25s;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-.label{display:none}
+.label,.rcpt{display:none}
 .lb-box{border:2px solid #000;border-radius:3mm;padding:3mm 4mm;margin-bottom:3mm}
 .lb-k{font-size:9pt;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .lb-bc{text-align:center;margin-top:2mm}.lb-bc svg{width:100%;height:auto;max-height:26mm}
-@page{size:100mm 150mm;margin:0}
-@media print{body *{visibility:hidden}.label,.label *{visibility:visible}.label{display:block;position:fixed;inset:0;width:100mm;padding:5mm;color:#000;background:#fff;font:11pt/1.35 Kanit,sans-serif}}
+@media print{body *{visibility:hidden}body[data-pr=label] .label,body[data-pr=label] .label *,body[data-pr=rcpt] .rcpt,body[data-pr=rcpt] .rcpt *{visibility:visible}body[data-pr=label] .label{display:block;position:fixed;inset:0;width:100mm;padding:5mm;color:#000;background:#fff;font:11pt/1.35 Kanit,sans-serif}body[data-pr=rcpt] .rcpt{display:block;position:absolute;left:0;top:0;width:100%;padding:14mm 16mm;color:#000;background:#fff;font:11pt/1.5 Kanit,sans-serif}}
+.rc-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8mm;border-bottom:2px solid #000;padding-bottom:5mm;margin-bottom:6mm}
+.rc-h img{width:22mm;height:22mm;border-radius:50%}
+.rc-t{font-size:20pt;font-weight:600;text-align:right;line-height:1.2}.rc-t small{display:block;font-size:10pt;font-weight:400}
+.rc-g{display:grid;grid-template-columns:1fr auto;gap:6mm;margin-bottom:6mm}
+.rc-k{font-size:9pt;font-weight:600;letter-spacing:.05em;color:#444}
+.rc-tb{width:100%;border-collapse:collapse;font-size:10.5pt}.rc-tb th{background:#eee;font-weight:600;text-align:left;padding:2mm 3mm;border:1px solid #999}.rc-tb td{padding:2mm 3mm;border:1px solid #999}.rc-tb .r{text-align:right}
+.rc-tot td{font-weight:600}.rc-w{margin-top:3mm;padding:2mm 3mm;border:1px solid #999;background:#f6f6f6}
+.rc-sg{display:flex;justify-content:flex-end;margin-top:20mm}.rc-sg div{width:65mm;text-align:center;border-top:1px solid #000;padding-top:2mm;font-size:10pt}
+.nt-st{font-size:14px;margin:4px 0 10px}
 </style>
 <link rel="stylesheet" href="ui-buttons.css">
 </head>
@@ -162,7 +170,7 @@ dialog.modal .sheet{height:auto;max-height:calc(100dvh - 24px);border-radius:22p
         <div class="tools"><button class="btn sm" type="button" id="newOrder">+ เพิ่มคำสั่งซื้อเอง</button><button class="btn sm" type="button" id="csv">ดาวน์โหลด CSV</button></div></div>
       <div class="tools" style="margin-bottom:12px"><div class="chips" id="oF"></div></div>
       <div class="tools" style="margin-bottom:14px"><input type="text" id="scanBox" placeholder="สแกนบาร์โค้ดที่นี่ (เลขคำสั่งซื้อหรือเลขพัสดุ)" aria-label="ช่องสแกนบาร์โค้ด" autocomplete="off" style="flex:1 1 260px"><input type="search" id="oQ" placeholder="ค้นหาเลขคำสั่งซื้อ ชื่อ หรือเบอร์โทร" aria-label="ค้นหาคำสั่งซื้อ" style="flex:1 1 260px"><select id="oM" aria-label="เดือน"></select></div>
-      <div class="tblw"><table class="tbl"><thead><tr><th>คำสั่งซื้อ</th><th>วันที่</th><th>ลูกค้า</th><th>รายการ</th><th class="r">ยอด</th><th>สถานะ</th></tr></thead><tbody id="oBody"></tbody></table></div>
+      <div class="tblw"><table class="tbl"><thead><tr><th>คำสั่งซื้อ</th><th>วันที่</th><th>ลูกค้า</th><th>รายการ</th><th class="r">ยอด</th><th class="r" id="oNetH">สุทธิ</th><th>สถานะ</th></tr></thead><tbody id="oBody"></tbody></table></div>
     </section>
 
     <!-- products -->
@@ -201,7 +209,14 @@ dialog.modal .sheet{height:auto;max-height:calc(100dvh - 24px);border-radius:22p
       <div class="card" style="max-width:560px">
         <div class="f"><label for="sShip">ค่าจัดส่งต่อคำสั่งซื้อ (บาท)</label><input type="number" id="sShip" min="0" step="10"></div>
         <label style="display:flex;align-items:center;gap:12px;margin:6px 0 16px"><span class="sw"><input type="checkbox" id="sAuto"></span>เมื่อยืนยันยอดเงินแล้ว ให้ทำเครื่องหมายสินค้าในคำสั่งซื้อว่า “ขายแล้ว” อัตโนมัติ</label>
+        <div class="f"><label for="sFee">หักจากทุกคำสั่งซื้อ (% ของยอดรวม)</label><input type="number" id="sFee" min="0" max="100" step="0.5"></div>
         <button class="btn solid" type="button" id="sSave">บันทึกการตั้งค่า</button>
+        <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+        <h2>แจ้งเตือนคำสั่งซื้อใหม่</h2>
+        <p class="mute" style="font-size:14px;margin:0">แจ้งเตือนบนเครื่องนี้ทันทีที่ลูกค้าสั่งซื้อ ต้องเปิดหน้าหลังบ้านค้างไว้ (ย่อหน้าต่างหรือเปิดแท็บอื่นได้)</p>
+        <p class="nt-st" id="ntSt"></p>
+        <label style="display:flex;align-items:center;gap:12px;margin:0 0 12px"><span class="sw"><input type="checkbox" id="ntSnd"></span>เล่นเสียงเตือน</label>
+        <div class="acts"><button class="btn solid" type="button" id="ntOn">เปิดการแจ้งเตือน</button><button class="btn" type="button" id="ntTest">ทดสอบ</button></div>
         <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
         <div class="f"><label for="sPw">เปลี่ยนรหัสผ่านหลังบ้าน (อย่างน้อย 10 ตัวอักษร)</label><input type="password" id="sPw" autocomplete="new-password"></div>
         <button class="btn" type="button" id="sPwSave">เปลี่ยนรหัสผ่าน</button>
@@ -248,6 +263,8 @@ dialog.modal .sheet{height:auto;max-height:calc(100dvh - 24px);border-radius:22p
 </div></dialog>
 
 <div class="label" id="label"></div>
+<div class="rcpt" id="rcpt"></div>
+<style id="pgsz"></style>
 <div id="toast" role="status"></div>
 
 <script src="shop/products.js"></script>
@@ -270,6 +287,10 @@ const byId=new Proxy({},{get:(_,id)=>byIdF(id)});
 const TYPE={half:'หมวกกะลา',classic:'หมวกคลาสสิกเต็มใบ',bag:'กระเป๋าหนังข้างรถ'};
 const ST={pending:'รอชำระเงิน',verifying:'รอตรวจสลิป',paid:'ชำระแล้ว · รอจัดส่ง',shipped:'จัดส่งแล้ว',delivered:'ได้รับสินค้าแล้ว',cancelled:'ยกเลิก'};
 const SOLD=['paid','shipped','delivered'];
+const baht2=n=>'฿'+(Number(n)||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const feeP=()=>{const v=settings.feePct;return v==null||v===''||isNaN(+v)?5:+v};
+const feeOf=t=>Math.round((+t||0)*feeP())/100,netOf=t=>(+t||0)-feeOf(t);
+const fmtP=()=>String(feeP()).replace(/\.0+$/,'');
 const TH_M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const mKey=t=>{const d=new Date(+t||0);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 const mName=k=>{const [y,m]=k.split('-');return TH_M[+m-1]+' '+(+y+543)};
@@ -286,7 +307,7 @@ const revenue=r=>SOLD.includes(stateOf(r))?(+r.o.total||0):0;
 /* ---------- access: email + password, and the account must be listed as an admin in the database ---------- */
 assets={upload:async blob=>{const path=`${Date.now()}-${crypto.randomUUID().slice(0,8)}.jpg`;const u=await SB.storage.from('media').upload(path,blob,{contentType:'image/jpeg',cacheControl:'31536000'});if(u.error)throw u.error;return{url:SB.storage.from('media').getPublicUrl(path).data.publicUrl}}};
 async function enter(){const a=await SB.rpc('is_admin');if(a.error||!a.data){$('#gateMsg').textContent='บัญชีนี้ไม่มีสิทธิ์เข้าหลังบ้าน';await SB.auth.signOut();$('#loginF').hidden=false;return}
-  db=true;$('#gate').hidden=true;$('#app').hidden=false;$('#logout').hidden=false;loadAll()}
+  db=true;$('#gate').hidden=true;$('#app').hidden=false;$('#logout').hidden=false;await loadAll();startAlerts()}
 (async()=>{const {data}=await SB.auth.getSession();if(data.session)return enter();$('#gateMsg').textContent='เข้าสู่ระบบด้วยบัญชีเจ้าของร้าน';$('#loginF').hidden=false})();
 $('#loginF').onsubmit=async e=>{e.preventDefault();$('#lgErr').textContent='';const r=await SB.auth.signInWithPassword({email:$('#lgEmail').value.trim(),password:$('#lgPass').value});
   if(r.error){$('#lgErr').textContent='อีเมลหรือรหัสผ่านไม่ถูกต้อง';return}$('#loginF').hidden=true;enter()};
@@ -336,6 +357,7 @@ function drawDash(){
   const ver=rows.filter(r=>stateOf(r)==='verifying').length,toShip=rows.filter(r=>stateOf(r)==='paid').length;
   $('#kpis').innerHTML=`
     <div class="card kpi"><small>ยอดขาย ${mName(m)}</small><b>${baht(rev)}</b><span class="d ${pct==null?'':pct>=0?'up':'down'}">${pct==null?'ไม่มีข้อมูลเดือนก่อน':(pct>=0?'▲ ':'▼ ')+Math.abs(pct)+'% จากเดือนก่อน'}</span></div>
+    <div class="card kpi"><small>ยอดสุทธิหลังหัก ${fmtP()}%</small><b>${baht2(netOf(rev))}</b><span class="d">หักไป ${baht2(feeOf(rev))}</span></div>
     <div class="card kpi"><small>คำสั่งซื้อที่สำเร็จ</small><b>${n}</b><span class="d">สินค้า ${items} ชิ้น</span></div>
     <div class="card kpi"><small>ยอดเฉลี่ยต่อคำสั่งซื้อ</small><b>${baht(n?rev/n:0)}</b><span class="d">รวมค่าจัดส่ง</span></div>
     <div class="card kpi act" data-go="verifying"><small>รอตรวจสลิป</small><b style="color:${ver?'var(--warn)':'inherit'}">${ver}</b><span class="d">กดเพื่อดูรายการ</span></div>
@@ -364,10 +386,11 @@ const matchF=(r,f)=>f==='all'||(f==='open'?['verifying','paid','pending'].includ
 function filtered(){const q=$('#oQ').value.trim().toLowerCase(),m=$('#oM').value;
   return rows.filter(r=>matchF(r,oF)&&(m==='all'||mKey(when(r))===m)&&(!q||[r.o.id,(r.o.customer||{}).first,(r.o.customer||{}).last,(r.o.customer||{}).phone].join(' ').toLowerCase().includes(q))).sort((a,b)=>(+b.o.ts||0)-(+a.o.ts||0))}
 function drawOrders(){
+  $('#oNetH').textContent=`สุทธิ (หัก ${fmtP()}%)`;
   $('#oF').innerHTML=oFilters.map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${k===oF}">${n}<b>${rows.filter(r=>matchF(r,k)).length}</b></button>`).join('');
   $$('#oF button').forEach(b=>b.onclick=()=>{oF=b.dataset.k;drawOrders()});
   const list=filtered();
-  $('#oBody').innerHTML=list.length?list.map(r=>{const c=r.o.customer||{};return `<tr class="click" data-oid="${esc(r.o.id)}" tabindex="0"><td class="nw"><b>${esc(r.o.id)}</b>${r.o.source==='manual'?' <span class="mute" style="font-size:12px">· บันทึกเอง</span>':''}</td><td class="nw">${dShort(r.o.ts)}</td><td>${esc(c.first)} ${esc(c.last)}<br><span class="mute" style="font-size:13px">${esc(c.phone)}</span></td><td>${(r.o.items||[]).map(i=>esc(i.id)+(+i.qty>1?' ×'+(+i.qty):'')).join(', ')}</td><td class="r nw">${baht(r.o.total)}</td><td>${badge(stateOf(r))}</td></tr>`}).join(''):`<tr><td colspan="6" class="empty">${rows.length?'ไม่มีคำสั่งซื้อที่ตรงกับตัวกรอง':'ยังไม่มีคำสั่งซื้อ'}</td></tr>`;
+  $('#oBody').innerHTML=list.length?list.map(r=>{const c=r.o.customer||{};return `<tr class="click" data-oid="${esc(r.o.id)}" tabindex="0"><td class="nw"><b>${esc(r.o.id)}</b>${r.o.source==='manual'?' <span class="mute" style="font-size:12px">· บันทึกเอง</span>':''}</td><td class="nw">${dShort(r.o.ts)}</td><td>${esc(c.first)} ${esc(c.last)}<br><span class="mute" style="font-size:13px">${esc(c.phone)}</span></td><td>${(r.o.items||[]).map(i=>esc(i.id)+(+i.qty>1?' ×'+(+i.qty):'')).join(', ')}</td><td class="r nw">${baht(r.o.total)}</td><td class="r nw mute">${baht2(netOf(r.o.total))}</td><td>${badge(stateOf(r))}</td></tr>`}).join(''):`<tr><td colspan="7" class="empty">${rows.length?'ไม่มีคำสั่งซื้อที่ตรงกับตัวกรอง':'ยังไม่มีคำสั่งซื้อ'}</td></tr>`;
   $$('#oBody [data-oid]').forEach(tr=>{tr.onclick=()=>openOrder(tr.dataset.oid);tr.onkeydown=e=>{if(e.key==='Enter')openOrder(tr.dataset.oid)}});
 }
 $('#oQ').oninput=drawOrders;$('#oM').onchange=drawOrders;
@@ -378,8 +401,8 @@ function openOrder(oid){const r=rows.find(x=>x.o.id===oid);if(!r)return;const o=
   $('#dOb').innerHTML=`
     <div class="sec"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px">${badge(s)}<span class="mute" style="font-size:14px">สั่งเมื่อ ${dLong(o.ts)}</span></div></div>
     <div class="sec"><h3>ลูกค้า</h3><dl class="kv"><dt>ชื่อ</dt><dd>${esc(c.first)} ${esc(c.last)}</dd><dt>เบอร์โทร</dt><dd><a href="tel:${esc(c.phone)}">${esc(c.phone)}</a></dd><dt>ที่อยู่</dt><dd>${esc(c.address)} ${esc(c.zip)}</dd>${c.note?`<dt>หมายเหตุ</dt><dd>${esc(c.note)}</dd>`:''}</dl>
-      <div class="acts" style="margin-top:10px"><button class="btn sm" type="button" id="cpAddr">คัดลอกที่อยู่</button><button class="btn sm" type="button" id="prLabel">พิมพ์ใบปะหน้า</button></div></div>
-    <div class="sec"><h3>รายการ</h3><ul class="list">${(o.items||[]).map(i=>`<li><span>${esc(i.id)} · ${esc(TYPE[i.type]||'')} × ${+i.qty||1}</span><span>${baht((+i.price||0)*(+i.qty||1))}</span></li>`).join('')}<li><span class="mute">ค่าจัดส่ง</span><span>${baht(o.shipping||0)}</span></li><li><b>ยอดรวม</b><b>${baht(o.total)}</b></li></ul></div>
+      <div class="acts" style="margin-top:10px"><button class="btn sm" type="button" id="cpAddr">คัดลอกที่อยู่</button><button class="btn sm" type="button" id="prLabel">พิมพ์ใบปะหน้า</button><button class="btn sm" type="button" id="prRc">ออกใบเสร็จ</button></div></div>
+    <div class="sec"><h3>รายการ</h3><ul class="list">${(o.items||[]).map(i=>`<li><span>${esc(i.id)} · ${esc(TYPE[i.type]||'')} × ${+i.qty||1}</span><span>${baht((+i.price||0)*(+i.qty||1))}</span></li>`).join('')}<li><span class="mute">ค่าจัดส่ง</span><span>${baht(o.shipping||0)}</span></li><li><b>ยอดรวม</b><b>${baht(o.total)}</b></li><li><span class="mute">หัก ${fmtP()}%</span><span class="mute">−${baht2(feeOf(o.total))}</span></li><li><b>ยอดสุทธิ</b><b style="color:var(--ok)">${baht2(netOf(o.total))}</b></li></ul></div>
     <div class="sec"><h3>สลิปการโอน</h3><div class="slip" id="slipBox">${o.source==='manual'?'<p class="mute">คำสั่งซื้อที่บันทึกเอง</p>':'<button class="btn sm" type="button" id="ldSlip">แสดงสลิป</button>'}</div></div>
     <div class="sec"><h3>จัดการสถานะ</h3><div class="acts">
       ${['verifying','pending'].includes(s)?'<button class="btn solid" type="button" data-a="paid">ยืนยันยอดเงินเข้า</button>':''}
@@ -392,6 +415,7 @@ function openOrder(oid){const r=rows.find(x=>x.o.id===oid);if(!r)return;const o=
     ${hist.length?`<div class="sec"><h3>ประวัติ</h3><ul class="hist">${hist.map(h=>`<li><b>${esc(ST[h.state]||h.state)}</b> · ${dLong(h.ts)}</li>`).join('')}</ul></div>`:''}`;
   $('#cpAddr').onclick=()=>navigator.clipboard?.writeText(`${c.first||''} ${c.last||''}\n${c.address||''} ${c.zip||''}\nโทร ${c.phone||''}`).then(()=>toast('คัดลอกแล้ว'),()=>toast('คัดลอกไม่ได้'));
   $('#prLabel').onclick=()=>printLabel(o);
+  $('#prRc').onclick=()=>{if(!SOLD.includes(s)){if(!$('#prRc').dataset.sure){$('#prRc').dataset.sure=1;$('#prRc').textContent='ยังไม่ยืนยันยอดเงิน กดอีกครั้งเพื่อออก';return}}printReceipt(o,r)};
   const ld=$('#ldSlip');if(ld)ld.onclick=async()=>{ld.disabled=true;try{if(!o.slip)throw 0;const u=await SB.storage.from('slips').createSignedUrl(o.slip,600);if(u.error)throw 0;const im=new Image();im.src=u.data.signedUrl;im.alt='สลิปการโอน '+o.id;$('#slipBox').replaceChildren(im)}catch(_){$('#slipBox').innerHTML='<p class="mute">ไม่พบสลิป</p>'}};
   $$('#dOb [data-a]').forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
     if(a==='cancelled'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='กดอีกครั้งเพื่อยืนยันการยกเลิก';setTimeout(()=>{delete b.dataset.sure;b.textContent='ยกเลิกคำสั่งซื้อ'},4000);return}
@@ -545,7 +569,30 @@ function printLabel(o){const c=o.customer||{};
   <div class="lb-box" style="border-width:3px"><div class="lb-k">ผู้รับ</div><div style="font-size:16pt;font-weight:600">${esc(c.first)} ${esc(c.last)}</div><div style="font-size:12pt;white-space:pre-line">${esc(c.address)}</div><div style="font-size:22pt;font-weight:600;letter-spacing:3px">${esc(c.zip)}</div><div style="font-size:12pt">โทร ${esc(c.phone)}</div></div>
   <div class="lb-bc">${barcodeSvg(o.id)}</div>
   <div style="font-size:9pt;margin-top:1mm">${(o.items||[]).map(i=>esc(i.id)+' ×'+(+i.qty||1)).join(', ')}</div>`;
+  doPrint('label','100mm 150mm')}
+function doPrint(kind,size){document.body.dataset.pr=kind;$('#pgsz').textContent=`@page{size:${size};margin:0}`;
   try{print()}catch(_){toast('พิมพ์จากหน้านี้ไม่ได้')}}
+
+/* ---------- receipt (ใบเสร็จรับเงิน) ---------- */
+function bahtText(n){n=Math.round((+n||0)*100)/100;const D=['ศูนย์','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'],U=['','สิบ','ร้อย','พัน','หมื่น','แสน'];
+  const rd=x=>{if(!x)return '';let o='';const s=String(x);if(s.length>6)return rd(+s.slice(0,-6))+'ล้าน'+rd(+s.slice(-6));
+    for(let i=0;i<s.length;i++){const d=+s[i],p=s.length-i-1;if(!d)continue;if(p===1&&d===1)o+='สิบ';else if(p===1&&d===2)o+='ยี่สิบ';else if(p===0&&d===1&&s.length>1)o+='เอ็ด';else o+=D[d]+U[p]}return o};
+  const b=Math.floor(n),st=Math.round((n-b)*100);return (b?rd(b):'ศูนย์')+'บาท'+(st?rd(st)+'สตางค์':'ถ้วน')}
+const dTH=t=>new Date(+t||Date.now()).toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'});
+function printReceipt(o,r){const c=o.customer||{},items=o.items||[];let n=0;
+  const paid=(r&&r.o&&r.o.paidAt)||o.ts;
+  $('#rcpt').innerHTML=`<div class="rc-h"><div style="display:flex;gap:5mm;align-items:center"><img src="media/logo-180.png" alt=""><div><div style="font-size:15pt;font-weight:600">${esc(SHOP.name)}</div><div style="white-space:pre-line;font-size:10pt">${esc(SHOP.addr)}</div><div style="font-size:10pt">โทร ${esc(SHOP.tel)} · artofchopper@artofchopper.com</div><div style="font-size:10pt">www.artofchopper.com</div></div></div>
+    <div class="rc-t">ใบเสร็จรับเงิน<small>RECEIPT</small></div></div>
+  <div class="rc-g"><div><div class="rc-k">ลูกค้า</div><div style="font-weight:600">${esc(c.first)} ${esc(c.last)}</div><div style="white-space:pre-line;font-size:10pt">${esc(c.address)} ${esc(c.zip)}</div><div style="font-size:10pt">โทร ${esc(c.phone)}</div></div>
+    <div style="font-size:10.5pt"><div><span class="rc-k">เลขที่</span>&nbsp; ${esc(o.id)}</div><div><span class="rc-k">วันที่</span>&nbsp; ${dTH(paid)}</div><div><span class="rc-k">ชำระโดย</span>&nbsp; โอนเงิน</div></div></div>
+  <table class="rc-tb"><thead><tr><th style="width:12mm">ลำดับ</th><th>รายการ</th><th class="r" style="width:18mm">จำนวน</th><th class="r" style="width:30mm">ราคาต่อหน่วย</th><th class="r" style="width:32mm">จำนวนเงิน</th></tr></thead><tbody>
+  ${items.map(i=>{const q=+i.qty||1,p=+i.price||0;return `<tr><td>${++n}</td><td>${esc(i.id)}${TYPE[i.type]?' · '+esc(TYPE[i.type]):''}</td><td class="r">${q}</td><td class="r">${baht2(p).slice(1)}</td><td class="r">${baht2(p*q).slice(1)}</td></tr>`}).join('')}
+  ${+o.shipping?`<tr><td>${++n}</td><td>ค่าจัดส่ง</td><td class="r">1</td><td class="r">${baht2(o.shipping).slice(1)}</td><td class="r">${baht2(o.shipping).slice(1)}</td></tr>`:''}
+  <tr class="rc-tot"><td colspan="4" class="r">รวมทั้งสิ้น (บาท)</td><td class="r">${baht2(o.total).slice(1)}</td></tr></tbody></table>
+  <div class="rc-w">(${bahtText(o.total)})</div>
+  <p style="font-size:10pt;margin-top:5mm">ได้รับเงินตามรายการข้างต้นเรียบร้อยแล้ว ขอบคุณที่อุดหนุน Art of Chopper</p>
+  <div class="rc-sg"><div>ผู้รับเงิน<br>วันที่ ${dTH(paid)}</div></div>`;
+  const im=$('#rcpt img');const go=()=>doPrint('rcpt','A4');if(im&&!im.complete){im.onload=im.onerror=go}else go()}
 
 /* ---------- barcode scanner (USB/Bluetooth scanners type like a keyboard and end with Enter) ---------- */
 const guessCarrier=t=>/^[A-Z]{2}\d{9}TH$/.test(t)?'ไปรษณีย์ไทย':/^TH\d{10,}/.test(t)?'Flash Express':/^(KER|KEX|KBK)/.test(t)?'Kerry Express':'';
@@ -567,9 +614,37 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='aTrk'){const c
 
 /* ---------- settings ---------- */
 $('#sPwSave').onclick=async()=>{const p=$('#sPw').value;if(p.length<10){toast('รหัสผ่านต้องยาวอย่างน้อย 10 ตัวอักษร');return}const x=await SB.auth.updateUser({password:p});if(x.error)toast('เปลี่ยนไม่สำเร็จ');else{$('#sPw').value='';toast('เปลี่ยนรหัสผ่านแล้ว')}};
-function drawSettings(){$('#sShip').value=settings.ship??50;$('#sAuto').checked=settings.autoSold!==false}
+function drawSettings(){$('#sShip').value=settings.ship??50;$('#sAuto').checked=settings.autoSold!==false;$('#sFee').value=feeP();ntDraw()}
 $('#sSave').onclick=async()=>{const v=+$('#sShip').value;if(!(v>=0)){toast('ค่าจัดส่งต้องเป็นตัวเลข');return}
-  try{settings={ship:v,autoSold:$('#sAuto').checked};const x=await SB.from('site').upsert({key:'settings',data:settings,updated_at:new Date().toISOString()});if(x.error)throw x.error;toast('บันทึกการตั้งค่าแล้ว')}catch(_){toast('บันทึกไม่สำเร็จ')}};
+  try{const fp=+$('#sFee').value;if(!(fp>=0&&fp<=100)){toast('เปอร์เซ็นต์ต้องอยู่ระหว่าง 0–100');return}settings={...settings,ship:v,autoSold:$('#sAuto').checked,feePct:fp};const x=await SB.from('site').upsert({key:'settings',data:settings,updated_at:new Date().toISOString()});if(x.error)throw x.error;toast('บันทึกการตั้งค่าแล้ว');renderAll()}catch(_){toast('บันทึกไม่สำเร็จ')}};
+
+/* ---------- new-order alerts: realtime + polling fallback, sound, desktop notification, tab badge ---------- */
+const NT={get on(){try{return localStorage.getItem('aoc_nt')!=='0'}catch(_){return true}},set on(v){try{localStorage.setItem('aoc_nt',v?'1':'0')}catch(_){}},
+  get snd(){try{return localStorage.getItem('aoc_snd')!=='0'}catch(_){return true}},set snd(v){try{localStorage.setItem('aoc_snd',v?'1':'0')}catch(_){}}};
+let actx=null,unseen=0,known=null;const baseTitle=document.title;
+addEventListener('pointerdown',()=>{if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(_){}}else if(actx.state==='suspended')actx.resume()},{passive:true});
+function chime(){if(!NT.snd||!actx)return;const t=actx.currentTime;[[880,0],[1175,.16],[1568,.32]].forEach(([f,d])=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.35,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.5);o.connect(g).connect(actx.destination);o.start(t+d);o.stop(t+d+.55)})}
+const hasN=()=>'Notification' in window;
+function ntDraw(){const st=$('#ntSt');if(!st)return;$('#ntSnd').checked=NT.snd;
+  if(!hasN()){st.textContent='เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือน จะมีแค่เสียงและตัวเลขบนแท็บ';$('#ntOn').hidden=true;return}
+  const p=Notification.permission;
+  st.innerHTML=p==='granted'&&NT.on?'<span style="color:var(--ok)">● เปิดอยู่</span> จะเด้งแจ้งเตือนเมื่อมีคำสั่งซื้อใหม่':p==='denied'?'<span style="color:var(--bad)">● ถูกบล็อก</span> เปิดสิทธิ์แจ้งเตือนได้ที่ไอคอนแม่กุญแจข้างช่อง URL':'<span style="color:var(--warn)">● ยังไม่เปิด</span>';
+  $('#ntOn').textContent=p==='granted'&&NT.on?'ปิดการแจ้งเตือน':'เปิดการแจ้งเตือน'}
+$('#ntOn').onclick=async()=>{if(Notification.permission==='granted'&&NT.on){NT.on=false;ntDraw();return}NT.on=true;try{await Notification.requestPermission()}catch(_){}ntDraw()};
+$('#ntSnd').onchange=e=>{NT.snd=e.target.checked};
+$('#ntTest').onclick=()=>alertNew([{id:'AOC-TEST',total:1290,customer:{first:'ทดสอบ'}}],true);
+function alertNew(list,test){if(!list.length)return;chime();
+  const o=list[0],msg=list.length>1?`มี ${list.length} คำสั่งซื้อใหม่`:`${(o.customer||{}).first||'ลูกค้า'} · ${baht(o.total)}`;
+  toast('🔔 คำสั่งซื้อใหม่: '+msg);
+  if(!test&&document.hidden){unseen+=list.length;document.title=`(${unseen}) คำสั่งซื้อใหม่ · ${baseTitle}`}
+  if(hasN()&&NT.on&&Notification.permission==='granted'){try{const n=new Notification('คำสั่งซื้อใหม่ · Art of Chopper',{body:(list.length>1?msg:`${o.id}\n${msg}`)+'\nรอตรวจสลิป',icon:'media/logo-180.png',tag:test?'aoc-test':o.id});n.onclick=()=>{focus();if(!test){go('orders');openOrder(o.id)}n.close()}}catch(_){}}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){unseen=0;document.title=baseTitle}});
+async function checkNew(){if(!db)return;try{const x=await SB.from('orders').select('id,total,customer,created_at').order('created_at',{ascending:false}).limit(20);if(x.error)return;
+  const ids=x.data.map(o=>o.id);if(!known){known=new Set([...rows.map(r=>r.o.id),...ids]);return}
+  const fresh=x.data.filter(o=>!known.has(o.id));ids.forEach(i=>known.add(i));if(fresh.length){alertNew(fresh);loadAll()}}catch(_){}}
+function startAlerts(){known=new Set(rows.map(r=>r.o.id));
+  try{SB.channel('aoc-orders').on('postgres_changes',{event:'INSERT',schema:'public',table:'orders'},()=>checkNew()).subscribe()}catch(_){}
+  setInterval(checkNew,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()})}
 })();
 </script>
 </body>
