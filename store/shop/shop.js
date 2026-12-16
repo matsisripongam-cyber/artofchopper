@@ -44,7 +44,7 @@ render();
 
 /* ---------- product ---------- */
 let cur=null,q=1;
-function showProd(id){cur=byId[id];q=1;$('#pdQty').textContent=q;
+function showProd(id){cur=byId[id];q=1;try{window.aocTrack&&aocTrack('product',id)}catch(_){}$('#pdQty').textContent=q;
   $('#pdCode').textContent=cur.id;$('#pdPrice').innerHTML=onSale(cur)?`<span class="was">${baht(cur.was)}</span> ${baht(cur.price)} <span class="off">ลด ${offPct(cur)}%</span>`:baht(cur.price);$('#pdType').textContent=TYPE[cur.type];$('#pdTech').textContent=cur.tech.map(t=>TECH[t]).join(' · ');$('#pdTech').hidden=$('#pdTech').previousElementSibling.hidden=!cur.tech.length;$('#pdAng').textContent=cur.img.length+' มุม';
   $('#pdThumbs').innerHTML=cur.img.map((k,i)=>`<button type="button" data-i="${i}" aria-label="ภาพมุมที่ ${i+1}"><img src="${img(k,1)}" alt=""></button>`).join('');
   setImg(0);open($('#dProd'))}
@@ -59,7 +59,7 @@ let cart=store.get('aoc-cart',[]).filter(i=>byId[i.id]);
 const saveCart=()=>{store.set('aoc-cart',cart);drawCart()};
 let SHIP=50;
 const cartTotal=()=>cart.reduce((s,i)=>s+byId[i.id].price*i.qty,0);
-function addCart(id,n){const pp=byId[id];if(!pp||pp.soldout||pp.hidden){toast('สินค้านี้ขายแล้ว');return}const it=cart.find(i=>i.id===id);if(it)it.qty=Math.min(5,it.qty+n);else cart.push({id,qty:n});saveCart();toast(`เพิ่ม ${id} ลงตะกร้าแล้ว`)}
+function addCart(id,n){const pp=byId[id];if(!pp||pp.soldout||pp.hidden){toast('สินค้านี้ขายแล้ว');return}try{window.aocTrack&&aocTrack('cart',id)}catch(_){}const it=cart.find(i=>i.id===id);if(it)it.qty=Math.min(5,it.qty+n);else cart.push({id,qty:n});saveCart();toast(`เพิ่ม ${id} ลงตะกร้าแล้ว`)}
 function drawCart(){
   const cnt=cart.reduce((s,i)=>s+i.qty,0);$('#cartN').textContent=cnt;const fab=$('#cartFab');if(fab){fab.hidden=!cnt;$('#cartFabN').textContent=cnt}
   $('#cartTot').textContent=baht(cart.length?cartTotal()+SHIP:0);if($('#cartShip'))$('#cartShip').textContent=cart.length?`สินค้า ${baht(cartTotal())} + ค่าส่ง ${baht(SHIP)}`:'';$('#toCheckout').disabled=!cart.length;
