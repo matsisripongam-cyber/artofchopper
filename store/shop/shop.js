@@ -140,7 +140,7 @@ $('#paySend').onclick=async()=>{if(!slipData){$('#payErr').textContent='กร�
   $('#doneOid').textContent=order.id;$('#payErr').textContent='';
   const msg=`แจ้งชำระเงิน Art of Chopper\nคำสั่งซื้อ ${order.id}\n${order.items.map(i=>`${i.id} ${TYPE[i.type]||''} x${i.qty} = ${baht(i.price*i.qty)}`).join('\n')}\nยอดโอน ${baht(order.total)}\n\nผู้รับ: ${order.customer.first} ${order.customer.last}\nโทร ${order.customer.phone}\nที่อยู่: ${order.customer.address} ${order.customer.zip}${order.customer.note?'\nหมายเหตุ: '+order.customer.note:''}`;
   const lineUrl='https://line.me/R/oaMessage/%40521vtynt/?'+encodeURIComponent(msg);
-  if(saved){$('#doneMsg').textContent='ร้านได้รับสลิปแล้ว เมื่อตรวจสอบยอดเงินเข้าเรียบร้อย สถานะจะเปลี่ยนเป็น “ชำระเงินแล้ว” เก็บหมายเลขคำสั่งซื้อนี้ไว้ใช้ติดตามสถานะการจัดส่ง';
+  if(saved){$('#doneMsg').textContent='ร้านได้รับสลิปแล้ว เมื่อตรวจสอบยอดเงินเข้าเรียบร้อย สถานะจะเปลี่ยนเป็น “ชำระเงินแล้ว” และเปิดใบเสร็จรับเงินได้ที่หน้าติดตามคำสั่งซื้อ เก็บหมายเลขคำสั่งซื้อนี้ไว้ใช้ติดตามสถานะการจัดส่ง';
     $('#doneActs').innerHTML=`<button class="btn solid" type="button" id="goTrack">ติดตามคำสั่งซื้อ</button><a class="btn" href="${LINE}" target="_blank" rel="noopener">ติดต่อร้านทาง LINE</a>`}
   else{$('#doneMsg').textContent='ระบบส่งคำสั่งซื้ออัตโนมัติไม่สำเร็จในขณะนี้ กรุณากดส่งรายละเอียดทาง LINE แล้วแนบรูปสลิปในแชท ร้านจะยืนยันกลับทาง LINE';
     $('#doneActs').innerHTML=`<a class="btn solid" href="${lineUrl}" target="_blank" rel="noopener">ส่งคำสั่งซื้อทาง LINE</a><button class="btn" type="button" id="copyMsg">คัดลอกข้อความ</button>`;
@@ -160,7 +160,33 @@ async function lookup(oid){oid=oid.trim().toUpperCase();const out=$('#trOut');if
   let st=null;if(SB){try{const r=await SB.rpc('track_order',{p_id:oid});if(r.data)st=r.data}catch(_){}}
   const mine=store.get('aoc-orders',[]).find(o=>o.id===oid)||null;
   if(!st){out.innerHTML=`<div class="ocard"><p style="margin:0">ไม่พบคำสั่งซื้อ ${esc(oid)}</p><p class="note" style="margin:6px 0 0">${mine&&!mine.online?'คำสั่งซื้อนี้ส่งทาง LINE สถานะจะแจ้งกลับในแชท LINE':'ตรวจสอบหมายเลขอีกครั้ง หรือสอบถามร้านทาง'} <a href="${LINE}" target="_blank" rel="noopener">LINE @521vtynt</a></p></div>`;return}
-  out.innerHTML=`<div class="ocard"><div class="h"><span class="oid" style="font-size:22px">${esc(oid)}</span>${badge(st.state)}</div><p class="note" style="margin:6px 0 0">${(st.items||[]).map(i=>esc(i.id)+' × '+(+i.qty||1)).join(', ')} · ยอด ${baht(st.total)}</p>${timeline(st)}</div>`}
+  const paid=['paid','shipped','delivered'].includes(st.state);
+  out.innerHTML=`<div class="ocard"><div class="h"><span class="oid" style="font-size:22px">${esc(oid)}</span>${badge(st.state)}</div><p class="note" style="margin:6px 0 0">${(st.items||[]).map(i=>esc(i.id)+' × '+(+i.qty||1)).join(', ')} · ยอด ${baht(st.total)}</p>${timeline(st)}</div>`+
+    (paid?`<div class="ocard rcbox"><b>ใบเสร็จรับเงิน</b><p class="note" style="margin:4px 0 10px">กรอกเบอร์โทรที่ใช้ตอนสั่งซื้อ เพื่อเปิดใบเสร็จและบันทึกเป็น PDF</p><form class="rcf" id="rcF" novalidate><input id="rcPh" inputmode="tel" autocomplete="tel" placeholder="เช่น 0812345678" aria-label="เบอร์โทรที่ใช้สั่งซื้อ"><button class="btn solid" type="submit">ดูใบเสร็จ</button></form><p class="note" id="rcErr" role="alert" style="color:var(--red);margin:6px 0 0"></p><div id="rcView"></div></div>`
+      :(st.state!=='cancelled'?`<p class="note" style="margin:10px 2px 0">ใบเสร็จรับเงินจะเปิดดูได้ที่หน้านี้ หลังร้านตรวจสอบยอดเงินแล้ว</p>`:''));
+  if(paid)$('#rcF').onsubmit=e=>{e.preventDefault();loadReceipt(oid,$('#rcPh').value)}}
+
+/* ---------- online receipt (after the shop confirms payment; phone number required) ---------- */
+function bahtText(n){n=Math.round((+n||0)*100)/100;const D=['ศูนย์','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'],U=['','สิบ','ร้อย','พัน','หมื่น','แสน'];
+  const rd=x=>{if(!x)return '';let o='';const s=String(x);if(s.length>6)return rd(+s.slice(0,-6))+'ล้าน'+rd(+s.slice(-6));
+    for(let i=0;i<s.length;i++){const d=+s[i],p=s.length-i-1;if(!d)continue;if(p===1&&d===1)o+='สิบ';else if(p===1&&d===2)o+='ยี่สิบ';else if(p===0&&d===1&&s.length>1)o+='เอ็ด';else o+=D[d]+U[p]}return o};
+  const b=Math.floor(n),st=Math.round((n-b)*100);return (b?rd(b):'ศูนย์')+'บาท'+(st?rd(st)+'สตางค์':'ถ้วน')}
+const n2=v=>(+v||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+async function loadReceipt(oid,phone){const err=$('#rcErr'),view=$('#rcView');err.textContent='';
+  if(String(phone||'').replace(/\D/g,'').length<9){err.textContent='กรุณากรอกเบอร์โทรให้ครบ';return}
+  let r=null;try{const x=await SB.rpc('order_receipt',{p_id:oid,p_phone:phone});r=x.data}catch(_){}
+  if(!r){err.textContent='เบอร์โทรไม่ตรงกับคำสั่งซื้อนี้ ลองตรวจสอบอีกครั้ง หรือสอบถามร้านทาง LINE @521vtynt';return}
+  const c=r.customer||{},items=r.items||[],dt=new Date(r.paid_at).toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'});let k=0;
+  const html=`<div class="rc"><div class="rc-h"><div><img src="media/logo-180.png" alt="" width="56" height="56"><div><b class="rc-n">Art of Chopper</b><div>30/7 ซ.จรัญสนิทวงศ์ 6 แขวงวัดท่าพระ เขตบางกอกใหญ่ กรุงเทพมหานคร 10600</div><div>โทร 088-099-7756 · www.artofchopper.com</div></div></div><div class="rc-t">ใบเสร็จรับเงิน<small>RECEIPT</small></div></div>
+    <div class="rc-g"><div><small>ลูกค้า</small><b>${esc(c.first)} ${esc(c.last)}</b><div>${esc(c.address)} ${esc(c.zip)}</div><div>โทร ${esc(c.phone)}</div></div><div><div><small>เลขที่</small> ${esc(r.id)}</div><div><small>วันที่</small> ${dt}</div><div><small>ชำระโดย</small> โอนเงิน</div></div></div>
+    <table class="rc-tb"><thead><tr><th>#</th><th>รายการ</th><th class="r">จำนวน</th><th class="r">ราคา/หน่วย</th><th class="r">จำนวนเงิน</th></tr></thead><tbody>
+    ${items.map(i=>{const q=+i.qty||1,p=+i.price||0;return `<tr><td>${++k}</td><td>${esc(i.id)}${TYPE[i.type]?' · '+esc(TYPE[i.type]):''}</td><td class="r">${q}</td><td class="r">${n2(p)}</td><td class="r">${n2(p*q)}</td></tr>`}).join('')}
+    ${+r.shipping?`<tr><td>${++k}</td><td>ค่าจัดส่ง</td><td class="r">1</td><td class="r">${n2(r.shipping)}</td><td class="r">${n2(r.shipping)}</td></tr>`:''}
+    <tr class="rc-tot"><td colspan="4" class="r">รวมทั้งสิ้น (บาท)</td><td class="r">${n2(r.total)}</td></tr></tbody></table>
+    <div class="rc-w">(${bahtText(r.total)})</div><p class="rc-f">ได้รับเงินตามรายการข้างต้นเรียบร้อยแล้ว ขอบคุณที่อุดหนุน Art of Chopper</p></div>`;
+  view.innerHTML=html+`<div class="acts" style="margin-top:12px"><button class="btn solid" type="button" id="rcPrint">บันทึก PDF / พิมพ์</button></div>`;
+  let pr=document.getElementById('rcPrintArea');if(!pr){pr=document.createElement('div');pr.id='rcPrintArea';document.body.appendChild(pr)}pr.innerHTML=html;
+  $('#rcPrint').onclick=()=>{document.body.classList.add('rc-printing');try{print()}catch(_){}setTimeout(()=>document.body.classList.remove('rc-printing'),800)}}
 $('#trForm').onsubmit=e=>{e.preventDefault();lookup($('#trIn').value)};
 async function drawMine(){const list=store.get('aoc-orders',[]);
   $('#myOrders').innerHTML=list.length?`<h3 style="font-size:18px;font-weight:500;margin:22px 0 10px">คำสั่งซื้อของฉัน (ในเครื่องนี้)</h3>`+list.map(o=>`<button type="button" class="ocard" data-oid="${esc(o.id)}" style="display:block;width:100%;text-align:left;cursor:pointer;color:inherit"><div class="h"><b>${esc(o.id)}</b><span>${baht(o.total)}</span></div><span class="note">${new Date(+o.ts||0).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})} · แตะเพื่อดูสถานะ</span></button>`).join(''):''}
