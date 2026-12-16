@@ -43,32 +43,29 @@ $('#grid').addEventListener('click',e=>{const a=e.target.closest('[data-add]'),o
 render();
 
 /* ---------- product ---------- */
-let cur=null,q=1;
-function showProd(id){cur=byId[id];q=1;try{window.aocTrack&&aocTrack('product',id)}catch(_){}$('#pdQty').textContent=q;
+let cur=null,q=1; /* every piece is one of a kind: qty fixed at 1 */
+function showProd(id){cur=byId[id];q=1;try{window.aocTrack&&aocTrack('product',id)}catch(_){}
   $('#pdCode').textContent=cur.id;$('#pdPrice').innerHTML=onSale(cur)?`<span class="was">${baht(cur.was)}</span> ${baht(cur.price)} <span class="off">ลด ${offPct(cur)}%</span>`:baht(cur.price);$('#pdType').textContent=TYPE[cur.type];$('#pdTech').textContent=cur.tech.map(t=>TECH[t]).join(' · ');$('#pdTech').hidden=$('#pdTech').previousElementSibling.hidden=!cur.tech.length;$('#pdAng').textContent=cur.img.length+' มุม';
   $('#pdThumbs').innerHTML=cur.img.map((k,i)=>`<button type="button" data-i="${i}" aria-label="ภาพมุมที่ ${i+1}"><img src="${img(k,1)}" alt=""></button>`).join('');
   setImg(0);open($('#dProd'))}
 function setImg(i){$('#pdImg').src=img(cur.img[i]);$('#pdImg').alt=`${noun(cur)} ${cur.id} มุมที่ ${i+1}`;$$('#pdThumbs button').forEach((b,k)=>b.setAttribute('aria-current',k===i))}
 $('#pdThumbs').onclick=e=>{const b=e.target.closest('button');if(b)setImg(+b.dataset.i)};
-$('#pdMinus').onclick=()=>{q=Math.max(1,q-1);$('#pdQty').textContent=q};
-$('#pdPlus').onclick=()=>{q=Math.min(5,q+1);$('#pdQty').textContent=q};
 $('#pdAdd').onclick=()=>{addCart(cur.id,q);$('#dProd').close()};
 
 /* ---------- cart ---------- */
-let cart=store.get('aoc-cart',[]).filter(i=>byId[i.id]);
+let cart=store.get('aoc-cart',[]).filter((i,k,a)=>byId[i.id]&&a.findIndex(x=>x.id===i.id)===k).map(i=>({id:i.id,qty:1}));
 const saveCart=()=>{store.set('aoc-cart',cart);drawCart()};
 let SHIP=50;
 const cartTotal=()=>cart.reduce((s,i)=>s+byId[i.id].price*i.qty,0);
-function addCart(id,n){const pp=byId[id];if(!pp||pp.soldout||pp.hidden){toast('สินค้านี้ขายแล้ว');return}try{window.aocTrack&&aocTrack('cart',id)}catch(_){}const it=cart.find(i=>i.id===id);if(it)it.qty=Math.min(5,it.qty+n);else cart.push({id,qty:n});saveCart();toast(`เพิ่ม ${id} ลงตะกร้าแล้ว`)}
+function addCart(id,n){const pp=byId[id];if(!pp||pp.soldout||pp.hidden){toast('สินค้านี้ขายแล้ว');return}try{window.aocTrack&&aocTrack('cart',id)}catch(_){}if(cart.find(i=>i.id===id)){toast(`${id} อยู่ในตะกร้าแล้ว สินค้ามีชิ้นเดียว`);return}cart.push({id,qty:1});saveCart();toast(`เพิ่ม ${id} ลงตะกร้าแล้ว`)}
 function drawCart(){
   const cnt=cart.reduce((s,i)=>s+i.qty,0);$('#cartN').textContent=cnt;const fab=$('#cartFab');if(fab){fab.hidden=!cnt;$('#cartFabN').textContent=cnt}
   $('#cartTot').textContent=baht(cart.length?cartTotal()+SHIP:0);if($('#cartShip'))$('#cartShip').textContent=cart.length?`สินค้า ${baht(cartTotal())} + ค่าส่ง ${baht(SHIP)}`:'';$('#toCheckout').disabled=!cart.length;
   $('#cartList').innerHTML=cart.length?cart.map(i=>{const p=byId[i.id];return `<div class="ci"><img src="${img(p.img[0],1)}" alt=""><div><div class="c1">${p.id}</div><div class="c2">${TYPE[p.type]} · ${baht(p.price)}</div>
-    <div class="qty"><button type="button" data-d="${p.id}" data-n="-1" aria-label="ลดจำนวน">−</button><output>${i.qty}</output><button type="button" data-d="${p.id}" data-n="1" aria-label="เพิ่มจำนวน">+</button></div></div>
+    <div class="one">1 ชิ้น · มีชิ้นเดียว</div></div>
     <div style="text-align:right"><div style="font-weight:600">${baht(p.price*i.qty)}</div><button class="rm" type="button" data-rm="${p.id}">ลบ</button></div></div>`}).join(''):'<p class="empty">ยังไม่มีสินค้าในตะกร้า</p>';
 }
 $('#cartList').onclick=e=>{const d=e.target.closest('[data-d]'),r=e.target.closest('[data-rm]');
-  if(d){const it=cart.find(i=>i.id===d.dataset.d);it.qty=Math.max(1,Math.min(5,it.qty+ +d.dataset.n));saveCart()}
   if(r){cart=cart.filter(i=>i.id!==r.dataset.rm);saveCart()}};
 $('#openCart').onclick=()=>{drawCart();open($('#dCart'))};
 if($('#cartFab'))$('#cartFab').onclick=()=>{drawCart();open($('#dCart'))};

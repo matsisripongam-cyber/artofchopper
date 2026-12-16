@@ -58,6 +58,7 @@
 .aoc-shop .pd h3{font:400 40px/1 Anton,sans-serif;letter-spacing:.03em;margin:0 0 8px}
 .aoc-shop .pd dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:16px 0;font-size:17px}
 .aoc-shop .pd dt{color:var(--mute)}.aoc-shop .pd dd{margin:0}
+.aoc-shop .one{display:inline-block;font-size:13px;color:#b9a98a;background:#2a2a2b;border-radius:999px;padding:6px 12px}
 .aoc-shop .qty{display:inline-flex;align-items:center;gap:4px;background:#2a2a2b;border-radius:999px;padding:4px}
 .aoc-shop .qty button{width:40px;height:40px;border:0;border-radius:999px;background:#3a3a3c;cursor:pointer;font-size:20px;line-height:1}
 .aoc-shop .qty output{min-width:34px;text-align:center;font-weight:500}
