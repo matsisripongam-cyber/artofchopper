@@ -1,10 +1,21 @@
 /* Art of Chopper: simple visitor counter for the shop's back office. Stores no IP address, name or cookie:
    only a random visitor id kept in this browser, the page, where the visit came from and the device type. */
 (function(){
+  window.aocTrack=()=>{};
   try{
     const ua=navigator.userAgent||'';
     if(navigator.webdriver||/bot|crawl|spider|slurp|preview|facebookexternalhit|lighthouse|headless/i.test(ua))return;
     if(/^(localhost|127\.|\[::1\])/.test(location.hostname))return;
+    // shop staff devices: opening the site once with ?staff=1 stops counting this browser (?staff=0 turns counting back on)
+    const qs=new URLSearchParams(location.search);
+    if(qs.has('staff')){const on=qs.get('staff')!=='0';try{on?localStorage.setItem('aoc_staff','1'):localStorage.removeItem('aoc_staff')}catch(_){}
+      qs.delete('staff');try{history.replaceState(null,'',location.pathname+(qs.toString()?'?'+qs:'')+location.hash)}catch(_){}
+      const say=()=>{const d=document.createElement('div');d.textContent=on?'เครื่องนี้จะไม่ถูกนับยอดผู้เข้าชมแล้ว':'เครื่องนี้กลับมานับยอดผู้เข้าชมแล้ว';
+        d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;background:#151515;color:#f1ebe2;border:1px solid #c2ad8c;border-radius:999px;padding:12px 20px;font:500 15px Kanit,sans-serif;box-shadow:0 6px 24px #0008';
+        document.body.appendChild(d);setTimeout(()=>d.remove(),5000)};
+      document.body?say():addEventListener('DOMContentLoaded',say)}
+    let staff=false;try{staff=localStorage.getItem('aoc_staff')==='1'}catch(_){}
+    if(staff){window.aocTrack=()=>{};return}
     const URL_=(window.AOC_SB_URL||'https://xtgvlktkcysoawcgmcoj.supabase.co')+'/rest/v1/rpc/log_visit',KEY=window.AOC_SB_KEY||'sb_publishable_cqq9XSV7MGHvmfLRVpTdMw_mk--GoMx';
     let vid='';try{vid=localStorage.getItem('aoc_vid')||''}catch(_){}
     if(!/^[a-z0-9]{8,32}$/.test(vid)){vid=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');try{localStorage.setItem('aoc_vid',vid)}catch(_){}}

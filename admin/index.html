@@ -216,6 +216,9 @@ dialog.modal .sheet{height:auto;max-height:calc(100dvh - 24px);border-radius:22p
     <section id="t-traffic" hidden>
       <div class="ph"><div><h1>ผู้เข้าชม</h1><p>นับจากคนที่เปิดเว็บร้าน (หน้าแรก Shop และลองลาย 3D) หนึ่งเครื่องนับเป็นหนึ่งคน ไม่เก็บชื่อหรือข้อมูลส่วนตัว</p></div>
         <div class="tools"><label for="tfDays" class="mute">ช่วง</label><select id="tfDays"><option value="7">7 วันล่าสุด</option><option value="30" selected>30 วันล่าสุด</option><option value="90">90 วันล่าสุด</option></select><button class="btn sm" type="button" id="tfRe">รีเฟรช</button></div></div>
+      <div class="card" style="margin-bottom:12px"><h2>ไม่นับยอดดูจากเครื่องของร้าน</h2>
+        <p class="mute" style="margin:4px 0 10px">กดปุ่มนี้ครั้งเดียวในทุกเครื่องที่คนในร้านใช้เปิดเว็บ (มือถือ คอม และแท็บเล็ต) หลังจากนั้นเครื่องนั้นจะไม่ถูกนับเป็นผู้เข้าชม ถ้าเปิดเว็บจากในแอป Facebook หรือ LINE ด้วย ให้กดลิงก์นี้จากในแอปนั้นอีกครั้ง เพราะแอปใช้เบราว์เซอร์แยกกัน</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><a class="btn sm" href="https://www.artofchopper.com/?staff=1" target="_blank" rel="noopener">ไม่นับเครื่องนี้</a><a class="mute" href="https://www.artofchopper.com/?staff=0" target="_blank" rel="noopener" style="font-size:13px">กลับมานับเครื่องนี้</a></div></div>
       <div class="kpis" id="tfK"></div>
       <div class="card chart"><h2>จำนวนคนเข้าเว็บรายวัน</h2><div id="tfChart"><p class="mute">กำลังโหลด…</p></div></div>
       <div class="grid2" style="margin-top:12px">
