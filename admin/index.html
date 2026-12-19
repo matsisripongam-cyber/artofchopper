@@ -37,6 +37,29 @@ h2{font-size:18px;font-weight:500;margin:0 0 12px}
 select,input[type=text],input[type=search],input[type=number],input[type=tel],textarea{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-height:42px}
 textarea{min-height:80px;width:100%;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red)}
+.lc{display:grid;grid-template-columns:300px 1fr;gap:0;border:1px solid var(--line);border-radius:18px;background:var(--bg2);overflow:hidden;height:min(calc(100vh - 330px),680px);min-height:420px}
+.lc-list{border-right:1px solid var(--line);overflow-y:auto}
+.lc-u{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.lc-u:hover,.lc-u[aria-current=true]{background:var(--bg3)}
+.lc-u img,.lc-av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;background:var(--bg3);display:grid;place-items:center;font-size:15px}
+.lc-u .t{flex:1;min-width:0}.lc-u .t b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lc-u .t span{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lc-u .r{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:12px;color:var(--mute)}
+.lc-u .n{min-width:20px;height:20px;border-radius:999px;background:var(--red);color:#151515;font-size:12px;font-weight:600;display:inline-grid;place-items:center;padding:0 6px}
+.lc-th{display:flex;flex-direction:column;min-width:0}
+.lc-hd{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.lc-hd b{font-weight:500}.lc-hd .sp{flex:1}
+.lc-ms{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
+.lc-m{max-width:78%;padding:9px 13px;border-radius:16px;background:var(--bg3);white-space:pre-wrap;word-break:break-word;font-size:15px}
+.lc-m.out{align-self:flex-end;background:#06c755;color:#fff}
+.lc-m.sys{align-self:center;background:none;color:var(--mute);font-size:13px;padding:2px}
+.lc-m img{display:block;max-width:240px;max-height:300px;border-radius:10px;cursor:zoom-in}
+.lc-m small{display:block;font-size:11px;opacity:.65;margin-top:3px}
+.lc-day{align-self:center;font-size:12px;color:var(--mute);margin:6px 0}
+.lc-in{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}.lc-in textarea{min-height:44px;height:44px;flex:1}
+.lc-empty{margin:auto;color:var(--mute);text-align:center;padding:20px}
+.lc-back{display:none}
+@media(max-width:860px){.lc{grid-template-columns:1fr;height:auto}.lc-list{max-height:none;border-right:0}.lc.open .lc-list{display:none}.lc:not(.open) .lc-th{display:none}.lc-ms{height:55vh}.lc-back{display:inline-flex}}
 .card{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:18px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
 .kpi small{display:block;color:var(--mute);font-size:14px}
@@ -154,6 +177,7 @@ dialog.modal .sheet{height:auto;max-height:calc(100dvh - 24px);border-radius:22p
     <button type="button" data-tab="orders">คำสั่งซื้อ <span class="n" id="nAct" hidden>0</span></button>
     <button type="button" data-tab="products">สินค้า</button>
     <button type="button" data-tab="content">เนื้อหาเว็บ</button>
+    <button type="button" data-tab="line">แชต LINE <span class="n" id="nLine" hidden>0</span></button>
     <button type="button" data-tab="customers">ลูกค้า</button>
     <button type="button" data-tab="reviews">รีวิว</button>
     <button type="button" data-tab="settings">ตั้งค่า</button>
@@ -237,6 +261,18 @@ dialog.modal .sheet{height:auto;max-height:calc(100dvh - 24px);border-radius:22p
     </section>
 
     <!-- settings -->
+    <!-- line chat -->
+    <section id="t-line" hidden>
+      <div class="ph"><div><h1>แชต LINE</h1><p>ข้อความที่ลูกค้าทักมาทาง LINE @521vtynt จะขึ้นที่นี่ พร้อมเสียงและแจ้งเตือนเหมือนคำสั่งซื้อใหม่</p></div>
+        <div class="tools"><a class="btn sm" href="https://chat.line.biz/" target="_blank" rel="noopener">เปิด LINE OA</a></div></div>
+      <div class="card" id="lnSetup" style="margin-bottom:12px" hidden></div>
+      <div class="lc" id="lc">
+        <div class="lc-list" id="lcList"><p class="lc-empty">กำลังโหลด…</p></div>
+        <div class="lc-th" id="lcTh"><p class="lc-empty">เลือกแชตทางซ้ายเพื่อดูข้อความ</p></div>
+      </div>
+      <p class="mute" style="font-size:13px;margin-top:10px">การตอบจากหน้านี้ใช้โควตาข้อความของ LINE OA (แพ็กเกจฟรีส่งได้เดือนละ 300 ข้อความ) ถ้าตอบในแอป LINE OA จะไม่เสียโควตา แชตที่ตอบในแอปจะไม่ขึ้นในหน้านี้</p>
+    </section>
+
     <section id="t-settings" hidden>
       <div class="ph"><div><h1>ตั้งค่า</h1></div></div>
       <div class="card" style="max-width:560px">
@@ -342,7 +378,7 @@ const revenue=r=>SOLD.includes(stateOf(r))?(+r.o.total||0):0;
 /* ---------- access: email + password, and the account must be listed as an admin in the database ---------- */
 assets={upload:async blob=>{const path=`${Date.now()}-${crypto.randomUUID().slice(0,8)}.jpg`;const u=await SB.storage.from('media').upload(path,blob,{contentType:'image/jpeg',cacheControl:'31536000'});if(u.error)throw u.error;return{url:SB.storage.from('media').getPublicUrl(path).data.publicUrl}}};
 async function enter(){const a=await SB.rpc('is_admin');if(a.error||!a.data){$('#gateMsg').textContent='บัญชีนี้ไม่มีสิทธิ์เข้าหลังบ้าน';await SB.auth.signOut();$('#loginF').hidden=false;return}
-  db=true;$('#gate').hidden=true;$('#app').hidden=false;$('#logout').hidden=false;await loadAll();startAlerts()}
+  db=true;$('#gate').hidden=true;$('#app').hidden=false;$('#logout').hidden=false;await loadAll();startAlerts();startLine()}
 (async()=>{const {data}=await SB.auth.getSession();if(data.session)return enter();$('#gateMsg').textContent='เข้าสู่ระบบด้วยบัญชีเจ้าของร้าน';$('#loginF').hidden=false})();
 $('#loginF').onsubmit=async e=>{e.preventDefault();$('#lgErr').textContent='';const r=await SB.auth.signInWithPassword({email:$('#lgEmail').value.trim(),password:$('#lgPass').value});
   if(r.error){$('#lgErr').textContent='อีเมลหรือรหัสผ่านไม่ถูกต้อง';return}$('#loginF').hidden=true;enter()};
@@ -373,7 +409,7 @@ function renderAll(){fillMonths();drawDash();drawOrders();drawProducts();drawCon
 
 /* ---------- tabs ---------- */
 const go=t=>{$$('nav.side button').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$$('main>section').forEach(s=>s.hidden=s.id!=='t-'+t);scrollTo(0,0)};
-$$('nav.side button').forEach(b=>b.onclick=()=>{go(b.dataset.tab);if(b.dataset.tab==='traffic')drawTraffic()});
+$$('nav.side button').forEach(b=>b.onclick=()=>{go(b.dataset.tab);if(b.dataset.tab==='traffic')drawTraffic();if(b.dataset.tab==='line'){lnLoadUsers();lnSetup()}});
 /* ---------- traffic (visitor counts from the shop site) ---------- */
 const SRC={facebook:'Facebook',instagram:'Instagram',google:'Google',line:'LINE',tiktok:'TikTok',youtube:'YouTube',bing:'Bing',direct:'พิมพ์ลิงก์เอง / บุ๊กมาร์ก'};
 const PG={index:'หน้าแรก',shop:'Shop',designer:'ลองลาย 3D (Helmet Studio)'},DV={mobile:'มือถือ',desktop:'คอมพิวเตอร์',tablet:'แท็บเล็ต'};
@@ -697,6 +733,57 @@ function drawSettings(){$('#sShip').value=settings.ship??50;$('#sAuto').checked=
 $('#sSave').onclick=async()=>{const v=+$('#sShip').value;if(!(v>=0)){toast('ค่าจัดส่งต้องเป็นตัวเลข');return}
   try{const fp=+$('#sFee').value;if(!(fp>=0&&fp<=100)){toast('เปอร์เซ็นต์ต้องอยู่ระหว่าง 0–100');return}settings={...settings,ship:v,autoSold:$('#sAuto').checked,feePct:fp,rcSize:$('#sRc').value};const x=await SB.from('site').upsert({key:'settings',data:settings,updated_at:new Date().toISOString()});if(x.error)throw x.error;toast('บันทึกการตั้งค่าแล้ว');renderAll()}catch(_){toast('บันทึกไม่สำเร็จ')}};
 
+/* ---------- LINE chat ---------- */
+const LN={users:[],cur:null,loaded:false,status:null};
+const lnTime=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('th-TH',{day:'numeric',month:'short'})};
+const lnAv=u=>u.pic?`<img src="${esc(u.pic)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="lc-av">${esc((u.name||'?').slice(0,1))}</span>`;
+function lnBadge(){const n=LN.users.reduce((a,u)=>a+(+u.unread||0),0);const b=$('#nLine');b.textContent=n;b.hidden=!n}
+async function lnLoadUsers(){const x=await SB.from('line_users').select('*').order('last_ts',{ascending:false,nullsFirst:false}).limit(300);if(x.error)return;LN.users=x.data||[];LN.loaded=true;lnBadge();lnDrawList()}
+function lnDrawList(){const el=$('#lcList');if(!LN.users.length){el.innerHTML='<p class="lc-empty">ยังไม่มีแชต<br>ข้อความจะเริ่มขึ้นหลังเชื่อม LINE เสร็จ</p>';return}
+  el.innerHTML=LN.users.map(u=>`<button type="button" class="lc-u" data-u="${esc(u.uid)}" aria-current="${u.uid===LN.cur}">${lnAv(u)}<span class="t"><b>${esc(u.name||'ลูกค้า LINE')}${u.notify?' 🔔':''}</b><span>${esc(u.last_text||'')}</span></span><span class="r">${u.last_ts?lnTime(u.last_ts):''}${u.unread?`<span class="n">${u.unread}</span>`:''}</span></button>`).join('');
+  $$('#lcList .lc-u').forEach(b=>b.onclick=()=>lnOpen(b.dataset.u))}
+const lnUrl={};async function lnImg(path){if(lnUrl[path])return lnUrl[path];const x=await SB.storage.from('line').createSignedUrl(path,3600);return lnUrl[path]=x.data?x.data.signedUrl:''}
+async function lnOpen(uid){LN.cur=uid;$('#lc').classList.add('open');const u=LN.users.find(x=>x.uid===uid)||{uid};lnDrawList();
+  const th=$('#lcTh');th.innerHTML=`<div class="lc-hd"><button type="button" class="btn sm lc-back" id="lcBack">‹ กลับ</button>${lnAv(u)}<b>${esc(u.name||'ลูกค้า LINE')}</b>${u.followed===false?'<span class="mute" style="font-size:13px">บล็อกร้านแล้ว</span>':''}<span class="sp"></span>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)"><span class="sw"><input type="checkbox" id="lcNt" ${u.notify?'checked':''}></span>ส่งแจ้งเตือนออเดอร์ให้ LINE นี้</label></div>
+    <div class="lc-ms" id="lcMs"><p class="lc-empty">กำลังโหลด…</p></div>
+    <form class="lc-in" id="lcF"><textarea id="lcTx" placeholder="พิมพ์ตอบลูกค้า (Enter เพื่อส่ง, Shift+Enter ขึ้นบรรทัดใหม่)" aria-label="ข้อความตอบกลับ"></textarea><button class="btn solid sm" type="submit">ส่ง</button></form>`;
+  $('#lcBack').onclick=()=>{$('#lc').classList.remove('open');LN.cur=null;lnDrawList()};
+  $('#lcNt').onchange=async e=>{const on=e.target.checked;const x=await SB.from('line_users').update({notify:on}).eq('uid',uid);if(x.error){e.target.checked=!on;toast('บันทึกไม่สำเร็จ');return}u.notify=on;lnDrawList();lnSetup();toast(on?'LINE นี้จะได้รับแจ้งเตือนออเดอร์ใหม่':'ปิดการแจ้งเตือนให้ LINE นี้แล้ว')};
+  $('#lcTx').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#lcF').requestSubmit()}};
+  $('#lcF').onsubmit=async e=>{e.preventDefault();const t=$('#lcTx').value.trim();if(!t)return;const btn=e.target.querySelector('button');btn.disabled=true;
+    try{const r=await SB.functions.invoke('line-send',{body:{action:'send',uid,text:t}});const d=r.data||{};let err=d.error;if(r.error&&!err){try{err=(await r.error.context.json()).error}catch(_){err='ส่งไม่สำเร็จ'}}
+      if(err){toast(err)}else{$('#lcTx').value='';await lnThread(uid)}}finally{btn.disabled=false}};
+  await lnThread(uid);
+  if(u.unread){await SB.rpc('line_mark_read',{p_uid:uid});u.unread=0;lnBadge();lnDrawList()}}
+async function lnThread(uid){const x=await SB.from('line_msgs').select('*').eq('uid',uid).order('ts',{ascending:false}).limit(200);if(LN.cur!==uid)return;const el=$('#lcMs');if(!el)return;
+  const L=(x.data||[]).reverse();if(!L.length){el.innerHTML='<p class="lc-empty">ยังไม่มีข้อความ</p>';return}
+  let day='';const html=[];for(const m of L){const d=new Date(m.ts).toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'});if(d!==day){day=d;html.push(`<div class="lc-day">${d}</div>`)}
+    const tm=new Date(m.ts).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+    if(m.kind==='follow'||m.kind==='unfollow'){html.push(`<div class="lc-m sys">${esc(m.body)} · ${tm}</div>`);continue}
+    html.push(`<div class="lc-m ${m.dir==='out'?'out':''}">${m.media?`<img data-p="${esc(m.media)}" alt="รูปที่ลูกค้าส่งมา">`:esc(m.body||'')}<small>${tm}</small></div>`)}
+  el.innerHTML=html.join('');el.scrollTop=el.scrollHeight;
+  for(const im of el.querySelectorAll('img[data-p]')){const u=await lnImg(im.dataset.p);if(u){im.src=u;im.onload=()=>{el.scrollTop=el.scrollHeight};im.onclick=()=>open(u,'_blank','noopener')}}}
+async function lnSetup(){const card=$('#lnSetup');let st=LN.status;
+  if(!st){try{const r=await SB.functions.invoke('line-send',{body:{action:'status'}});st=LN.status=r.data||{}}catch(_){st={}}}
+  const nOn=LN.users.filter(u=>u.notify).length;
+  if(st.secret&&st.token&&st.tokenOk){const q=st.quota&&st.quota.type==='limited'?`ใช้ไป ${nf(st.used||0)} จาก ${nf(st.quota.value)} ข้อความเดือนนี้`:'';
+    card.hidden=false;card.innerHTML=`<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="color:var(--ok)">● เชื่อม LINE แล้ว</span><span class="mute">${esc((st.bot&&st.bot.displayName)||'')} ${esc((st.bot&&st.bot.basicId)||'')}</span><span class="mute">${q}</span><span style="flex:1"></span>
+      ${nOn?`<span class="mute">รับแจ้งเตือนออเดอร์ ${nOn} บัญชี</span><button class="btn sm" type="button" id="lnTest">ทดสอบส่งแจ้งเตือน</button>`:'<span style="color:var(--warn)">ยังไม่ได้เลือก LINE ที่จะรับแจ้งเตือนออเดอร์</span>'}</div>
+      ${nOn?'':'<p class="mute" style="margin:8px 0 0;font-size:14px">ใช้ LINE ส่วนตัวของคนในร้านทักไปที่ @521vtynt สักข้อความ แล้วเปิดแชตนั้นในหน้านี้ กดเปิด "ส่งแจ้งเตือนออเดอร์ให้ LINE นี้"</p>'}`;
+    const t=$('#lnTest');if(t)t.onclick=async()=>{t.disabled=true;const r=await SB.functions.invoke('line-send',{body:{action:'test'}});t.disabled=false;toast(r.data&&r.data.ok?'ส่งข้อความทดสอบแล้ว เช็กใน LINE ได้เลย':'ส่งไม่สำเร็จ')};return}
+  card.hidden=false;card.innerHTML=`<h2 style="margin-top:0">ยังไม่ได้เชื่อม LINE</h2><p class="mute" style="margin:4px 0 0">${st.token&&st.tokenOk===false?'ใส่ Channel access token แล้ว แต่ LINE ไม่ยอมรับ ลองออก token ใหม่แล้วใส่อีกครั้ง':'ต้องเปิด Messaging API ใน LINE OA แล้วใส่รหัส 2 ตัวในระบบหลังบ้านก่อน ข้อความลูกค้าถึงจะเริ่มขึ้นที่นี่'}</p>`}
+function lnAlert(m){const u=LN.users.find(x=>x.uid===m.uid)||{};chime();const who=u.name||'ลูกค้า LINE',body=m.media?'[รูปภาพ]':(m.body||'');
+  toast('💬 '+who+': '+body.slice(0,60));if(document.hidden){unseen++;document.title=`(${unseen}) ข้อความใหม่ · ${baseTitle}`}
+  if(hasN()&&NT.on&&Notification.permission==='granted'){try{const n=new Notification('LINE · '+who,{body:body.slice(0,120),icon:u.pic||'media/logo-180.png',tag:'ln-'+m.uid});n.onclick=()=>{focus();go('line');lnOpen(m.uid);n.close()}}catch(_){}}}
+let lnSeen=0;
+async function lnPoll(){if(!db)return;const x=await SB.from('line_msgs').select('id,uid,dir,body,media,kind').gt('id',Math.max(lnSeen,0)).order('id',{ascending:true}).limit(50);if(x.error||!x.data.length)return;
+  const first=lnSeen===0;lnSeen=x.data[x.data.length-1].id;if(first)return;await lnLoadUsers();
+  for(const m of x.data.filter(m=>m.dir==='in'&&m.kind!=='unfollow'))lnAlert(m);
+  if(LN.cur&&x.data.some(m=>m.uid===LN.cur)){await lnThread(LN.cur);if(!document.hidden&&!$('#t-line').hidden){await SB.rpc('line_mark_read',{p_uid:LN.cur});await lnLoadUsers()}}}
+async function startLine(){await lnLoadUsers();const x=await SB.from('line_msgs').select('id').order('id',{ascending:false}).limit(1);lnSeen=x.data&&x.data[0]?x.data[0].id:0;if(!lnSeen)lnSeen=-1;
+  try{SB.channel('aoc-line').on('postgres_changes',{event:'INSERT',schema:'public',table:'line_msgs'},()=>lnPoll()).subscribe()}catch(_){}
+  setInterval(lnPoll,30000)}
 /* ---------- new-order alerts: realtime + polling fallback, sound, desktop notification, tab badge ---------- */
 const NT={get on(){try{return localStorage.getItem('aoc_nt')!=='0'}catch(_){return true}},set on(v){try{localStorage.setItem('aoc_nt',v?'1':'0')}catch(_){}},
   get snd(){try{return localStorage.getItem('aoc_snd')!=='0'}catch(_){return true}},set snd(v){try{localStorage.setItem('aoc_snd',v?'1':'0')}catch(_){}}};
