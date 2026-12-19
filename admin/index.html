@@ -229,6 +229,11 @@ dialog.modal .sheet{height:auto;max-height:calc(100dvh - 24px);border-radius:22p
         <div class="card"><h2>หน้าที่คนเข้า</h2><ul class="list bars" id="tfPages"></ul></div>
         <div class="card"><h2>อุปกรณ์</h2><ul class="list bars" id="tfDev"></ul></div>
       </div>
+      <div class="grid2" style="margin-top:12px">
+        <div class="card"><h2>ของที่คนใส่ตะกร้า</h2><ul class="list bars" id="tfCart"></ul></div>
+        <div class="card"><h2>ใส่ตะกร้าล่าสุด</h2><p class="mute" style="margin:2px 0 8px;font-size:13px">นับคนละครั้งต่อชิ้น ช่องผลลัพธ์บอกว่าคนนั้นสั่งซื้อชิ้นนี้ต่อหรือยัง</p>
+          <div class="tblw"><table class="tbl"><thead><tr><th>เวลา</th><th>สินค้า</th><th>มาจาก</th><th>ผลลัพธ์</th></tr></thead><tbody id="tfCartLog"></tbody></table></div></div>
+      </div>
     </section>
 
     <!-- settings -->
@@ -390,6 +395,9 @@ async function drawTraffic(){if(!db||tfBusy)return;tfBusy=true;const days=+$('#t
     barList('#tfProd',r.products||[],k=>{const p=byId[k];return k+(p?' · '+(TYPE[p.type]||''):'')},'ยังไม่มีคนเปิดดูสินค้า');
     barList('#tfPages',r.pages||[],k=>PG[k]||k,'ยังไม่มีข้อมูล');
     barList('#tfDev',r.devices||[],k=>DV[k]||k,'ยังไม่มีข้อมูล');
+    barList('#tfCart',r.cart_items||[],k=>{const p=byId[k];return k+(p?' · '+(TYPE[p.type]||''):'')},'ยังไม่มีคนใส่ตะกร้า');
+    const cl=r.cart_log||[];$('#tfCartLog').innerHTML=cl.length?cl.slice(0,30).map(c=>{const p=byId[c.p],t=new Date(c.ts);
+      return `<tr><td style="white-space:nowrap">${t.toLocaleDateString('th-TH',{day:'numeric',month:'short'})} ${t.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})}</td><td>${esc(c.p)}${p?'<br><span class="mute" style="font-size:13px">'+esc(TYPE[p.type]||'')+'</span>':''}</td><td>${esc(SRC[c.src]||c.src)}${c.dev?'<br><span class="mute" style="font-size:13px">'+esc(DV[c.dev]||c.dev)+'</span>':''}</td><td>${c.state?esc(c.state==='cancelled'?'สั่งแล้วแต่ยกเลิก':'สั่งซื้อแล้ว · '+(ST[c.state]||c.state)):'<span class="mute">ยังไม่สั่ง</span>'}</td></tr>`}).join(''):'<tr><td colspan="4" class="mute">ยังไม่มีคนใส่ตะกร้า</td></tr>';
   }catch(_){$('#tfChart').innerHTML='<p class="mute">โหลดข้อมูลผู้เข้าชมไม่สำเร็จ ลองกดรีเฟรช</p>'}tfBusy=false}
 $('#tfDays').onchange=drawTraffic;$('#tfRe').onclick=drawTraffic;
 
