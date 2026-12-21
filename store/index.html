@@ -516,6 +516,7 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
 .ew .facts b{color:var(--red)}.ew .facts small{color:var(--ink)}.ew .facts p{color:var(--mute)}
 /* about: oval frame around the heading only */
 .ab-k{justify-self:start;align-self:center;border:1.5px solid var(--red);border-radius:999px;padding:.5em 1.3em .55em;text-align:center;white-space:nowrap;font-size:clamp(20px,2vw,28px)!important}
+.vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 </style>
 <link rel="stylesheet" href="ui-buttons.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
@@ -566,7 +567,7 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
   </nav>
   <a class="htab" href="#top" aria-label="Art of Chopper หน้าแรก"><img src="media/logo-180.png" alt="" width="34" height="34">Art of Chopper</a>
   <div class="hbody">
-    <h1 class="hlogo"><img src="media/logo.png" alt="Art of Chopper" width="900" height="900"></h1>
+    <h1 class="hlogo"><img src="media/logo.png" alt="Art of Chopper" width="900" height="900"><span class="vh"> แอร์บรัช พินสไตรป์ หมวกกันน็อคคัสตอม และเครื่องหนังทำมือ กรุงเทพฯ</span></h1>
     <div class="sub">
       <div>
         <div class="hbtns"><a class="pill light" href="#about">เกี่ยวกับเรา</a><a class="pill" href="shop.html">สั่งซื้อหมวก</a></div></div>
@@ -579,8 +580,8 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
 
 <section class="band promo" id="promo" aria-labelledby="promo-h" hidden>
   <div class="wrap">
-    <div class="pm-h"><div><span class="tagp">#โปรเปิดร้าน</span><h2 class="big reveal" id="promo-h"><span class="line"><span>Promotion</span></span></h2></div>
-      <p class="lead" style="margin:0">ราคาพิเศษช่วงเปิดร้าน จำนวนจำกัด สั่งซื้อและชำระเงินผ่านหน้า Shop ได้ทันที</p></div>
+    <div class="pm-h"><div><span class="tagp">#โปรเปิดเว็บไซต์</span><h2 class="big reveal" id="promo-h"><span class="line"><span>Promotion</span></span></h2></div>
+      <p class="lead" style="margin:0">ราคาพิเศษช่วงเปิดเว็บไซต์ ของทุกชิ้นมีชิ้นเดียว สั่งซื้อและชำระเงินผ่านหน้า Shop ได้ทันที</p></div>
     <div class="pm-list" id="pmList"></div>
   </div>
 </section>
@@ -601,7 +602,7 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
       <figure class="i-wide" aria-label="ดูภาพเต็ม: ชั้นวางหมวกที่พ่นลายแล้วกับรถในร้าน"><img src="media/s2/04-t.jpg" alt="ชั้นวางหมวกที่พ่นลายแล้วกับรถในร้าน" loading="lazy" width="1600" height="900"></figure>
       <figure class="i-wide" aria-label="ดูภาพเต็ม: หมวกงานแอร์บรัชบนชั้นวาง"><img src="media/s2/05-t.jpg" alt="หมวกงานแอร์บรัชบนชั้นวาง" loading="lazy" width="1600" height="900"></figure>
       <figure class="i-tall" aria-label="ดูภาพเต็ม: ทางเข้าและชั้นวางหมวกในร้าน"><img src="media/s2/06-t.jpg" alt="ทางเข้าและชั้นวางหมวกในร้าน" loading="lazy" width="576" height="1024"></figure>
-      <figure class="i-tall" aria-label="ดูภาพเต็ม: งานพ่นสีบนหมวกและถังในร้าน"><img src="media/s2/07-t.jpg" alt="งานพ่นสีบนหมวกและถังในร้าน" loading="lazy" width="554" height="739"></figure>
+      <figure class="i-tall" aria-label="ดูภาพเต็ม: งานแอร์บรัชบนหมวกและถังในร้าน"><img src="media/s2/07-t.jpg" alt="งานแอร์บรัชบนหมวกและถังในร้าน" loading="lazy" width="554" height="739"></figure>
       <figure class="i-wide" aria-label="ดูภาพเต็ม: หมวกงานสีเกล็ดบนชั้นวาง"><img src="media/s2/08-t.jpg" alt="หมวกงานสีเกล็ดบนชั้นวาง" loading="lazy" width="1600" height="900"></figure>
       <figure class="i-wide" aria-label="ดูภาพเต็ม: หมวกลายภาพเหมือนบนชั้นไม้"><img src="media/s2/09-t.jpg" alt="หมวกลายภาพเหมือนบนชั้นไม้" loading="lazy" width="1600" height="900"></figure>
       <figure class="i-big" aria-label="ดูภาพเต็ม: หมวกลายเปลวไฟบนชั้นวาง"><img src="media/s2/10-t.jpg" alt="หมวกลายเปลวไฟบนชั้นวาง" loading="lazy" width="1600" height="900"></figure>
@@ -618,15 +619,15 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
       <div class="ew-top" aria-hidden="true"><img class="ew-logo" src="media/logo-180.png" alt="" width="46" height="46"></div>
       <div class="ew-img">
         <img src="media/w2/04_1.jpg" alt="ถังน้ำมันลายมังกร งานพ่นแอร์บรัชของร้าน" loading="lazy">
-        <span class="ew-tab t">งานพ่นสีและเครื่องหนัง ทำมือทุกชิ้น <b>✦</b></span>
+        <span class="ew-tab t">แอร์บรัช พินสไตรป์ และเครื่องหนัง ทำมือทุกชิ้น <b>✦</b></span>
       </div>
       <div class="ew-bottom">
                 <div class="ew-mid">
           <p class="ew-title">ART OF CHOPPER</p>
           <div class="facts">
-      <div><b>10+ <small>ปี</small></b><p>ประสบการณ์งานพ่นสีแอร์บรัช พินสไตรป์ คัสตอมเพ้นท์ และงานเครื่องหนัง</p></div>
+      <div><b>10+ <small>ปี</small></b><p>ประสบการณ์งานแอร์บรัช พินสไตรป์ คัสตอมเพ้นท์ และงานเครื่องหนัง</p></div>
       <div><b class="th">หน้าร้าน</b><p>เข้ามาดูชิ้นงานจริงและปรึกษาลายกับช่างได้ จันทร์–ศุกร์ 13:00–19:00 น.</p></div>
-      <div><b class="th">งานฝีมือ</b><p>ช่างของร้านลงมือเองทุกชิ้น ทั้งงานพ่นสี พินสไตรป์ และงานหนังแท้ เลือกใช้เทคนิคให้เข้ากับแต่ละงาน</p></div>
+      <div><b class="th">งานฝีมือ</b><p>ช่างของร้านลงมือเองทุกชิ้น ทั้งงานแอร์บรัช พินสไตรป์ และงานหนังแท้ เลือกใช้เทคนิคให้เข้ากับแต่ละงาน</p></div>
           </div>
         </div>
       </div>
@@ -653,7 +654,7 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
     </div>
     <div class="ab-row reveal">
       <p class="ab-k" lang="en">Handmade craft art<br>for riders</p>
-      <div class="ab-p"><p>งานคราฟต์อาร์ตทำมือสำหรับคนขับขี่ที่อยากยกระดับสไตล์ของตัวเอง ทั้งงานพ่นสีแอร์บรัช งานเขียนเส้นพินสไตรป์ และเครื่องหนังแท้ โดยช่างที่มีประสบการณ์กว่า 10 ปี พร้อมหน้าร้านให้เข้ามาชมงานจริงได้</p><p class="en" lang="en">Handmade craft art for riders who want to take their style further: airbrush paint, pinstriping and genuine leather goods, from craftsmen with over 10 years of experience. Visit our shop and see the work up close.</p></div>
+      <div class="ab-p"><p>งานคราฟต์อาร์ตทำมือสำหรับคนขับขี่ที่อยากยกระดับสไตล์ของตัวเอง ทั้งงานแอร์บรัช งานเขียนเส้นพินสไตรป์ และเครื่องหนังแท้ โดยช่างที่มีประสบการณ์กว่า 10 ปี พร้อมหน้าร้านให้เข้ามาชมงานจริงได้</p><p class="en" lang="en">Handmade craft art for riders who want to take their style further: airbrush paint, pinstriping and genuine leather goods, from craftsmen with over 10 years of experience. Visit our shop and see the work up close.</p></div>
       <a class="ab-go" href="#shop" aria-label="ไปที่ร้านค้า"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
   </div>
@@ -664,15 +665,15 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
     <a class="sbanner reveal" href="shop.html">
       <div class="sb-txt">
         <h2 class="big" id="shop-h"><span class="line"><span>Shop</span></span></h2>
-        <p class="lead">หมวกกะลา หมวกคลาสสิกเต็มใบ และเครื่องหนังจากช่างของร้าน เลือกชิ้นที่ชอบ ใส่ตะกร้า แล้วชำระเงินผ่าน QR พร้อมเพย์ได้ทันที</p>
+        <p class="lead">หมวกกะลา หมวกคลาสสิก และเครื่องหนังจากช่างของร้าน เลือกชิ้นที่ชอบ ใส่ตะกร้า แล้วชำระเงินผ่าน QR พร้อมเพย์ได้ทันที</p>
         <span class="shop-cta"><span>เข้าสู่หน้าร้านค้า</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <ol class="sb-steps" aria-label="ขั้นตอนการสั่งซื้อ"><li><b>1</b>เลือกสินค้า</li><li><b>2</b>ใส่ตะกร้า กรอกที่อยู่</li><li><b>3</b>สแกน QR ชำระเงิน</li></ol>
       </div>
       <div class="sb-img" aria-hidden="true"><img src="media/s2/04.jpg" alt="" loading="lazy"><img src="media/s2/10.jpg" alt="" loading="lazy"></div>
     </a>
     <div class="cats">
-      <a class="cat reveal" href="shop.html#cat=classic" data-cat="classic"><div class="arch"></div><div class="cb"><div><h3>หมวกเต็มใบ</h3><p>Classic 3/4 · แอร์บรัช สีเกล็ด พินสไตรป์</p></div><span class="go" aria-hidden="true">→</span></div></a>
-      <a class="cat reveal" href="shop.html#cat=half" data-cat="half"><div class="arch"></div><div class="cb"><div><h3>หมวกครึ่งใบ</h3><p>หมวกกะลา ลายพ่นมือทุกใบ</p></div><span class="go" aria-hidden="true">→</span></div></a>
+      <a class="cat reveal" href="shop.html#cat=classic" data-cat="classic"><div class="arch"></div><div class="cb"><div><h3>หมวกคลาสสิก</h3><p>ทรง 3/4 · แอร์บรัช พินสไตรป์</p></div><span class="go" aria-hidden="true">→</span></div></a>
+      <a class="cat reveal" href="shop.html#cat=half" data-cat="half"><div class="arch"></div><div class="cb"><div><h3>หมวกกะลา</h3><p>แอร์บรัช พินสไตรป์ ลายทำมือทุกใบ</p></div><span class="go" aria-hidden="true">→</span></div></a>
       <a class="cat reveal" href="shop.html#cat=bag" data-cat="bag"><div class="arch"></div><div class="cb"><div><h3>เครื่องหนัง</h3><p>กระเป๋าหนังข้างรถ งานหนังแท้</p></div><span class="go" aria-hidden="true">→</span></div></a>
       <a class="cat reveal" href="shop.html#cups" data-cat="cups"><div class="arch"></div><div class="cb"><div><h3>แก้ว</h3><p>แก้วเก็บความเย็น งานสั่งทำ</p></div><span class="go" aria-hidden="true">→</span></div></a>
     </div>
@@ -697,8 +698,8 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
       <div class="panel">
         <div><h4>ชิ้นงาน</h4>
           <div class="seg" id="prod">
-            <button aria-pressed="true" data-p="full">หมวกเต็มใบ</button>
-            <button aria-pressed="false" data-p="half">หมวกครึ่งใบ</button>
+            <button aria-pressed="true" data-p="full">หมวกคลาสสิก</button>
+            <button aria-pressed="false" data-p="half">หมวกกะลา</button>
             <button aria-pressed="false" data-p="cup">แก้วเก็บความเย็น</button>
           </div></div>
         <div><h4>สีพื้น</h4>
@@ -741,7 +742,7 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
       <p class="lead" style="margin:0">ความเห็นจากลูกค้าที่ใช้บริการร้าน ทั้งบน Google Maps และที่ลูกค้าเขียนไว้ในเว็บไซต์นี้</p></div>
     <div class="riders reveal" id="riders">
       <div class="riders-h"><h3 class="rh" id="riders-h" style="margin:0">ลูกค้าของร้าน</h3><p id="riders-p">ไรเดอร์ที่มารับงานหมวกและเครื่องหนังจากช่างของร้าน</p></div>
-      <div class="rdwrap"><button class="rdnav prev" type="button" aria-label="รูปก่อนหน้า" hidden>←</button><div class="rdgrid" aria-labelledby="riders-h"><button class="rdr" type="button" data-k="0" aria-label="ดูภาพเต็ม: ลูกค้ารับหมวกลายเสือพร้อมลายเซ็นช่าง"><img src="media/riders/01-t.jpg" alt="ลูกค้ารับหมวกลายเสือพร้อมลายเซ็นช่าง" loading="lazy" width="720" height="960"></button><button class="rdr" type="button" data-k="1" aria-label="ดูภาพเต็ม: ลูกค้ากับหมวกกะลาลายหน้าเสือ"><img src="media/riders/02-t.jpg" alt="ลูกค้ากับหมวกกะลาลายหน้าเสือ" loading="lazy" width="720" height="960"></button><button class="rdr" type="button" data-k="2" aria-label="ดูภาพเต็ม: ลูกค้ากับหมวกลายตัวตลกในร้าน"><img src="media/riders/03-t.jpg" alt="ลูกค้ากับหมวกลายตัวตลกในร้าน" loading="lazy" width="540" height="960"></button><button class="rdr" type="button" data-k="3" aria-label="ดูภาพเต็ม: ลูกค้ากับรถคัสตอมหน้าร้าน Art of Chopper"><img src="media/riders/04-t.jpg" alt="ลูกค้ากับรถคัสตอมหน้าร้าน Art of Chopper" loading="lazy" width="720" height="960"></button><button class="rdr" type="button" data-k="4" aria-label="ดูภาพเต็ม: ลูกค้ากับงานพ่นสีบนแผ่นไม้ในงานอีเวนต์"><img src="media/riders/05-t.jpg" alt="ลูกค้ากับงานพ่นสีบนแผ่นไม้ในงานอีเวนต์" loading="lazy" width="660" height="880"></button><button class="rdr" type="button" data-k="5" aria-label="ดูภาพเต็ม: ลูกค้ารับหมวกลายหัวกะโหลกที่ร้าน"><img src="media/riders/06-t.jpg" alt="ลูกค้ารับหมวกลายหัวกะโหลกที่ร้าน" loading="lazy" width="1173" height="880"></button><button class="rdr" type="button" data-k="6" aria-label="ดูภาพเต็ม: ลูกค้ารับแก้วลายไฟและหมวกหัวกะโหลก"><img src="media/riders/07-t.jpg" alt="ลูกค้ารับแก้วลายไฟและหมวกหัวกะโหลก" loading="lazy" width="1173" height="880"></button><button class="rdr" type="button" data-k="7" aria-label="ดูภาพเต็ม: ลูกค้ากับหมวกกะลาลายมอนสเตอร์สีเขียว"><img src="media/riders/08-t.jpg" alt="ลูกค้ากับหมวกกะลาลายมอนสเตอร์สีเขียว" loading="lazy" width="406" height="880"></button><button class="rdr" type="button" data-k="8" aria-label="ดูภาพเต็ม: ลูกค้าใส่หมวกลายเปลวไฟที่ร้าน"><img src="media/riders/09-t.jpg" alt="ลูกค้าใส่หมวกลายเปลวไฟที่ร้าน" loading="lazy" width="720" height="880"></button></div><button class="rdnav next" type="button" aria-label="รูปถัดไป">→</button></div>
+      <div class="rdwrap"><button class="rdnav prev" type="button" aria-label="รูปก่อนหน้า" hidden>←</button><div class="rdgrid" aria-labelledby="riders-h"><button class="rdr" type="button" data-k="0" aria-label="ดูภาพเต็ม: ลูกค้ารับหมวกลายเสือพร้อมลายเซ็นช่าง"><img src="media/riders/01-t.jpg" alt="ลูกค้ารับหมวกลายเสือพร้อมลายเซ็นช่าง" loading="lazy" width="720" height="960"></button><button class="rdr" type="button" data-k="1" aria-label="ดูภาพเต็ม: ลูกค้ากับหมวกกะลาลายหน้าเสือ"><img src="media/riders/02-t.jpg" alt="ลูกค้ากับหมวกกะลาลายหน้าเสือ" loading="lazy" width="720" height="960"></button><button class="rdr" type="button" data-k="2" aria-label="ดูภาพเต็ม: ลูกค้ากับหมวกลายตัวตลกในร้าน"><img src="media/riders/03-t.jpg" alt="ลูกค้ากับหมวกลายตัวตลกในร้าน" loading="lazy" width="540" height="960"></button><button class="rdr" type="button" data-k="3" aria-label="ดูภาพเต็ม: ลูกค้ากับรถคัสตอมหน้าร้าน Art of Chopper"><img src="media/riders/04-t.jpg" alt="ลูกค้ากับรถคัสตอมหน้าร้าน Art of Chopper" loading="lazy" width="720" height="960"></button><button class="rdr" type="button" data-k="4" aria-label="ดูภาพเต็ม: ลูกค้ากับงานแอร์บรัชบนแผ่นไม้ในงานอีเวนต์"><img src="media/riders/05-t.jpg" alt="ลูกค้ากับงานแอร์บรัชบนแผ่นไม้ในงานอีเวนต์" loading="lazy" width="660" height="880"></button><button class="rdr" type="button" data-k="5" aria-label="ดูภาพเต็ม: ลูกค้ารับหมวกลายหัวกะโหลกที่ร้าน"><img src="media/riders/06-t.jpg" alt="ลูกค้ารับหมวกลายหัวกะโหลกที่ร้าน" loading="lazy" width="1173" height="880"></button><button class="rdr" type="button" data-k="6" aria-label="ดูภาพเต็ม: ลูกค้ารับแก้วลายไฟและหมวกหัวกะโหลก"><img src="media/riders/07-t.jpg" alt="ลูกค้ารับแก้วลายไฟและหมวกหัวกะโหลก" loading="lazy" width="1173" height="880"></button><button class="rdr" type="button" data-k="7" aria-label="ดูภาพเต็ม: ลูกค้ากับหมวกกะลาลายมอนสเตอร์สีเขียว"><img src="media/riders/08-t.jpg" alt="ลูกค้ากับหมวกกะลาลายมอนสเตอร์สีเขียว" loading="lazy" width="406" height="880"></button><button class="rdr" type="button" data-k="8" aria-label="ดูภาพเต็ม: ลูกค้าใส่หมวกลายเปลวไฟที่ร้าน"><img src="media/riders/09-t.jpg" alt="ลูกค้าใส่หมวกลายเปลวไฟที่ร้าน" loading="lazy" width="720" height="880"></button></div><button class="rdnav next" type="button" aria-label="รูปถัดไป">→</button></div>
     </div>
     <div class="gbar">
       <div class="gl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>
@@ -762,7 +763,7 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
             <input type="radio" name="rs" id="rs1" value="1"><label for="rs1" title="1 ดาว">★</label>
           </div></fieldset>
         <div class="f"><label for="r-name">ชื่อที่ต้องการแสดง <span class="req">*</span></label><input id="r-name" maxlength="40" autocomplete="nickname"></div>
-        <div class="f"><label for="r-prod">ชิ้นงานที่ใช้บริการ</label><select id="r-prod"><option value="">ไม่ระบุ</option><option>หมวกกันน็อคเต็มใบ</option><option>หมวกกันน็อคครึ่งใบ</option><option>แก้วเก็บความเย็น</option><option>ถังน้ำมัน / ชิ้นส่วนรถ</option><option>อื่นๆ</option></select></div>
+        <div class="f"><label for="r-prod">ชิ้นงานที่ใช้บริการ</label><select id="r-prod"><option value="">ไม่ระบุ</option><option>หมวกคลาสสิก</option><option>หมวกกะลา</option><option>แก้วเก็บความเย็น</option><option>ถังน้ำมัน / ชิ้นส่วนรถ</option><option>อื่นๆ</option></select></div>
         <div class="f"><label for="r-text">ความเห็น <span class="req">*</span></label><textarea id="r-text" maxlength="600" placeholder="เล่าประสบการณ์การใช้บริการ งานสี หรือการดูแลของร้าน"></textarea></div>
         <p class="err" id="rErr" role="alert"></p>
         <div class="row"><button class="btn solid" type="submit" id="rSend">ส่งรีวิว</button></div>
@@ -775,11 +776,11 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
 <section class="band" id="quote" aria-labelledby="quote-h">
   <div class="wrap">
     <h2 class="big reveal" id="quote-h"><span class="line"><span>Contact</span></span></h2>
-    <p class="lead">รับทั้งงานพ่นสีคัสตอมและงานเครื่องหนังสั่งทำ กรุณากรอกรายละเอียดชิ้นงาน งบประมาณ และช่องทางที่สะดวกให้ติดต่อกลับ ระบบจะจัดเตรียมข้อความสำหรับส่งถึงร้านทาง LINE หรืออีเมล</p>
+    <p class="lead">รับทั้งงานแอร์บรัช พินสไตรป์ และงานเครื่องหนังสั่งทำ กรุณากรอกรายละเอียดชิ้นงาน งบประมาณ และช่องทางที่สะดวกให้ติดต่อกลับ ระบบจะจัดเตรียมข้อความสำหรับส่งถึงร้านทาง LINE หรืออีเมล</p>
     <form class="form" id="qf" novalidate>
       <div class="f"><label for="q-name">ชื่อ <span class="req">*</span></label><input id="q-name" autocomplete="name" required></div>
       <div class="f"><label for="q-prod">ชิ้นงานที่ต้องการ <span class="req">*</span></label>
-        <select id="q-prod" required><option value="">เลือกชิ้นงาน</option><option>หมวกกันน็อคเต็มใบ</option><option>หมวกกันน็อคครึ่งใบ (กะลา)</option><option>แก้วเก็บความเย็น</option><option>ถังน้ำมัน / ชิ้นส่วนรถมอเตอร์ไซค์</option><option>กระเป๋าหนังข้างรถ / งานเครื่องหนัง</option><option>อื่นๆ</option></select></div>
+        <select id="q-prod" required><option value="">เลือกชิ้นงาน</option><option>หมวกคลาสสิก</option><option>หมวกกะลา</option><option>แก้วเก็บความเย็น</option><option>ถังน้ำมัน / ชิ้นส่วนรถมอเตอร์ไซค์</option><option>กระเป๋าหนังข้างรถ / งานเครื่องหนัง</option><option>อื่นๆ</option></select></div>
       <div class="f" id="q-other-w" hidden><label for="q-other">โปรดระบุชิ้นงาน <span class="req">*</span></label><input id="q-other" placeholder="เช่น บังโคลนหลัง ฝาครอบไฟหน้า กีตาร์"></div>
       <div class="f"><label for="q-detail">ลายหรือสีที่ต้องการ</label><textarea id="q-detail" placeholder="เช่น ลายเปลวไฟสีแดงบนพื้นดำ ด้านข้างเป็นภาพเหมือนสัตว์เลี้ยง"></textarea></div>
       <div class="f"><span class="flabel" id="q-img-l">แนบรูปตัวอย่าง (ไม่เกิน 6 รูป)</span>
@@ -842,7 +843,7 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
 </div>
 <footer>
   <img class="flogo" src="media/logo.png" alt="โลโก้ Art of Chopper" width="96" height="96" loading="lazy">
-  <span>artofchopper.com · ESTD. 2026</span>
+  <span>artofchopper.com · <a href="/privacy" style="color:inherit">นโยบายความเป็นส่วนตัว</a></span>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -1197,7 +1198,7 @@ stage.addEventListener('drop',e=>loadImg(e.dataTransfer.files[0]));
 $('#ru').oninput=e=>{st.u=+e.target.value;paint()}; $('#rv').oninput=e=>{st.v=+e.target.value;paint()}; $('#rs').oninput=e=>{st.s=+e.target.value;paint()};
 $('#rm').onclick=()=>{st.img=null;$('#adj').style.display='none';$('#upname').textContent='อัปโหลดลายที่ต้องการ (แนะนำไฟล์ PNG พื้นหลังโปร่งใส)';$('#file').value='';paint()};
 $('#use').onclick=()=>{
-  const pn={full:'หมวกกันน็อคเต็มใบ',half:'หมวกกันน็อคครึ่งใบ (กะลา)',cup:'แก้วเก็บความเย็น'}[st.prod];
+  const pn={full:'หมวกคลาสสิก',half:'หมวกกะลา',cup:'แก้วเก็บความเย็น'}[st.prod];
   $('#q-prod').value=pn; otherW.hidden=true;
   const fn={gloss:'เงา',matte:'ด้าน',flake:'สีเกล็ด'}[st.fin];
   const cn=(colors.find(c=>c[0].toLowerCase()===st.color.toLowerCase())||[0,st.color])[1];
@@ -1245,7 +1246,7 @@ const sb=document.querySelectorAll('.sb-img img');let bi=0;if(!reduce&&sb.length
 <script>(function(){var f=document.getElementById('trkF');if(!f)return;f.addEventListener('submit',function(e){e.preventDefault();var v=document.getElementById('trkIn').value.trim().toUpperCase().replace(/\s+/g,''),er=document.getElementById('trkErr');
 if(!/^AOC-[A-Z0-9-]{4,}$/.test(v)){er.textContent='กรุณาใส่หมายเลขคำสั่งซื้อที่ขึ้นต้นด้วย AOC- เช่น AOC-6912-ABC123';return}er.textContent='';location.href='shop.html#track='+encodeURIComponent(v)})})();</script>
 <script>(async function(){
-  const NAME={half:'หมวกกะลา',classic:'หมวกคลาสสิกเต็มใบ',bag:'กระเป๋าหนังข้างรถ',wallet:'กระเป๋าเงินใบยาวหนังวัวแท้'};
+  const NAME={half:'หมวกกะลา',classic:'หมวกคลาสสิก',bag:'กระเป๋าหนังข้างรถ',wallet:'กระเป๋าเงินใบยาวหนังวัวแท้'};
   const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const baht=n=>'฿'+Number(n||0).toLocaleString('th-TH');
   const im=(k,t)=>/^(\/_blob\/|https:\/\/)/.test(k)?k:`media/shop/${k}${t?'-t':''}.jpg`;

@@ -1,7 +1,7 @@
 (()=>{
 const BASE=window.AOC_PRODUCTS||[];
 const PRODUCTS=BASE.map(p=>({...p}));
-const TYPE={half:'หมวกกะลา',classic:'หมวกคลาสสิกเต็มใบ',bag:'กระเป๋าหนังข้างรถ',wallet:'กระเป๋าเงินใบยาวหนังวัวแท้'};
+const TYPE={half:'หมวกกะลา',classic:'หมวกคลาสสิก',bag:'กระเป๋าหนังข้างรถ',wallet:'กระเป๋าเงินใบยาวหนังวัวแท้'};
 const noun=p=>p.type==='bag'||p.type==='wallet'?'กระเป๋า':'หมวก';
 const onSale=p=>+p.was>+p.price;
 const offPct=p=>Math.round((1-p.price/p.was)*100);
