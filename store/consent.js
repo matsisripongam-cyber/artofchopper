@@ -2,7 +2,7 @@
    The Pixel loads only after the visitor taps "ยอมรับ". Declining keeps it off; the choice is remembered in this browser.
    Shop staff devices (?staff=1) and local testing never load it. */
 (function(){
-  var PIXEL_ID=''; // Meta Pixel / dataset ID; leave empty to switch the banner and Pixel off
+  var PIXEL_ID='1566447375305651'; // Meta Pixel / dataset ID; leave empty to switch the banner and Pixel off
   window.aocPixel=function(){};
   if(!PIXEL_ID)return;
   try{
