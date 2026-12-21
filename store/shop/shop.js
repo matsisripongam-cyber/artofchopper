@@ -42,12 +42,36 @@ function render(){
 $('#grid').addEventListener('click',e=>{const a=e.target.closest('[data-add]'),o=e.target.closest('[data-open]');if(a)addCart(a.dataset.add,1);else if(o)showProd(o.dataset.open)});
 render();
 
+/* ---------- SEO: a link, title and structured data per product ---------- */
+const SITE='https://www.artofchopper.com';
+const absImg=k=>{const u=img(k);return /^https:\/\//.test(u)?u:SITE+'/'+u};
+const pName=p=>`${TYPE[p.type]}${p.tech.length?' '+p.tech.filter(t=>t!=='flake').map(t=>TECH[t]).join(' '):''} ${p.id}`.replace(/\s+/g,' ').trim();
+const DEF={title:document.title,desc:(document.querySelector('meta[name=description]')||{}).content||'',canon:SITE+'/shop'};
+const setMeta=(sel,attr,v)=>{const el=document.querySelector(sel);if(el)el.setAttribute(attr,v)};
+function seoOn(p){const t=`${pName(p)} | Art of Chopper`,d=`${pName(p)} งานทำมือจาก Art of Chopper ราคา ${Number(p.price).toLocaleString('th-TH')} บาท ของมีชิ้นเดียว สั่งซื้อและชำระเงินผ่าน QR พร้อมเพย์ได้ทันที`;
+  document.title=t;setMeta('meta[name=description]','content',d);setMeta('meta[property="og:title"]','content',t);setMeta('meta[property="og:description"]','content',d);
+  setMeta('link[rel=canonical]','href',SITE+'/shop?p='+p.id);setMeta('meta[property="og:url"]','content',SITE+'/shop?p='+p.id);setMeta('meta[property="og:image"]','content',absImg(p.img[0]));
+  try{const u=new URL(location.href);if(u.searchParams.get('p')!==p.id){u.searchParams.set('p',p.id);u.hash='';history.replaceState(null,'',u.pathname+u.search)}}catch(_){}
+  let el=document.getElementById('ldProd');if(!el){el=document.createElement('script');el.type='application/ld+json';el.id='ldProd';document.head.appendChild(el)}
+  el.textContent=JSON.stringify(ldProduct(p))}
+function seoOff(){document.title=DEF.title;setMeta('meta[name=description]','content',DEF.desc);setMeta('meta[property="og:title"]','content',DEF.title);setMeta('meta[property="og:description"]','content',DEF.desc);
+  setMeta('link[rel=canonical]','href',DEF.canon);setMeta('meta[property="og:url"]','content',DEF.canon);setMeta('meta[property="og:image"]','content',SITE+'/media/poster.jpg');
+  try{const u=new URL(location.href);if(u.searchParams.has('p')){u.searchParams.delete('p');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}}catch(_){}
+  const el=document.getElementById('ldProd');if(el)el.remove()}
+const ldProduct=p=>({'@context':'https://schema.org','@type':'Product',name:pName(p),sku:p.id,url:SITE+'/shop?p='+p.id,image:p.img.map(absImg),
+  description:`${pName(p)} งานทำมือจากช่างของร้าน Art of Chopper กรุงเทพฯ ของมีชิ้นเดียว`,brand:{'@type':'Brand',name:'Art of Chopper'},
+  offers:{'@type':'Offer',price:String(p.price),priceCurrency:'THB',availability:p.soldout?'https://schema.org/SoldOut':'https://schema.org/InStock',itemCondition:'https://schema.org/NewCondition',url:SITE+'/shop?p='+p.id,seller:{'@type':'Organization',name:'Art of Chopper'}}});
+function ldList(){const L=PRODUCTS.filter(p=>!p.hidden);let el=document.getElementById('ldList');if(!el){el=document.createElement('script');el.type='application/ld+json';el.id='ldList';document.head.appendChild(el)}
+  el.textContent=JSON.stringify({'@context':'https://schema.org','@type':'ItemList',name:'สินค้า Art of Chopper',itemListElement:L.map((p,i)=>({'@type':'ListItem',position:i+1,url:SITE+'/shop?p='+p.id,name:pName(p)}))})}
+ldList();
+$('#dProd').addEventListener('close',()=>seoOff());
+
 /* ---------- product ---------- */
 let cur=null,q=1; /* every piece is one of a kind: qty fixed at 1 */
 function showProd(id){cur=byId[id];q=1;try{window.aocTrack&&aocTrack('product',id)}catch(_){}
   $('#pdCode').textContent=cur.id;$('#pdPrice').innerHTML=onSale(cur)?`<span class="was">${baht(cur.was)}</span> ${baht(cur.price)} <span class="off">ลด ${offPct(cur)}%</span>`:baht(cur.price);$('#pdType').textContent=TYPE[cur.type];$('#pdTech').textContent=cur.tech.map(t=>TECH[t]).join(' · ');$('#pdTech').hidden=$('#pdTech').previousElementSibling.hidden=!cur.tech.length;$('#pdAng').textContent=cur.img.length+' มุม';
-  $('#pdThumbs').innerHTML=cur.img.map((k,i)=>`<button type="button" data-i="${i}" aria-label="ภาพมุมที่ ${i+1}"><img src="${img(k,1)}" alt=""></button>`).join('');
-  setImg(0);open($('#dProd'))}
+  $('#pdThumbs').innerHTML=cur.img.map((k,i)=>`<button type="button" data-i="${i}" aria-label="ภาพมุมที่ ${i+1}"><img src="${img(k,1)}" alt="${pName(cur)} มุมที่ ${i+1}"></button>`).join('');
+  setImg(0);open($('#dProd'));seoOn(cur)}
 function setImg(i){$('#pdImg').src=img(cur.img[i]);$('#pdImg').alt=`${noun(cur)} ${cur.id} มุมที่ ${i+1}`;$$('#pdThumbs button').forEach((b,k)=>b.setAttribute('aria-current',k===i))}
 $('#pdThumbs').onclick=e=>{const b=e.target.closest('button');if(b)setImg(+b.dataset.i)};
 $('#pdAdd').onclick=()=>{addCart(cur.id,q);$('#dProd').close()};
@@ -76,7 +100,7 @@ const SB=window.sb||null;
 const okImg=k=>/^https:\/\//.test(k)||/^[A-Z]\d\d-\d$/.test(k);
 const applyRows=rows=>{const L=rows.map(r=>({id:r.id,type:r.type,price:+r.price||0,was:+r.was_price||0,tech:(r.tech||[]).filter(t=>TECH[t]),img:(r.img||[]).filter(okImg),soldout:!!r.soldout,hidden:!!r.hidden})).filter(p=>TYPE[p.type]&&p.img.length);
   if(!L.length)return;PRODUCTS.splice(0,PRODUCTS.length,...L);Object.keys(byId).forEach(k=>delete byId[k]);PRODUCTS.forEach(p=>byId[p.id]=p);
-  cart=cart.filter(i=>byId[i.id]&&!byId[i.id].hidden&&!byId[i.id].soldout);saveCart();render()};
+  cart=cart.filter(i=>byId[i.id]&&!byId[i.id].hidden&&!byId[i.id].soldout);saveCart();render();ldList()};
 const ready=(async()=>{if(!SB)return;try{
   const [pr,st]=await Promise.all([SB.from('products').select('*').order('sort'),SB.from('site').select('data').eq('key','settings').maybeSingle()]);
   if(pr.data)applyRows(pr.data);if(st.data&&st.data.data&&+st.data.data.ship>=0){SHIP=+st.data.data.ship;drawCart()}
@@ -196,6 +220,6 @@ $('#openTrack').onclick=()=>openTrack('');
 const m=location.hash.match(/track=([A-Z0-9-]+)/i);if(m)openTrack(m[1]);else if(location.hash==='#track')openTrack();
 const route=()=>{const h=location.hash;const cm=h.match(/cat=(half|classic|bag|wallet|promo)/);if(cm){const b=document.querySelector(`#fType button[data-k=${cm[1]}]`);if(b)b.click();setTimeout(()=>document.querySelector('.filters')?.scrollIntoView({behavior:'smooth'}),60)}
   if(/^#cups/.test(h))setTimeout(()=>document.querySelector('.cups')?.scrollIntoView({behavior:'smooth'}),60)};route();addEventListener('hashchange',route);
-function route2(){const pm=location.hash.match(/p=([A-Z0-9]+)/i);if(pm&&byId[pm[1].toUpperCase()]&&!$('#dProd').open)showProd(pm[1].toUpperCase())}
-const pm=location.hash.match(/p=([A-Z0-9]+)/i);if(pm&&byId[pm[1].toUpperCase()])showProd(pm[1].toUpperCase());
+function route2(){const pm=location.hash.match(/p=([A-Z0-9]+)/i)||location.search.match(/[?&]p=([A-Z0-9]+)/i);if(pm&&byId[pm[1].toUpperCase()]&&!$('#dProd').open)showProd(pm[1].toUpperCase())}
+const pm=location.hash.match(/p=([A-Z0-9]+)/i)||location.search.match(/[?&]p=([A-Z0-9]+)/i);if(pm&&byId[pm[1].toUpperCase()])showProd(pm[1].toUpperCase());
 })();
