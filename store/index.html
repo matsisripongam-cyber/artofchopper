@@ -592,7 +592,7 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
     <div class="ins reveal">
       <h2 class="big ins-h" id="inside-h"><span class="line"><span>Inside the shop</span></span><span class="vh"> · บรรยากาศหน้าร้าน</span></h2>
       <div class="ins-img" id="insImg">
-        <img class="on" alt="" src="media/s2/01.jpg"><img alt="">
+        <img class="on" alt="บรรยากาศหน้าร้าน Art of Chopper" src="media/s2/01.jpg"><img alt="">
         <button class="ins-badge" type="button" id="insAll" aria-label="ดูรูปบรรยากาศร้านทั้งหมด"><svg viewBox="0 0 100 100" aria-hidden="true"><path id="insC" d="M50,50 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0" fill="none"/><text><textPath href="#insC">VIEW ALL PHOTOS · VIEW ALL PHOTOS · </textPath></text></svg><span aria-hidden="true">↗</span></button>
         <div class="ins-bar"><span id="insN">01 / 16</span><div><button type="button" id="insPrev" aria-label="รูปก่อนหน้า">‹</button><button type="button" id="insNext" aria-label="รูปถัดไป">›</button></div></div>
       </div>
@@ -917,7 +917,7 @@ if(ggrid)ggrid.innerHTML=COLL.map(([g,k,d,m,z])=>{const it=GAL[g][k];return `<bu
 
 /* lightbox */
 const lb=$('#lb'), lbImg=$('#lbImg'), lbNum=$('#lbNum'), lbStrip=$('#lbStrip'); let set=[],cur=0,lastFocus=null;
-const show=i=>{cur=(i+set.length)%set.length; lbImg.src=set[cur].u||('media/'+set[cur].f+'.jpg'); lbNum.textContent=(cur+1)+' / '+set.length;
+const show=i=>{cur=(i+set.length)%set.length; lbImg.src=set[cur].u||('media/'+set[cur].f+'.jpg'); lbImg.alt=set[cur].alt||'ผลงานและบรรยากาศร้าน Art of Chopper'; lbNum.textContent=(cur+1)+' / '+set.length;
   $$('#lbStrip button').forEach((b,k)=>b.setAttribute('aria-current',k===cur)); $('#lbPrev').hidden=$('#lbNext').hidden=set.length<2};
 const openLB=(items,i)=>{set=items; lastFocus=document.activeElement;
   lbStrip.innerHTML=items.length>1?items.map((it,k)=>`<button data-k="${k}" aria-label="ภาพที่ ${k+1}"><img src="${String(it.t||it.u||('media/'+it.f+'.jpg')).replace(/[<>"'&]/g,'')}" alt="" loading="lazy"></button>`).join(''):'';
@@ -1214,7 +1214,7 @@ setProd('full');
 /* inside the shop: one large photo under the big title, cross-fading through the shop photos */
 (()=>{const box=document.getElementById('insImg');if(!box)return;const [A,B]=box.querySelectorAll(':scope>img');let a=A,b=B,cur=0,hover=false,vis=false;
 const L=()=>{const S=window.AOC_site;return S?S.INS:[]};const url=x=>x.u||('media/'+x.f+'.jpg');
-const show=i=>{const l=L();if(!l.length)return;cur=(i+l.length)%l.length;b.onload=()=>{b.classList.add('on');a.classList.remove('on');[a,b]=[b,a]};b.src=url(l[cur]);
+const show=i=>{const l=L();if(!l.length)return;cur=(i+l.length)%l.length;b.onload=()=>{b.classList.add('on');a.classList.remove('on');[a,b]=[b,a]};b.src=url(l[cur]);b.alt=l[cur].alt||'บรรยากาศหน้าร้าน Art of Chopper';a.alt='';
   document.getElementById('insN').textContent=String(cur+1).padStart(2,'0')+' / '+String(l.length).padStart(2,'0')};
 document.getElementById('insPrev').onclick=()=>show(cur-1);document.getElementById('insNext').onclick=()=>show(cur+1);
 document.getElementById('insAll').onclick=()=>{const S=window.AOC_site;if(S)S.openLB(S.INS,cur)};
