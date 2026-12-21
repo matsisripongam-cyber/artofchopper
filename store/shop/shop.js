@@ -133,6 +133,7 @@ $('#paySend').onclick=async()=>{if(!slipData){$('#payErr').textContent='กร�
     res=r.data;saved=true}catch(e){}}
   if(saved){order.id=res.id;order.items=res.items;order.total=res.total}
   else{const d=new Date();order.id=order.id||('AOC-'+String(d.getFullYear()+543).slice(2)+String(d.getMonth()+1).padStart(2,'0')+'-'+rid())}
+  try{window.aocPixel&&aocPixel('Purchase',{value:order.total,currency:'THB',content_ids:order.items.map(i=>i.id),content_type:'product'})}catch(_){}
   const mine=store.get('aoc-orders',[]).filter(o=>o.id!==order.id);mine.unshift({id:order.id,ts:Date.now(),total:order.total,items:order.items,online:saved});store.set('aoc-orders',mine.slice(0,30));
   $('#doneOid').textContent=order.id;$('#payErr').textContent='';
   const msg=`แจ้งชำระเงิน Art of Chopper\nคำสั่งซื้อ ${order.id}\n${order.items.map(i=>`${i.id} ${TYPE[i.type]||''} x${i.qty} = ${baht(i.price*i.qty)}`).join('\n')}\nยอดโอน ${baht(order.total)}\n\nผู้รับ: ${order.customer.first} ${order.customer.last}\nโทร ${order.customer.phone}\nที่อยู่: ${order.customer.address} ${order.customer.zip}${order.customer.note?'\nหมายเหตุ: '+order.customer.note:''}`;
