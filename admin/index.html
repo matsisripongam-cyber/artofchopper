@@ -571,9 +571,10 @@ function drawProducts(keep){draft=keep||JSON.parse(JSON.stringify(cat.items));co
     <td><span class="sw"><input type="checkbox" data-id="${esc(p.id)}" data-f="soldout" ${x.soldout?'checked':''} aria-label="${esc(p.id)} ขายแล้ว"></span></td>
     <td><span class="sw"><input type="checkbox" data-id="${esc(p.id)}" data-f="hidden" ${x.hidden?'checked':''} aria-label="ซ่อน ${esc(p.id)}"></span></td>
     <td><span class="sw"><input type="checkbox" data-id="${esc(p.id)}" data-f="featured" ${x.featured?'checked':''} aria-label="โชว์ ${esc(p.id)} หน้าหลัก"></span></td>
-    <td><button class="btn sm" type="button" data-edit="${esc(p.id)}">แก้รูป</button></td></tr>`}).join('');
+    <td style="white-space:nowrap"><button class="btn sm" type="button" data-edit="${esc(p.id)}">แก้รูป</button> <button class="btn sm" type="button" data-link="${esc(p.id)}" title="คัดลอกลิงก์สินค้า">คัดลอกลิงก์</button></td></tr>`}).join('');
   $$('#pBody input').forEach(i=>i.oninput=i.onchange=()=>{const id=i.dataset.id,f=i.dataset.f;draft[id]=draft[id]||{};draft[id][f]=f==='price'?(+i.value||0):i.checked;$('#pDirty').textContent='มีการเปลี่ยนแปลงที่ยังไม่บันทึก'});
   $$('#pBody [data-edit]').forEach(b=>b.onclick=()=>openProd(b.dataset.edit));
+  $$('#pBody [data-link]').forEach(b=>b.onclick=async()=>{const u='https://www.artofchopper.com/shop?p='+b.dataset.link;try{await navigator.clipboard.writeText(u);toast('คัดลอกลิงก์ '+b.dataset.link+' แล้ว')}catch(_){prompt('คัดลอกลิงก์นี้',u)}});
   const it=cat.items,sold=allP().filter(p=>(it[p.id]||{}).soldout).length,hid=allP().filter(p=>(it[p.id]||{}).hidden).length,ft=allP().filter(p=>(it[p.id]||{}).featured).length;
   $('#pDirty').textContent=`ขายแล้ว ${sold} · ซ่อน ${hid} · โชว์หน้าหลัก ${ft} · ทั้งหมด ${allP().length} รายการ`;
 }

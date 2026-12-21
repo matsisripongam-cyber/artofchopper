@@ -75,6 +75,7 @@ function showProd(id){cur=byId[id];q=1;try{window.aocTrack&&aocTrack('product',i
 function setImg(i){$('#pdImg').src=img(cur.img[i]);$('#pdImg').alt=`${noun(cur)} ${cur.id} มุมที่ ${i+1}`;$$('#pdThumbs button').forEach((b,k)=>b.setAttribute('aria-current',k===i))}
 $('#pdThumbs').onclick=e=>{const b=e.target.closest('button');if(b)setImg(+b.dataset.i)};
 $('#pdAdd').onclick=()=>{addCart(cur.id,q);$('#dProd').close()};
+if($('#pdShare'))$('#pdShare').onclick=async()=>{const u='https://www.artofchopper.com/shop?p='+cur.id;try{if(navigator.share&&/Mobi|Android|iPhone/i.test(navigator.userAgent)){await navigator.share({title:pName(cur),url:u});return}await navigator.clipboard.writeText(u);toast('คัดลอกลิงก์แล้ว')}catch(e){if(e&&e.name==='AbortError')return;prompt('คัดลอกลิงก์นี้',u)}};
 
 /* ---------- cart ---------- */
 let cart=store.get('aoc-cart',[]).filter((i,k,a)=>byId[i.id]&&a.findIndex(x=>x.id===i.id)===k).map(i=>({id:i.id,qty:1}));
