@@ -72,7 +72,18 @@ function showProd(id){cur=byId[id];q=1;try{window.aocTrack&&aocTrack('product',i
   $('#pdCode').textContent=cur.id;$('#pdPrice').innerHTML=onSale(cur)?`<span class="was">${baht(cur.was)}</span> ${baht(cur.price)} <span class="off">ลด ${offPct(cur)}%</span>`:baht(cur.price);$('#pdType').textContent=TYPE[cur.type];$('#pdTech').textContent=cur.tech.map(t=>TECH[t]).join(' · ');$('#pdTech').hidden=$('#pdTech').previousElementSibling.hidden=!cur.tech.length;$('#pdAng').textContent=cur.img.length+' มุม';
   $('#pdThumbs').innerHTML=cur.img.map((k,i)=>`<button type="button" data-i="${i}" aria-label="ภาพมุมที่ ${i+1}"><img src="${img(k,1)}" alt="${pName(cur)} มุมที่ ${i+1}"></button>`).join('');
   setImg(0);open($('#dProd'));seoOn(cur)}
-function setImg(i){$('#pdImg').src=img(cur.img[i]);$('#pdImg').alt=`${noun(cur)} ${cur.id} มุมที่ ${i+1}`;$$('#pdThumbs button').forEach((b,k)=>b.setAttribute('aria-current',k===i))}
+let curI=0;
+function setImg(i){curI=i;$('#pdImg').src=img(cur.img[i]);$('#pdImg').alt=`${noun(cur)} ${cur.id} มุมที่ ${i+1}`;$$('#pdThumbs button').forEach((b,k)=>b.setAttribute('aria-current',k===i))}
+/* fullscreen photo viewer */
+let zi=0;const zD=$('#dZoom');
+function zShow(){const n=cur.img.length;zi=(zi+n)%n;$('#zImg').src=img(cur.img[zi]);$('#zImg').alt=`${pName(cur)} มุมที่ ${zi+1}`;$('#zCount').textContent=`${zi+1} / ${n}`;zD.toggleAttribute('data-one',n<2)}
+function zOpen(){if(!cur)return;zi=curI;zShow();zD.showModal()}
+$('#pdImg').onclick=zOpen;$('#pdZoom').onclick=e=>{e.stopPropagation();zOpen()};
+$('#zPrev').onclick=()=>{zi--;zShow()};$('#zNext').onclick=()=>{zi++;zShow()};
+zD.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){zi--;zShow()}else if(e.key==='ArrowRight'){zi++;zShow()}});
+zD.addEventListener('close',()=>{if(cur)setImg(zi)});
+let zx0=null,zy0=0;zD.addEventListener('touchstart',e=>{if(e.touches.length===1){zx0=e.touches[0].clientX;zy0=e.touches[0].clientY}else zx0=null},{passive:true});
+zD.addEventListener('touchend',e=>{if(zx0===null)return;const t=e.changedTouches[0],dx=t.clientX-zx0,dy=t.clientY-zy0;zx0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){zi+=dx<0?1:-1;zShow()}else if(dy>90&&Math.abs(dy)>Math.abs(dx))zD.close()},{passive:true});
 $('#pdThumbs').onclick=e=>{const b=e.target.closest('button');if(b)setImg(+b.dataset.i)};
 $('#pdAdd').onclick=()=>{addCart(cur.id,q);$('#dProd').close()};
 if($('#pdShare'))$('#pdShare').onclick=async()=>{const u='https://www.artofchopper.com/shop?p='+cur.id;try{if(navigator.share&&/Mobi|Android|iPhone/i.test(navigator.userAgent)){await navigator.share({title:pName(cur),url:u});return}await navigator.clipboard.writeText(u);toast('คัดลอกลิงก์แล้ว')}catch(e){if(e&&e.name==='AbortError')return;prompt('คัดลอกลิงก์นี้',u)}};

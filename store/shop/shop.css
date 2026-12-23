@@ -51,6 +51,29 @@
 @media(max-width:760px){.aoc-shop .pd{grid-template-columns:minmax(0,1fr)}}
 .aoc-shop .pd .main{aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:#000}
 .aoc-shop .pd .main img{width:100%;height:100%;object-fit:cover}
+.aoc-shop .pd .main{position:relative;cursor:zoom-in}
+.aoc-shop .zhint{position:absolute;right:12px;bottom:12px;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:0;border-radius:999px;background:rgba(15,15,15,.72);color:#fff;font:inherit;font-size:14px;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.aoc-shop .zhint svg{width:16px;height:16px}
+@media(min-width:761px){
+  .aoc-shop #dProd .sheet{width:min(1280px,calc(100vw - 24px))}
+  .aoc-shop .pd{grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:32px}
+  .aoc-shop .pd .main{width:min(100%,calc((100dvh - 230px)*.8));margin:0 auto}
+  .aoc-shop .pd .thumbs{justify-content:center}
+}
+@media(max-width:760px){
+  .aoc-shop #dProd .sheet{width:100vw;max-height:100dvh;border-radius:0;border:0}
+  .aoc-shop #dProd .sheet-b{padding:12px 14px 22px}
+  .aoc-shop #dProd .pd .main{border-radius:12px}
+}
+/* fullscreen photo */
+.aoc-shop dialog.zoom{width:100vw;height:100dvh;margin:0;background:#000;overflow:hidden}
+.aoc-shop dialog.zoom::backdrop{background:#000}
+.aoc-shop .zoom img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-select:none}
+.aoc-shop .zoom .zx{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;z-index:2;background:rgba(45,45,45,.85);color:#fff}
+.aoc-shop .znav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:52px;height:52px;border:0;border-radius:999px;background:rgba(45,45,45,.75);color:#fff;font-size:32px;line-height:1;cursor:pointer}
+.aoc-shop .zp{left:12px}.aoc-shop .zn{right:12px}
+.aoc-shop .zc{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));text-align:center;color:#ddd;font-size:15px;pointer-events:none}
+.aoc-shop .zoom[data-one] .znav,.aoc-shop .zoom[data-one] .zc{display:none}
 .aoc-shop .thumbs{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .aoc-shop .thumbs button{width:64px;height:80px;border-radius:12px;overflow:hidden;border:2px solid transparent;padding:0;background:#000;cursor:pointer}
 .aoc-shop .thumbs button[aria-current=true]{border-color:var(--ink)}

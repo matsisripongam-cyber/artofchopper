@@ -96,7 +96,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
 <dialog id="dProd" aria-labelledby="pdTitle"><div class="sheet">
   <div class="sheet-h"><h2 id="pdTitle">รายละเอียดสินค้า</h2><button class="x" type="button" data-close aria-label="ปิด">×</button></div>
   <div class="sheet-b"><div class="pd">
-    <div><div class="main"><img id="pdImg" alt=""></div><div class="thumbs" id="pdThumbs"></div></div>
+    <div><div class="main"><img id="pdImg" alt=""><button class="zhint" type="button" id="pdZoom" aria-label="ดูรูปเต็มจอ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>ดูเต็มจอ</button></div><div class="thumbs" id="pdThumbs"></div></div>
     <div>
       <h3 id="pdCode"></h3>
       <div class="price" id="pdPrice"></div>
@@ -110,6 +110,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
     </div>
   </div></div>
 </div></dialog>
+
+<!-- zoom -->
+<dialog id="dZoom" class="zoom" aria-label="ดูรูปสินค้าเต็มจอ"><img id="zImg" alt=""><button class="x zx" type="button" data-close aria-label="ปิด">×</button><button class="znav zp" type="button" id="zPrev" aria-label="รูปก่อนหน้า">‹</button><button class="znav zn" type="button" id="zNext" aria-label="รูปถัดไป">›</button><div class="zc" id="zCount"></div></dialog>
 
 <!-- cart -->
 <dialog id="dCart" class="drawer" aria-labelledby="cartTitle"><div class="sheet">
