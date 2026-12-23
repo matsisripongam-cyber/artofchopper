@@ -158,6 +158,14 @@ fieldset.f{border:0;padding:0;margin:0 0 22px}
 .radios input{accent-color:var(--red2);width:18px;height:18px;min-height:0}
 .req{color:var(--red2)}
 .err{color:#ff6b74;font-size:16px;min-height:20px}
+.lea-note{margin:-6px 0 18px;font-size:15px}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.swatches label{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px 0 8px;border:1px solid var(--line);border-radius:999px;cursor:pointer;color:var(--ink);font-size:16px}
+.swatches input{position:absolute;opacity:0;width:1px;height:1px}
+.swatches .sw{width:32px;height:32px;border-radius:50%;background:linear-gradient(145deg,var(--c1),var(--c2));box-shadow:inset 0 0 0 1px #ffffff22}
+.swatches .sw.gl{background:radial-gradient(circle at 32% 28%,#ffffff70 0 12%,transparent 34%),linear-gradient(145deg,var(--c1),var(--c2))}
+.swatches label:has(input:checked){border-color:var(--red2);box-shadow:inset 0 0 0 1px var(--red2)}
+.swatches label:has(input:focus-visible){outline:2px solid var(--red2);outline-offset:2px}
 #out{display:none;border:1px solid var(--red);padding:22px;margin-top:8px;background:rgba(191,169,138,.07)}
 #out pre{white-space:pre-wrap;font:400 17px/1.6 Kanit,sans-serif;background:var(--bg);border:1px solid var(--line);padding:14px;margin:12px 0 16px}
 
@@ -784,8 +792,42 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
     <form class="form" id="qf" novalidate>
       <div class="f"><label for="q-name">ชื่อ <span class="req">*</span></label><input id="q-name" autocomplete="name" required></div>
       <div class="f"><label for="q-prod">ชิ้นงานที่ต้องการ <span class="req">*</span></label>
-        <select id="q-prod" required><option value="">เลือกชิ้นงาน</option><option>หมวกคลาสสิก</option><option>หมวกกะลา</option><option>แก้วเก็บความเย็น</option><option>ถังน้ำมัน / ชิ้นส่วนรถมอเตอร์ไซค์</option><option>กระเป๋าหนังข้างรถ / งานเครื่องหนัง</option><option>อื่นๆ</option></select></div>
+        <select id="q-prod" required><option value="">เลือกชิ้นงาน</option><option>หมวกคลาสสิก</option><option>หมวกกะลา</option><option>แก้วเก็บความเย็น</option><option>ถังน้ำมัน / ชิ้นส่วนรถมอเตอร์ไซค์</option><option>กระเป๋าหนังข้างรถ</option><option>กระเป๋าเงินหนัง</option><option>งานเครื่องหนังอื่นๆ</option><option>อื่นๆ</option></select></div>
       <div class="f" id="q-other-w" hidden><label for="q-other">โปรดระบุชิ้นงาน <span class="req">*</span></label><input id="q-other" placeholder="เช่น บังโคลนหลัง ฝาครอบไฟหน้า กีตาร์"></div>
+      <div id="q-lea" hidden>
+        <p class="note lea-note">งานหนังวัวแท้ เย็บมือทุกชิ้น กรอกเท่าที่ทราบ ส่วนที่ไม่แน่ใจร้านช่วยแนะนำได้</p>
+        <div id="q-bag">
+          <div class="f"><label for="q-bike">รถรุ่นอะไร <span class="req">*</span></label><input id="q-bike" placeholder="เช่น Harley-Davidson Sportster 883, Honda Rebel 500, Royal Enfield Classic 350"></div>
+          <div class="f"><label for="q-btype">ทรงกระเป๋า</label>
+            <select id="q-btype"><option>ยังไม่แน่ใจ ให้ร้านแนะนำ</option><option>ทรงสามเหลี่ยม ติดสวิงอาร์ม</option><option>ทรงสี่เหลี่ยม ข้างเบาะหลัง</option><option>กระเป๋าเครื่องมือทรงกระบอก</option><option>กระเป๋าคาดแฮนด์ / หน้ารถ</option></select></div>
+          <div class="f"><label for="q-size">ขนาด</label>
+            <select id="q-size"><option>ยังไม่แน่ใจ ให้ร้านวัดจากรถ</option><option>เล็ก</option><option>กลาง</option><option>ใหญ่</option><option>ระบุขนาดเอง</option></select>
+            <input id="q-sizecm" placeholder="กว้าง x สูง x หนา (ซม.) เช่น 30 x 25 x 10" hidden></div>
+          <fieldset class="f"><legend>ติดด้านไหน</legend>
+            <div class="radios"><label><input type="radio" name="side" value="ซ้าย" checked> ซ้าย</label><label><input type="radio" name="side" value="ขวา"> ขวา</label><label><input type="radio" name="side" value="ทั้งสองข้าง"> ทั้งสองข้าง</label></div></fieldset>
+          <fieldset class="f"><legend>รถมีแร็คข้างหรือขาจับกระเป๋าแล้วหรือยัง</legend>
+            <div class="radios"><label><input type="radio" name="rack" value="มีแล้ว"> มีแล้ว</label><label><input type="radio" name="rack" value="ยังไม่มี"> ยังไม่มี</label><label><input type="radio" name="rack" value="ไม่แน่ใจ" checked> ไม่แน่ใจ</label></div></fieldset>
+          <fieldset class="f"><legend>ไฟเลี้ยวหลังเป็นของเดิมจากโรงงานไหม</legend>
+            <div class="radios"><label><input type="radio" name="sig" value="ของเดิม"> ของเดิม</label><label><input type="radio" name="sig" value="เปลี่ยนแล้ว"> เปลี่ยนแล้ว</label><label><input type="radio" name="sig" value="ไม่แน่ใจ" checked> ไม่แน่ใจ</label></div></fieldset>
+        </div>
+        <div class="f" id="q-wal" hidden><label for="q-wtype">แบบกระเป๋าเงิน</label>
+          <select id="q-wtype"><option>ใบยาว</option><option>ใบยาว พร้อมโซ่</option><option>ใบสั้น</option><option>ยังไม่แน่ใจ ให้ร้านแนะนำ</option></select></div>
+        <fieldset class="f"><legend>สีหนัง</legend>
+          <div class="swatches" id="q-color">
+            <label><input type="radio" name="lc" value="สีแทน" checked><span class="sw" style="--c1:#c08a5a;--c2:#9c6a42"></span>แทน</label>
+            <label><input type="radio" name="lc" value="สีน้ำตาลเข้ม"><span class="sw" style="--c1:#5e4c45;--c2:#3c302b"></span>น้ำตาลเข้ม</label>
+            <label><input type="radio" name="lc" value="สีโอ้คเงา"><span class="sw gl" style="--c1:#a8664a;--c2:#7e4630"></span>โอ้คเงา</label>
+            <label><input type="radio" name="lc" value="สีดำด้าน"><span class="sw" style="--c1:#3d4144;--c2:#2a2d2f"></span>ดำด้าน</label>
+            <label><input type="radio" name="lc" value="สีแดงเชอร์รี่เงา"><span class="sw gl" style="--c1:#6e3040;--c2:#4a1c28"></span>แดงเชอร์รี่เงา</label>
+            <label><input type="radio" name="lc" value="สีดำเงา"><span class="sw gl" style="--c1:#2a2d2f;--c2:#0e0f10"></span>ดำเงา</label>
+          </div></fieldset>
+        <fieldset class="f"><legend>สีอะไหล่ (หัวเข็มขัด หมุด ห่วง)</legend>
+          <div class="swatches" id="q-hw">
+            <label><input type="radio" name="hw" value="ทองเหลือง" checked><span class="sw" style="--c1:#e2c584;--c2:#8f6d2e"></span>ทองเหลือง</label>
+            <label><input type="radio" name="hw" value="เงิน"><span class="sw" style="--c1:#f2f2f2;--c2:#8d8d8d"></span>เงิน</label>
+            <label><input type="radio" name="hw" value="ดำ"><span class="sw" style="--c1:#5a5a5a;--c2:#0d0d0d"></span>ดำ</label>
+          </div></fieldset>
+      </div>
       <div class="f"><label for="q-detail">ลายหรือสีที่ต้องการ</label><textarea id="q-detail" placeholder="เช่น ลายเปลวไฟสีแดงบนพื้นดำ ด้านข้างเป็นภาพเหมือนสัตว์เลี้ยง"></textarea></div>
       <div class="f"><span class="flabel" id="q-img-l">แนบรูปตัวอย่าง (ไม่เกิน 6 รูป)</span>
         <label class="drop" for="q-img"><input type="file" id="q-img" accept="image/*" multiple aria-labelledby="q-img-l"><span><b>+ เลือกรูป</b><br><span class="note">รูปลายที่ชอบ รูปชิ้นงาน หรือรูปรถ</span></span></label>
@@ -956,16 +998,26 @@ $('#q-img').onchange=e=>{const add=[...e.target.files].filter(f=>f.type.startsWi
 const chInput=$('#q-contact'), chLabel=$('#q-contact-l');
 const chText={'LINE':'LINE ID','โทรศัพท์':'หมายเลขโทรศัพท์','อีเมล':'อีเมล'};
 $$('input[name=ch]').forEach(r=>r.onchange=()=>{chLabel.innerHTML=chText[r.value]+' <span class="req">*</span>';chInput.type=r.value==='อีเมล'?'email':r.value==='โทรศัพท์'?'tel':'text'});
-const otherW=$('#q-other-w'); $('#q-prod').onchange=e=>{otherW.hidden=e.target.value!=='อื่นๆ';if(!otherW.hidden)$('#q-other').focus()};
+const otherW=$('#q-other-w'), LEA=['กระเป๋าหนังข้างรถ','กระเป๋าเงินหนัง','งานเครื่องหนังอื่นๆ'];
+function leaSync(){const v=$('#q-prod').value;$('#q-lea').hidden=!LEA.includes(v);$('#q-bag').hidden=v!=='กระเป๋าหนังข้างรถ';$('#q-wal').hidden=v!=='กระเป๋าเงินหนัง'}
+$('#q-prod').onchange=e=>{otherW.hidden=e.target.value!=='อื่นๆ';leaSync();if(!otherW.hidden)$('#q-other').focus()};
+$('#q-size').onchange=e=>{$('#q-sizecm').hidden=e.target.value!=='ระบุขนาดเอง';if(!$('#q-sizecm').hidden)$('#q-sizecm').focus()};
 $('#qf').onsubmit=e=>{
   e.preventDefault();
   const name=$('#q-name').value.trim(), prod=$('#q-prod').value, contact=chInput.value.trim(), other=$('#q-other').value.trim();
   const prodName=prod==='อื่นๆ'?(other?'อื่นๆ: '+other:''):prod;
-  const miss=[!name&&'ชื่อ',!prod&&'ชิ้นงาน',prod==='อื่นๆ'&&!other&&'ชิ้นงานที่ต้องการ',!contact&&'ช่องทางติดต่อกลับ'].filter(Boolean);
+  const bike=$('#q-bike').value.trim();
+  const miss=[!name&&'ชื่อ',!prod&&'ชิ้นงาน',prod==='อื่นๆ'&&!other&&'ชิ้นงานที่ต้องการ',prod==='กระเป๋าหนังข้างรถ'&&!bike&&'รุ่นรถ',!contact&&'ช่องทางติดต่อกลับ'].filter(Boolean);
   if(miss.length){$('#err').textContent='กรุณากรอก '+miss.join(', ');return}
   $('#err').textContent='';
-  const ch=$('input[name=ch]:checked').value;
-  const text=`สวัสดีครับ ขอสอบถามรายละเอียดงาน\nชื่อ: ${name}\nชิ้นงาน: ${prodName}\nลาย/สีที่อยากได้: ${$('#q-detail').value.trim()||'-'}\nงบประมาณ: ${$('#q-budget').value}\nติดต่อกลับทาง ${ch}: ${contact}${qImgs.length?`\nแนบรูปตัวอย่าง ${qImgs.length} รูป`:''}`;
+  const ch=$('input[name=ch]:checked').value, rv=n=>($(`input[name=${n}]:checked`)||{}).value||'-';
+  let lea='';
+  if(LEA.includes(prod)){
+    if(prod==='กระเป๋าหนังข้างรถ'){const sz=$('#q-size').value==='ระบุขนาดเอง'?($('#q-sizecm').value.trim()||'ระบุเอง (ยังไม่ได้กรอก)')+' ซม.':$('#q-size').value;
+      lea+=`รถรุ่น: ${bike}\nทรงกระเป๋า: ${$('#q-btype').value}\nขนาด: ${sz}\nติดด้าน: ${rv('side')}\nแร็คข้าง/ขาจับ: ${rv('rack')}\nไฟเลี้ยวหลัง: ${rv('sig')}\n`}
+    if(prod==='กระเป๋าเงินหนัง')lea+=`แบบกระเป๋าเงิน: ${$('#q-wtype').value}\n`;
+    lea+=`สีหนัง: ${rv('lc')}\nสีอะไหล่: ${rv('hw')}\nงานเย็บมือ\n`}
+  const text=`สวัสดีครับ ขอสอบถามรายละเอียดงาน\nชื่อ: ${name}\nชิ้นงาน: ${prodName}\n${lea}ลาย/สีที่อยากได้: ${$('#q-detail').value.trim()||'-'}\nงบประมาณ: ${$('#q-budget').value}\nติดต่อกลับทาง ${ch}: ${contact}${qImgs.length?`\nแนบรูปตัวอย่าง ${qImgs.length} รูป`:''}`;
   $('#msg').textContent=text;
   $('#toLine').href='https://line.me/R/oaMessage/%40521vtynt/?'+encodeURIComponent(text);
   $('#toMail').href='mailto:artofchopper@artofchopper.com?subject='+encodeURIComponent('ติดต่อเรื่องงาน: '+prodName)+'&body='+encodeURIComponent(text);
@@ -1203,7 +1255,7 @@ $('#ru').oninput=e=>{st.u=+e.target.value;paint()}; $('#rv').oninput=e=>{st.v=+e
 $('#rm').onclick=()=>{st.img=null;$('#adj').style.display='none';$('#upname').textContent='อัปโหลดลายที่ต้องการ (แนะนำไฟล์ PNG พื้นหลังโปร่งใส)';$('#file').value='';paint()};
 $('#use').onclick=()=>{
   const pn={full:'หมวกคลาสสิก',half:'หมวกกะลา',cup:'แก้วเก็บความเย็น'}[st.prod];
-  $('#q-prod').value=pn; otherW.hidden=true;
+  $('#q-prod').value=pn; otherW.hidden=true; leaSync();
   const fn={gloss:'เงา',matte:'ด้าน',flake:'สีเกล็ด'}[st.fin];
   const cn=(colors.find(c=>c[0].toLowerCase()===st.color.toLowerCase())||[0,st.color])[1];
   const line=`แบบที่ลองบนเว็บ: สีพื้น ${cn}, ผิว${fn}${st.img?', มีลายที่อัปโหลด (จะส่งไฟล์ในแชท)':''}`;
