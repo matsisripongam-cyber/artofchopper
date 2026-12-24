@@ -1308,7 +1308,7 @@ const sb=document.querySelectorAll('.sb-img img');let bi=0;if(!reduce&&sb.length
 <script>(function(){var f=document.getElementById('trkF');if(!f)return;f.addEventListener('submit',function(e){e.preventDefault();var v=document.getElementById('trkIn').value.trim().toUpperCase().replace(/\s+/g,''),er=document.getElementById('trkErr');
 if(!/^AOC-[A-Z0-9-]{4,}$/.test(v)){er.textContent='กรุณาใส่หมายเลขคำสั่งซื้อที่ขึ้นต้นด้วย AOC- เช่น AOC-6912-ABC123';return}er.textContent='';location.href='shop.html#track='+encodeURIComponent(v)})})();</script>
 <script>(async function(){
-  const NAME={half:'หมวกกะลา',classic:'หมวกคลาสสิก',bag:'กระเป๋าหนังข้างรถ',wallet:'กระเป๋าเงินใบยาวหนังวัวแท้',visor:'แก๊ปหนังหมวกกันน็อค เพ้นท์มือ'};
+  const NAME={half:'หมวกกะลา',classic:'หมวกคลาสสิก',bag:'กระเป๋าหนังข้างรถ',wallet:'กระเป๋าเงินใบยาวหนังวัวแท้',visor:'แก๊ปหนังหมวกกันน็อค เพ้นท์มือ',glove:'ถุงมือหนัง เพ้นท์มือ'};
   const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const baht=n=>'฿'+Number(n||0).toLocaleString('th-TH');
   const im=(k,t)=>/^(\/_blob\/|https:\/\/)/.test(k)?k:`media/shop/${k}${t?'-t':''}.jpg`;
@@ -1320,7 +1320,7 @@ if(!/^AOC-[A-Z0-9-]{4,}$/.test(v)){er.textContent='กรุณาใส่ห�
   if(!sale.length&&!giftOn){sec.hidden=true;return}
   document.getElementById('pmList').innerHTML=sale.map(p=>{const off=Math.round((1-p.price/p.was)*100),side=p.img.slice(1,4);
     return `<a class="pm" href="shop.html?p=${esc(p.id)}"><div class="pm-ph"><div class="main"><img src="${esc(im(p.img[0]))}" alt="${esc(NAME[p.type]||'')} ${esc(p.id)}" loading="lazy"><span class="pm-off">ลด ${off}%</span></div>${side.length?`<div class="side">${side.map(k=>`<img src="${esc(im(k,1))}" alt="" loading="lazy">`).join('')}</div>`:''}</div>
-      <div class="pm-b"><span class="code">${esc(p.id)}</span><h3>${esc(NAME[p.type]||'')}</h3><div class="pm-pr"><s>ปกติ ${baht(p.was)}</s><b>${baht(p.price)}</b></div><p>${p.type==='visor'?'งานหนังเพ้นท์มือจากช่างของร้าน':p.type==='bag'||p.type==='wallet'?'งานหนังวัวแท้จากช่างของร้าน':'งานพ่นมือจากช่างของร้าน'} พร้อมส่ง สั่งซื้อและชำระเงินผ่าน QR พร้อมเพย์ได้ทันที</p><span class="btn solid">สั่งซื้อเลย</span></div></a>`}).join('');
+      <div class="pm-b"><span class="code">${esc(p.id)}</span><h3>${esc(NAME[p.type]||'')}</h3><div class="pm-pr"><s>ปกติ ${baht(p.was)}</s><b>${baht(p.price)}</b></div><p>${p.type==='visor'||p.type==='glove'?'งานหนังเพ้นท์มือจากช่างของร้าน':p.type==='bag'||p.type==='wallet'?'งานหนังวัวแท้จากช่างของร้าน':'งานพ่นมือจากช่างของร้าน'} พร้อมส่ง สั่งซื้อและชำระเงินผ่าน QR พร้อมเพย์ได้ทันที</p><span class="btn solid">สั่งซื้อเลย</span></div></a>`}).join('');
   sec.hidden=false;document.querySelectorAll('.navpromo').forEach(a=>a.hidden=false);
 })();</script>
 <script src="track.js" defer></script>
