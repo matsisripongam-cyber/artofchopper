@@ -22,6 +22,13 @@
 .aoc-shop .card .ph{position:relative;aspect-ratio:4/5;background:#000;cursor:zoom-in;border:0;padding:0;display:block;width:100%}
 .aoc-shop .card .ph img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
 @media(hover:hover){.aoc-shop .card:hover .ph img{transform:scale(1.04)}}
+.aoc-shop .card .gift{position:absolute;left:10px;bottom:10px;background:#f2e6c9;color:#151515;font-weight:600;border-radius:999px;padding:3px 12px;font-size:14px}
+.aoc-shop .gift-note{margin:6px 0 12px;padding:10px 14px;border:1px solid #f2e6c955;border-radius:12px;background:#f2e6c914;font-size:16px;line-height:1.45}
+.aoc-shop .gift-note b{color:#f2e6c9}
+.aoc-shop .giftbar{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:0 0 18px;padding:14px 18px;border-radius:14px;background:#f2e6c9;color:#151515;font-size:16px}
+.aoc-shop .giftbar b{font-size:18px}
+.aoc-shop .giftbar[hidden],.aoc-shop .gift-note[hidden]{display:none}
+.aoc-shop .ci .gl{font-size:14px;color:#f2e6c9;margin-top:2px}
 .aoc-shop .card .ang{position:absolute;right:10px;bottom:10px;background:#0b0b0bcc;border-radius:999px;padding:2px 10px;font-size:14px}
 .aoc-shop .card .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
 .aoc-shop .card .code{font:400 20px/1 Anton,sans-serif;letter-spacing:.04em}
