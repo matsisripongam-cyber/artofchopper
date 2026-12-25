@@ -323,7 +323,7 @@ dialog.modal .sheet{height:auto;max-height:calc(100dvh - 24px);border-radius:22p
   <div class="sh"><h2 id="dPt">สินค้า</h2><button class="x" type="button" data-close aria-label="ปิด">×</button></div>
   <div class="sb">
     <div class="two"><div class="f"><label for="ppType">ประเภท</label><select id="ppType"><option value="half">หมวกกะลา</option><option value="classic">หมวกคลาสสิกเต็มใบ</option><option value="bag">กระเป๋าหนังข้างรถ</option><option value="wallet">กระเป๋าเงินใบยาวหนังวัวแท้</option><option value="visor">แก๊ปหนังหมวกกันน็อค เพ้นท์มือ</option><option value="glove">ถุงมือหนัง เพ้นท์มือ</option></select></div>
-      <div class="f"><label for="ppPrice">ราคาขาย (บาท)</label><input type="number" id="ppPrice" min="0" step="50"></div></div>
+      <div class="f"><label for="ppPrice">ราคาขาย (บาท)</label><input type="number" id="ppPrice" min="0" step="50"></div><div class="f"><label for="ppSize">ไซส์ (ถ้ามี)</label><input id="ppSize" maxlength="20" placeholder="เช่น S, M, L, 58 ซม."></div></div>
     <div class="f"><label for="ppWas">ราคาปกติก่อนลด (ใส่เมื่อจัดโปรโมชัน เว้นว่างถ้าไม่มีโปร)</label><input type="number" id="ppWas" min="0" step="50" placeholder="เช่น 2200"><span class="mute" style="font-size:13px">ถ้าใส่ราคานี้ สินค้าจะขึ้นในส่วนโปรโมชันของหน้าแรก และแสดงราคาขีดฆ่าในหน้า Shop</span></div>
     <div class="f" id="ppTechW"><span class="mute" style="font-size:14px">เทคนิค</span><div class="acts"><label><input type="checkbox" value="air" name="ppTech"> แอร์บรัช</label><label><input type="checkbox" value="flake" name="ppTech"> สีเกล็ด</label><label><input type="checkbox" value="pin" name="ppTech"> พินสไตรป์</label></div></div>
     <div class="f"><span class="mute" style="font-size:14px">รูปสินค้า (รูปแรกคือรูปปก กด ★ เพื่อตั้งเป็นปก)</span><div class="imgs" id="ppImgs"></div>
@@ -393,8 +393,8 @@ async function loadAll(){
     const [os,ps,st,rv]=await Promise.all([SB.from('orders').select('*').order('created_at',{ascending:false}).limit(2000),SB.from('products').select('*').order('sort'),SB.from('site').select('*'),SB.from('reviews').select('*').order('created_at',{ascending:false})]);
     if(os.error||ps.error)throw 0;
     rows=os.data.map(toRow);
-    const P=ps.data;BASEP.splice(0,BASEP.length,...P.filter(p=>ORIG.has(p.id)).map(p=>({id:p.id,type:p.type,price:p.price,was:+p.was_price||0,tech:p.tech||[],img:p.img||[],sort:p.sort})));
-    cat={items:{},custom:P.filter(p=>!ORIG.has(p.id)).map(p=>({id:p.id,type:p.type,price:p.price,was:+p.was_price||0,tech:p.tech||[],img:p.img||[],sort:p.sort}))};
+    const P=ps.data;BASEP.splice(0,BASEP.length,...P.filter(p=>ORIG.has(p.id)).map(p=>({id:p.id,type:p.type,price:p.price,was:+p.was_price||0,tech:p.tech||[],img:p.img||[],sort:p.sort,size:p.size||''})));
+    cat={items:{},custom:P.filter(p=>!ORIG.has(p.id)).map(p=>({id:p.id,type:p.type,price:p.price,was:+p.was_price||0,tech:p.tech||[],img:p.img||[],sort:p.sort,size:p.size||''}))};
     P.forEach(p=>{const y={};if(p.soldout)y.soldout=true;if(p.hidden)y.hidden=true;if(p.featured)y.featured=true;if(Object.keys(y).length)cat.items[p.id]=y});
     const site=Object.fromEntries((st.data||[]).map(x=>[x.key,x.data]));
     content={fields:{...((site.content||{}).fields||{})},galleries:{...((site.content||{}).galleries||{})}};
@@ -531,7 +531,7 @@ async function setState(r,state,extra={},quiet){
 }
 
 const saveCat=async()=>{const all=[...BASEP,...(cat.custom||[])];
-  const rowsP=all.map((p,i)=>{const x=cat.items[p.id]||{};return{id:p.id,type:p.type,price:+x.price>0?+x.price:+p.price,tech:Array.isArray(x.tech)?x.tech:(p.tech||[]),img:(Array.isArray(x.img)?x.img:p.img).map(k=>String(k)),hidden:!!x.hidden,soldout:!!x.soldout,featured:!!x.featured,sort:p.sort??i,was_price:+p.was>0?+p.was:null}});
+  const rowsP=all.map((p,i)=>{const x=cat.items[p.id]||{};return{id:p.id,type:p.type,price:+x.price>0?+x.price:+p.price,tech:Array.isArray(x.tech)?x.tech:(p.tech||[]),img:(Array.isArray(x.img)?x.img:p.img).map(k=>String(k)),hidden:!!x.hidden,soldout:!!x.soldout,featured:!!x.featured,sort:p.sort??i,was_price:+p.was>0?+p.was:null,size:(p.size||'').trim()||null}});
   const u=await SB.from('products').upsert(rowsP);if(u.error)throw u.error;
   const keep=new Set(all.map(p=>p.id));const {data}=await SB.from('products').select('id');const gone=(data||[]).map(x=>x.id).filter(id=>!keep.has(id));
   if(gone.length){const d=await SB.from('products').delete().in('id',gone);if(d.error)throw d.error}
@@ -590,8 +590,8 @@ async function uploadImage(file){if(!assets)throw new Error('no assets');const b
 /* product editor (new or existing) */
 let pe=null;
 function openProd(id){const p=id?byIdF(id):null;const custom=p&&(cat.custom||[]).find(c=>c.id===p.id);
-  pe={id:p?p.id:null,isNew:!p,custom:!!custom,type:p?p.type:'half',was:p?(+p.was||''):'',price:p?(+((cat.items[p.id]||{}).price)||p.price):'',tech:p?[...((cat.items[p.id]||{}).tech||p.tech||[])]:['air'],img:p?[...curImgs(p)]:[]};
-  $('#dPt').textContent=p?'สินค้า '+p.id:'เพิ่มสินค้าใหม่';$('#ppType').value=pe.type;$('#ppType').disabled=!!p;$('#ppPrice').value=pe.price;$('#ppWas').value=pe.was||'';
+  pe={id:p?p.id:null,isNew:!p,custom:!!custom,type:p?p.type:'half',was:p?(+p.was||''):'',price:p?(+((cat.items[p.id]||{}).price)||p.price):'',tech:p?[...((cat.items[p.id]||{}).tech||p.tech||[])]:['air'],img:p?[...curImgs(p)]:[],size:p?(p.size||''):''};
+  $('#dPt').textContent=p?'สินค้า '+p.id:'เพิ่มสินค้าใหม่';$('#ppType').value=pe.type;$('#ppType').disabled=!!p;$('#ppPrice').value=pe.price;$('#ppWas').value=pe.was||'';$('#ppSize').value=pe.size||'';
   $$('input[name=ppTech]').forEach(i=>i.checked=pe.tech.includes(i.value));$('#ppDel').hidden=!pe.custom;$('#ppErr').textContent='';drawImgs();syncTech();$('#dP').showModal()}
 const syncTech=()=>{$('#ppTechW').hidden=['bag','wallet','visor','glove'].includes($('#ppType').value)};$('#ppType').onchange=syncTech;
 function drawImgs(){$('#ppImgs').innerHTML=pe.img.map((k,i)=>`<div class="im ${i?'':'cover'}"><img src="${esc(imgUrl(k,1))}" alt=""><div class="b">${i?`<button type="button" data-cv="${i}" aria-label="ตั้งเป็นรูปปก">★</button>`:''}<button type="button" data-rm="${i}" aria-label="ลบรูปนี้">×</button></div></div>`).join('')||'<p class="mute" style="margin:0">ยังไม่มีรูป</p>';
@@ -600,14 +600,14 @@ function drawImgs(){$('#ppImgs').innerHTML=pe.img.map((k,i)=>`<div class="im ${i
 $('#ppUp').onchange=async e=>{const fs=[...e.target.files].filter(f=>f.type.startsWith('image/'));e.target.value='';if(!fs.length)return;
   if(!assets){$('#ppErr').textContent='อัปโหลดรูปจากหน้านี้ไม่ได้ในขณะนี้';return}$('#ppErr').textContent='กำลังอัปโหลด…';
   try{for(const f of fs){const r=await uploadImage(f);pe.img.push(r.u)}$('#ppErr').textContent=''}catch(_){$('#ppErr').textContent='อัปโหลดไม่สำเร็จ ลองอีกครั้ง'}drawImgs()};
-$('#ppSave').onclick=async()=>{const price=+$('#ppPrice').value,type=$('#ppType').value,tech=['bag','wallet','visor','glove'].includes(type)?[]:$$('input[name=ppTech]:checked').map(i=>i.value),was=+$('#ppWas').value||0;
+$('#ppSave').onclick=async()=>{const price=+$('#ppPrice').value,type=$('#ppType').value,tech=['bag','wallet','visor','glove'].includes(type)?[]:$$('input[name=ppTech]:checked').map(i=>i.value),was=+$('#ppWas').value||0,size=$('#ppSize').value.trim();
   if(was&&was<=price){$('#ppErr').textContent='ราคาปกติต้องสูงกว่าราคาขาย หรือเว้นว่างถ้าไม่มีโปร';return}
   if(!(price>0)){$('#ppErr').textContent='กรุณาใส่ราคา';return}if(!pe.img.length){$('#ppErr').textContent='กรุณาอัปโหลดรูปอย่างน้อย 1 รูป';return}
   const b=$('#ppSave');b.disabled=true;
   try{if(pe.isNew){const pre={half:'H',classic:'C',bag:'B',wallet:'W',visor:'V',glove:'G'}[type];const n=Math.max(0,...allP().filter(p=>p.id.startsWith(pre)).map(p=>+p.id.slice(1)||0))+1;const id=pre+String(n).padStart(2,'0');
-      cat.custom=[...(cat.custom||[]),{id,type,price,was,tech,img:pe.img.filter(isUrl)}];toast('เพิ่มสินค้า '+id+' แล้ว')}
-    else if(pe.custom){cat.custom=cat.custom.map(c=>c.id===pe.id?{...c,price,was,tech,img:pe.img.filter(k=>isUrl(k)||/^[A-Z]\d\d-\d$/.test(k))}:c)}
-    else{const base=BASEP.find(p=>p.id===pe.id);base.was=was;const x={...(cat.items[pe.id]||{})};if(price!==base.price)x.price=price;else delete x.price;
+      cat.custom=[...(cat.custom||[]),{id,type,price,was,tech,size,img:pe.img.filter(isUrl)}];toast('เพิ่มสินค้า '+id+' แล้ว')}
+    else if(pe.custom){cat.custom=cat.custom.map(c=>c.id===pe.id?{...c,price,was,tech,size,img:pe.img.filter(k=>isUrl(k)||/^[A-Z]\d\d-\d$/.test(k))}:c)}
+    else{const base=BASEP.find(p=>p.id===pe.id);base.was=was;base.size=size;const x={...(cat.items[pe.id]||{})};if(price!==base.price)x.price=price;else delete x.price;
       if(JSON.stringify(pe.img)!==JSON.stringify(base.img))x.img=pe.img;else delete x.img;if(JSON.stringify(tech)!==JSON.stringify(base.tech))x.tech=tech;else delete x.tech;cat.items[pe.id]=x}
     await saveCat();$('#dP').close();drawProducts();if(!pe.isNew)toast('บันทึกแล้ว')}catch(_){$('#ppErr').textContent='บันทึกไม่สำเร็จ'}b.disabled=false};
 $('#ppDel').onclick=async()=>{const b=$('#ppDel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='กดอีกครั้งเพื่อยืนยันการลบ';return}

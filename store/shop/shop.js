@@ -38,7 +38,7 @@ function render(){
   $('#shopCount').textContent=`${list.length} รายการ`;
   $('#grid').innerHTML=list.map(p=>`<article class="card">
     <button class="ph" type="button" data-open="${p.id}" aria-label="ดูรายละเอียด ${p.id}"><img src="${img(p.img[0],1)}" alt="${noun(p)} ${p.id} ${TYPE[p.type]}" loading="lazy">${onSale(p)?`<span class="promo">ลด ${offPct(p)}%</span>`:''}${gift(p)?'<span class="gift">แถมแก๊ปหนัง</span>':''}${p.img.length>1?`<span class="ang">${p.img.length} มุม</span>`:''}</button>
-    <div class="bd"><div class="code">${p.id}</div><div class="meta">${TYPE[p.type]}</div><div class="tags">${p.tech.map(t=>`<span>${TECH[t]}</span>`).join('')}</div>
+    <div class="bd"><div class="code">${p.id}</div><div class="meta">${TYPE[p.type]}${p.size?` · ไซส์ ${esc(p.size)}`:''}</div><div class="tags">${p.tech.map(t=>`<span>${TECH[t]}</span>`).join('')}</div>
     <div class="row"><span>${priceHTML(p)}</span>${p.soldout?'<button class="btn" type="button" disabled>ขายแล้ว</button>':`<button class="btn solid" type="button" data-add="${p.id}">ใส่ตะกร้า</button>`}</div></div></article>`).join('')||'<p class="empty">ไม่มีสินค้าในหมวดนี้</p>';
 }
 $('#grid').addEventListener('click',e=>{const a=e.target.closest('[data-add]'),o=e.target.closest('[data-open]');if(a)addCart(a.dataset.add,1);else if(o)showProd(o.dataset.open)});
@@ -71,7 +71,7 @@ $('#dProd').addEventListener('close',()=>seoOff());
 /* ---------- product ---------- */
 let cur=null,q=1; /* every piece is one of a kind: qty fixed at 1 */
 function showProd(id){cur=byId[id];q=1;try{window.aocTrack&&aocTrack('product',id)}catch(_){}
-  $('#pdCode').textContent=cur.id;$('#pdPrice').innerHTML=onSale(cur)?`<span class="was">${baht(cur.was)}</span> ${baht(cur.price)} <span class="off">ลด ${offPct(cur)}%</span>`:baht(cur.price);$('#pdType').textContent=TYPE[cur.type];$('#pdGift').hidden=!gift(cur);$('#pdTech').textContent=cur.tech.map(t=>TECH[t]).join(' · ');$('#pdTech').hidden=$('#pdTech').previousElementSibling.hidden=!cur.tech.length;$('#pdAng').textContent=cur.img.length+' มุม';
+  $('#pdCode').textContent=cur.id;$('#pdPrice').innerHTML=onSale(cur)?`<span class="was">${baht(cur.was)}</span> ${baht(cur.price)} <span class="off">ลด ${offPct(cur)}%</span>`:baht(cur.price);$('#pdType').textContent=TYPE[cur.type];$('#pdSizeT').hidden=$('#pdSize').hidden=!cur.size;$('#pdSize').textContent=cur.size||'';$('#pdGift').hidden=!gift(cur);$('#pdTech').textContent=cur.tech.map(t=>TECH[t]).join(' · ');$('#pdTech').hidden=$('#pdTech').previousElementSibling.hidden=!cur.tech.length;$('#pdAng').textContent=cur.img.length+' มุม';
   $('#pdThumbs').innerHTML=cur.img.map((k,i)=>`<button type="button" data-i="${i}" aria-label="ภาพมุมที่ ${i+1}"><img src="${img(k,1)}" alt="${pName(cur)} มุมที่ ${i+1}"></button>`).join('');
   setImg(0);open($('#dProd'));seoOn(cur)}
 let curI=0;
@@ -113,7 +113,7 @@ drawCart();
 /* ---------- data (shared order store) ---------- */
 const SB=window.sb||null;
 const okImg=k=>/^https:\/\//.test(k)||/^[A-Z]\d\d-\d$/.test(k);
-const applyRows=rows=>{const L=rows.map(r=>({id:r.id,type:r.type,price:+r.price||0,was:+r.was_price||0,tech:(r.tech||[]).filter(t=>TECH[t]),img:(r.img||[]).filter(okImg),soldout:!!r.soldout,hidden:!!r.hidden})).filter(p=>TYPE[p.type]&&p.img.length);
+const applyRows=rows=>{const L=rows.map(r=>({id:r.id,type:r.type,price:+r.price||0,was:+r.was_price||0,tech:(r.tech||[]).filter(t=>TECH[t]),img:(r.img||[]).filter(okImg),soldout:!!r.soldout,hidden:!!r.hidden,size:r.size||''})).filter(p=>TYPE[p.type]&&p.img.length);
   if(!L.length)return;PRODUCTS.splice(0,PRODUCTS.length,...L);Object.keys(byId).forEach(k=>delete byId[k]);PRODUCTS.forEach(p=>byId[p.id]=p);
   cart=cart.filter(i=>byId[i.id]&&!byId[i.id].hidden&&!byId[i.id].soldout);saveCart();render();ldList()};
 const ready=(async()=>{if(!SB)return;try{
