@@ -9,16 +9,51 @@ from mathutils import Vector, Quaternion
 
 OUT = sys.argv[-1] if len(sys.argv) > 1 and os.path.isdir(sys.argv[-1]) else os.path.expanduser('~')
 
-bpy.ops.wm.read_factory_settings(use_empty=True)
-scn = bpy.context.scene
+if bpy.app.background:                       # command line: start from an empty file
+    bpy.ops.wm.read_factory_settings(use_empty=True); scn = bpy.context.scene
+else:                                        # inside an open Blender: build in a new scene, leave the user's work alone
+    scn = bpy.data.scenes.new('AOC Glove'); bpy.context.window.scene = scn
 
 # ---------- body: signed distance field, smooth unions, marching cubes ----------
 import numpy as np
-from skimage.measure import marching_cubes
 
 H = 0.0011                                   # voxel size, metres
 xs = np.arange(-0.075, 0.105, H); ys = np.arange(-0.035, 0.035, H); zs = np.arange(-0.085, 0.200, H)
 X, Y, Z = np.meshgrid(xs, ys, zs, indexing='ij')
+
+
+def surface_nets(d, h, origin):
+    """Naive surface nets in pure numpy (no extra packages, runs in any Blender)."""
+    m = d < 0
+    nx, ny, nz = d.shape
+    C = [(a, b, c) for a in (0, 1) for b in (0, 1) for c in (0, 1)]
+    corner = lambda a, b, c: m[a:nx - 1 + a, b:ny - 1 + b, c:nz - 1 + c]
+    cnt = sum(corner(*k).astype(np.int8) for k in C)
+    act = (cnt > 0) & (cnt < 8)
+    acc = np.zeros(act.shape + (3,), np.float32); num = np.zeros(act.shape, np.float32)
+    E = [((0,0,0),(1,0,0)),((0,1,0),(1,1,0)),((0,0,1),(1,0,1)),((0,1,1),(1,1,1)),
+         ((0,0,0),(0,1,0)),((1,0,0),(1,1,0)),((0,0,1),(0,1,1)),((1,0,1),(1,1,1)),
+         ((0,0,0),(0,0,1)),((1,0,0),(1,0,1)),((0,1,0),(0,1,1)),((1,1,0),(1,1,1))]
+    val = lambda a, b, c: d[a:nx - 1 + a, b:ny - 1 + b, c:nz - 1 + c]
+    for p, q in E:
+        va, vb = val(*p), val(*q); cross = (va < 0) != (vb < 0)
+        t = np.clip(va / np.where(va == vb, 1e-9, va - vb), 0, 1)
+        for ax in range(3):
+            acc[..., ax] += np.where(cross, p[ax] + t * (q[ax] - p[ax]), 0)
+        num += cross
+    idx = np.full(act.shape, -1, np.int64); idx[act] = np.arange(act.sum())
+    I, J, K = np.nonzero(act)
+    verts = (np.stack([I, J, K], 1) + acc[act] / num[act][:, None]) * h + origin
+    faces = []
+    # x edges: cells (i, j-1|j, k-1|k)
+    e = m[:-1, 1:-1, 1:-1] != m[1:, 1:-1, 1:-1]; i, j, k = np.nonzero(e); j += 1; k += 1; s = m[i, j, k]
+    q = np.stack([idx[i, j-1, k-1], idx[i, j, k-1], idx[i, j, k], idx[i, j-1, k]], 1); q[s] = q[s][:, ::-1]; faces.append(q)
+    e = m[1:-1, :-1, 1:-1] != m[1:-1, 1:, 1:-1]; i, j, k = np.nonzero(e); i += 1; k += 1; s = m[i, j, k]
+    q = np.stack([idx[i-1, j, k-1], idx[i-1, j, k], idx[i, j, k], idx[i, j, k-1]], 1); q[s] = q[s][:, ::-1]; faces.append(q)
+    e = m[1:-1, 1:-1, :-1] != m[1:-1, 1:-1, 1:]; i, j, k = np.nonzero(e); i += 1; j += 1; s = m[i, j, k]
+    q = np.stack([idx[i-1, j-1, k], idx[i, j-1, k], idx[i, j, k], idx[i-1, j, k]], 1); q[s] = q[s][:, ::-1]; faces.append(q)
+    f = np.concatenate(faces); f = f[(f >= 0).all(1)]
+    return verts, f
 
 def smin(a, b, k):
     h = np.clip(0.5 + 0.5 * (b - a) / k, 0, 1)
@@ -60,10 +95,9 @@ d = smin(d, capsule(tm, tt, 0.0122), 0.004)
 # welted side seam down the little-finger edge
 d = smin(d, capsule((-0.0405, -0.0128, -0.040), (-0.0395, -0.0118, 0.084), 0.0011), 0.0018)
 
-verts, faces, _, _ = marching_cubes(d, level=0.0, spacing=(H, H, H))
-verts += np.array((xs[0], ys[0], zs[0]))
+verts, faces = surface_nets(d, H, np.array((xs[0], ys[0], zs[0])))
 me = bpy.data.meshes.new('Glove')
-me.from_pydata([tuple(v) for v in verts], [], [tuple(f[::-1]) for f in faces])
+me.from_pydata([tuple(v) for v in verts], [], [tuple(f) for f in faces])
 me.update()
 glove = bpy.data.objects.new('Glove', me)
 scn.collection.objects.link(glove)
@@ -141,7 +175,7 @@ scn.world = bpy.data.worlds.new('World'); scn.world.color = (0.03, 0.03, 0.03)
 tris = sum(len(p.vertices) - 2 for p in glove.data.polygons)
 print('GLOVE_TRIS', tris, 'DIMS', tuple(round(d, 3) for d in glove.dimensions))
 
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'aoc_glove.blend'))
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'aoc_glove.blend'), copy=not bpy.app.background)
 bpy.ops.object.select_all(action='DESELECT'); glove.select_set(True); bind.select_set(True)
 bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'glove.glb'), export_format='GLB', use_selection=True,
                           export_apply=True, export_yup=True, export_normals=True, export_materials='EXPORT')
