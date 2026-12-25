@@ -616,7 +616,7 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
       <svg class="pmx-pin" viewBox="0 0 400 60" aria-hidden="true"><path d="M2 30 C80 30 110 6 160 18 S200 52 200 30 S240 8 240 30 S290 54 240 42 C290 6 320 30 398 30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="200" cy="30" r="3.2" fill="currentColor"/></svg>
       <div class="pmx-in">
         <div class="pmx-copy">
-          <span class="pmx-k">Free gift · ถึง 31 ธ.ค. 2569</span>
+          <span class="pmx-k">Free gift · ถึง 3 ม.ค. 2570</span>
           <p class="pmx-en big">Buy a helmet<br><span>get a visor free</span></p>
           <h3 class="pmx-h">ซื้อหมวก แถมแก๊ปหนังแฮนด์เมดฟรี</h3>
           <p class="pmx-sub">ทุกใบ ทั้งหมวกกะลาและหมวกคลาสสิก แก๊ปหนังทำมือจากช่างของร้าน 1 ชิ้น หมวกทุกใบมีใบเดียว</p>
@@ -1347,11 +1347,11 @@ if(!/^AOC-[A-Z0-9-]{4,}$/.test(v)){er.textContent='กรุณาใส่ห�
   const SB=window.sb||null;if(SB){try{const r=await SB.from('products').select('id,type,price,was_price,img,hidden,soldout').order('sort');if(r.data&&r.data.length)list=r.data.map(x=>({id:x.id,type:x.type,price:+x.price,was:+x.was_price||0,img:x.img||[],hidden:x.hidden,soldout:x.soldout}))}catch(_){}}
   const sale=list.filter(p=>!p.hidden&&!p.soldout&&+p.was>+p.price&&p.img&&p.img.length);
   const sec=document.getElementById('promo');if(!sec)return;
-  const giftOn=Date.now()<Date.parse('2027-01-01T00:00:00+07:00');document.getElementById('pmGift').hidden=!giftOn;
+  const giftOn=Date.now()<Date.parse('2027-01-04T00:00:00+07:00');document.getElementById('pmGift').hidden=!giftOn;
   if(giftOn){const SKIP=['H01','H02','H13','C09','C13','C16','C18'],hs=list.filter(p=>(p.type==='half'||p.type==='classic')&&!p.hidden&&!p.soldout&&p.img&&p.img.length&&!SKIP.includes(p.id)).sort(()=>Math.random()-.5);
     const ar=document.getElementById('pmxArch');if(ar&&hs.length){let [a,b]=ar.querySelectorAll('img'),k=0;a.src=im(hs[0].img[0]);ar.href='shop.html?p='+hs[0].id;
       if(hs.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(document.hidden)return;k=(k+1)%hs.length;const p=hs[k];b.onload=()=>{b.classList.remove('off');a.classList.add('off');[a,b]=[b,a];ar.href='shop.html?p='+p.id};b.src=im(p.img[0])},3500)}}
-  if(giftOn){const END=Date.parse('2026-12-31T23:59:59+07:00'),cd=document.getElementById('pmxCd'),u=k=>cd.querySelector(`[data-u=${k}]`),p=n=>String(n).padStart(2,'0');
+  if(giftOn){const END=Date.parse('2027-01-03T23:59:59+07:00'),cd=document.getElementById('pmxCd'),u=k=>cd.querySelector(`[data-u=${k}]`),p=n=>String(n).padStart(2,'0');
     const tick=()=>{let t=Math.max(0,Math.floor((END-Date.now())/1000));u('d').textContent=Math.floor(t/86400);u('h').textContent=p(Math.floor(t%86400/3600));u('m').textContent=p(Math.floor(t%3600/60));u('s').textContent=p(t%60)};tick();setInterval(tick,1000)}
   if(!sale.length&&!giftOn){sec.hidden=true;return}
   document.getElementById('pmList').innerHTML=sale.map(p=>{const off=Math.round((1-p.price/p.was)*100),side=p.img.slice(1,4);

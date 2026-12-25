@@ -1,8 +1,8 @@
 (()=>{
 const BASE=window.AOC_PRODUCTS||[];
 const PRODUCTS=BASE.map(p=>({...p}));
-/* promo: buy a helmet, get a plain handmade leather visor free until 31 Dec 2026 (Bangkok) */
-const GIFT_END=Date.parse('2027-01-01T00:00:00+07:00'),gift=p=>!!p&&(p.type==='half'||p.type==='classic')&&Date.now()<GIFT_END,GIFT='แก๊ปหนังแฮนด์เมด';
+/* promo: buy a helmet, get a plain handmade leather visor free until 3 Jan 2027 (Bangkok) */
+const GIFT_END=Date.parse('2027-01-04T00:00:00+07:00'),gift=p=>!!p&&(p.type==='half'||p.type==='classic')&&Date.now()<GIFT_END,GIFT='แก๊ปหนังแฮนด์เมด';
 const TYPE={half:'หมวกกะลา',classic:'หมวกคลาสสิก',bag:'กระเป๋าหนังข้างรถ',wallet:'กระเป๋าเงินใบยาวหนังวัวแท้',visor:'แก๊ปหนังหมวกกันน็อค เพ้นท์มือ',glove:'ถุงมือหนัง เพ้นท์มือ'};
 const noun=p=>p.type==='glove'?'ถุงมือ':p.type==='visor'?'แก๊ปหนัง':p.type==='bag'||p.type==='wallet'?'กระเป๋า':'หมวก';
 const onSale=p=>+p.was>+p.price;
