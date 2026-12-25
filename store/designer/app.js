@@ -313,7 +313,7 @@
     if (p === product) return;
     if (p === 'glove' && !glove) {
       toast('กำลังโหลดถุงมือ 3D…');
-      try { glove = AOC.createGlove(await AOC.loadGlove('media/glove.glb')); glove.group.position.y = 0.05; glove.group.visible = false; scene.add(glove.group); }
+      try { glove = AOC.createGlove(await AOC.loadGlove('media/glove-v4.glb')); glove.group.position.y = 0.05; glove.group.visible = false; scene.add(glove.group); }
       catch (_) { toast('โหลดถุงมือไม่สำเร็จ ลองรีเฟรชหน้า'); syncProduct(); return; }
     }
     if (!quiet) kept[product] = gfx.toJSON();
