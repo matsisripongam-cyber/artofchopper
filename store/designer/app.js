@@ -58,7 +58,14 @@
     gr.addColorStop(0, 'rgba(0,0,0,.7)'); gr.addColorStop(0.45, 'rgba(0,0,0,.28)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
     const ao = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.9), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
     ao.rotation.x = -Math.PI / 2; ao.position.y = floorY - 0.055; scene.add(ao); } // contact shadow under the hem
-  const gfx = AOC.createGraphics(scene, helmet, renderer);
+  /* the active product (helmet or glove pair) behind one placement interface */
+  const MODEL_KEYS = ['group', 'shell', 'P', 'inv', 'normalAt', 'decalDepth', 'defaultPlace', 'dupShift'];
+  const model = {}; const useModel = t => MODEL_KEYS.forEach(k => { model[k] = t[k]; });
+  useModel(helmet);
+  const gfx = AOC.createGraphics(scene, model, renderer);
+  let product = 'helmet', glove = null, gloveSize = 'L';
+  const kept = { helmet: [], glove: [] };
+  const addG = spec => { if (product === 'glove') { const { phi, th, ...rest } = spec; return gfx.add({ ...rest, size: (spec.size || 0.6) * 0.6 }); } return gfx.add(spec); };
 
   /* ---------- state ---------- */
   const COLORS = [['#0b0b0b', 'ดำเงา', 'gloss'], ['#121212', 'ดำด้าน', 'matte'], ['#eee3c4', 'ครีม / งาช้าง'], ['#173a28', 'เขียว British racing'], ['#f3f2ee', 'ขาว'], ['#18243b', 'น้ำเงินเนวี่'], ['#5a1420', 'เบอร์กันดี'], ['#ad0b16', 'แดง Art of Chopper']];
@@ -149,13 +156,13 @@
     });
   }
   $('#badgeList').innerHTML = Object.entries(AOC.BADGES).map(([k, n]) => `<button class="badge-b" data-b="${k}">${n}</button>`).join('');
-  $$('#badgeList button').forEach(b => b.onclick = async () => { const g = await gfx.add({ kind: 'badge', badge: b.dataset.b, color: '#efe9df', color2: '#ad0b16', size: b.dataset.b === 'wings' ? 0.9 : 0.45, phi: Math.PI * 1.5, th: Math.PI * 0.4 }); select(g); toast('เพิ่มลายแล้ว ลากบนหมวกเพื่อย้ายตำแหน่ง'); });
+  $$('#badgeList button').forEach(b => b.onclick = async () => { const g = await addG({ kind: 'badge', badge: b.dataset.b, color: '#efe9df', color2: '#ad0b16', size: b.dataset.b === 'wings' ? 0.9 : 0.45, phi: Math.PI * 1.5, th: Math.PI * 0.4 }); select(g); toast('เพิ่มลายแล้ว ลากบนหมวกเพื่อย้ายตำแหน่ง'); });
 
   /* ---------- 4. upload ---------- */
   const upload = async file => {
     if (!file || !/^image\/(png|jpe?g|webp|svg\+xml)$/.test(file.type)) return toast('รองรับไฟล์ PNG, JPG, WebP และ SVG');
     const src = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(file); });
-    const g = await gfx.add({ kind: 'image', src, name: file.name, size: 0.7, phi: Math.PI * 0.5 + 1.2, th: Math.PI * 0.45, color: '#efe9df' });
+    const g = await addG({ kind: 'image', src, name: file.name, size: 0.7, phi: Math.PI * 0.5 + 1.2, th: Math.PI * 0.45, color: '#efe9df' });
     select(g); toast('วางลายบนด้านข้างแล้ว ลากบนหมวกเพื่อย้าย');
   };
   $('#file').onchange = e => { upload(e.target.files[0]); e.target.value = ''; };
@@ -165,8 +172,8 @@
 
   /* ---------- 5. text & numbers ---------- */
   $('#txtFont').innerHTML = Object.keys(AOC.FONTS).map(f => `<option style="font-family:'${f}'">${f}</option>`).join('');
-  $('#txtAdd').onclick = async () => { const text = $('#txtIn').value.trim() || 'ART OF CHOPPER'; const g = await gfx.add({ kind: 'text', text, font: $('#txtFont').value, size: 0.9, phi: Math.PI * 1.5, th: Math.PI * 0.5 }); select(g); };
-  $('#numAdd').onclick = async () => { const g = await gfx.add({ kind: 'number', text: $('#numIn').value.trim() || '7', font: 'Anton', color: '#0b0b0b', color2: '#efe9df', size: 0.42, phi: Math.PI / 2 + 1.25, th: Math.PI * 0.42 }); select(g); };
+  $('#txtAdd').onclick = async () => { const text = $('#txtIn').value.trim() || 'ART OF CHOPPER'; const g = await addG({ kind: 'text', text, font: $('#txtFont').value, size: 0.9, phi: Math.PI * 1.5, th: Math.PI * 0.5 }); select(g); };
+  $('#numAdd').onclick = async () => { const g = await addG({ kind: 'number', text: $('#numIn').value.trim() || '7', font: 'Anton', color: '#0b0b0b', color2: '#efe9df', size: 0.42, phi: Math.PI / 2 + 1.25, th: Math.PI * 0.42 }); select(g); };
 
   /* ---------- graphic editor ---------- */
   const ed = $('#editor'), POS = { front: [Math.PI / 2, 0.36], back: [Math.PI * 1.5, 0.42], left: [Math.PI / 2 + 1.35, 0.45], right: [Math.PI / 2 - 1.35, 0.45], top: [Math.PI / 2, 0.06] };
@@ -218,13 +225,13 @@
   });
   renderer.domElement.addEventListener('pointermove', e => {
     if (!dragging) { stage.classList.toggle('can-grab', !!pick(e, gfx.meshes())); return; }
-    const hit = pick(e, [helmet.shell]); if (!hit) return;
-    const p = helmet.group.worldToLocal(hit.point.clone()), { phi, th } = helmet.inv(p);
+    const hit = pick(e, [model.shell]); if (!hit) return;
+    const p = model.group.worldToLocal(hit.point.clone()), { phi, th } = model.inv(p);
     dragging.phi = phi; dragging.th = Math.max(0.001, th); upd(['phi', 'th']); renderEditor();
   });
   const endDrag = e => { if (dragging) { dragging = null; controls.enabled = true; stage.classList.remove('grabbing'); }
     else if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 4 && selected && !pick(e, gfx.meshes())) { // click on bare shell moves the selected graphic there
-      const hit = pick(e, [helmet.shell]); if (hit) { const { phi, th } = helmet.inv(helmet.group.worldToLocal(hit.point.clone())); selected.phi = phi; selected.th = th; gfx.update(selected, ['phi', 'th']); renderEditor(); } }
+      const hit = pick(e, [model.shell]); if (hit) { const { phi, th } = model.inv(model.group.worldToLocal(hit.point.clone())); selected.phi = phi; selected.th = th; gfx.update(selected, ['phi', 'th']); renderEditor(); } }
     down = null; };
   renderer.domElement.addEventListener('pointerup', endDrag);
   renderer.domElement.addEventListener('pointercancel', endDrag);
@@ -247,7 +254,7 @@
   };
   const dataURLtoBlob = u => { const [h, b] = u.split(','), bin = atob(b), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: h.split(':')[1].split(';')[0] }); };
 
-  $('#dlShot').onclick = () => { const url = shoot(2400, 2400); save('art-of-chopper-helmet.png', dataURLtoBlob(url)); };
+  $('#dlShot').onclick = () => { const url = shoot(2400, 2400); save(`art-of-chopper-${product}.png`, dataURLtoBlob(url)); };
   $('#angles').onclick = () => {
     const names = [['three', 'มุมสามส่วนสี่'], ['front', 'ด้านหน้า'], ['left', 'ด้านซ้าย'], ['back', 'ด้านหลัง'], ['right', 'ด้านขวา'], ['top', 'ด้านบน']];
     const shots = names.map(([v, n]) => [shoot(900, 900, v), n]);
@@ -260,12 +267,13 @@
   };
   $('#sheetClose').onclick = () => $('#sheetDlg').hidden = true;
 
-  const snapshot = () => ({ app: 'art-of-chopper-helmet-studio', version: 1, savedAt: new Date().toISOString(), ...S, graphics: gfx.toJSON() });
+  const snapshot = () => ({ app: 'art-of-chopper-helmet-studio', version: 2, savedAt: new Date().toISOString(), ...S, product, size: product === 'glove' ? gloveSize : undefined, graphics: gfx.toJSON() });
   async function load(cfg) {
     if (!cfg || typeof cfg !== 'object') throw new Error('bad');
     S = { ...JSON.parse(JSON.stringify(DEFAULT)), ...cfg, deco: { ...DEFAULT.deco, ...(cfg.deco || {}) } };
     S.patterns = Array.isArray(cfg.patterns) ? cfg.patterns.filter(p => AOC.PATTERNS[p.type]) : [];
     S.trim = DEFAULT.trim; S.pad = DEFAULT.pad; S.strap = DEFAULT.strap; S.hardware = DEFAULT.hardware; S.deco = { ...DEFAULT.deco }; if (!FINISH[S.finish]) S.finish = 'gloss'; if (!helmet.HARDWARE[S.hardware]) S.hardware = 'chrome';
+    await setProduct(cfg.product === 'glove' ? 'glove' : 'helmet', true); if (cfg.product === 'glove' && AOC.GLOVE_SIZES[cfg.size]) setSize(cfg.size);
     gfx.clear(); select(null);
     for (const g of (Array.isArray(cfg.graphics) ? cfg.graphics : [])) if (['text', 'number', 'badge', 'image'].includes(g.kind)) await gfx.add(g);
     applyAll(); syncers.forEach(f => f()); renderPatterns(); renderGfxList();
@@ -295,10 +303,44 @@
   $('#present').onclick = () => { document.body.classList.add('present'); controls.autoRotate = true; syncRotate(); goView('three'); $('#exitPresent').focus(); };
   $('#exitPresent').onclick = () => { document.body.classList.remove('present'); controls.autoRotate = false; syncRotate(); };
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#sheetDlg').hidden) $('#sheetDlg').hidden = true; else if (document.body.classList.contains('present')) $('#exitPresent').click(); } });
-  $('#toQuote').onclick = () => { try { sessionStorage.setItem('aoc-design-note', `แบบจาก Helmet Studio: สี ${S.color} ผิว${FINISH[S.finish].label}, กราฟิก ${gfx.list.length} ชิ้น, ลาย ${S.patterns.length} แบบ`); } catch (_) {} };
+  $('#toQuote').onclick = () => { try { sessionStorage.setItem('aoc-design-note', product === 'glove' ? `แบบถุงมือหนังจาก Studio: สีเหลือง ไซส์ ${gloveSize}, กราฟิก ${gfx.list.length} ชิ้น` : `แบบจาก Helmet Studio: สี ${S.color} ผิว${FINISH[S.finish].label}, กราฟิก ${gfx.list.length} ชิ้น, ลาย ${S.patterns.length} แบบ`); } catch (_) {} };
+
+  /* ---------- product: helmet or glove pair ---------- */
+  const GLOVE_FINISH = { roughness: 0.42, metalness: 0, clearcoat: 0.25, clearcoatRoughness: 0.4, envMapIntensity: 0.8 };
+  function setSize(sz) { gloveSize = sz; if (glove) { glove.setSize(AOC.GLOVE_SIZES[sz]); glove.group.position.y = floorY - 0.02 - glove.floor * AOC.GLOVE_SIZES[sz]; gfx.list.forEach(g => gfx.update(g, ['phi'])); }
+    $$('#sizeList button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === sz)); }
+  async function setProduct(p, quiet) {
+    if (p === product) return;
+    if (p === 'glove' && !glove) {
+      toast('กำลังโหลดถุงมือ 3D…');
+      try { glove = AOC.createGlove(await AOC.loadGlove('media/glove.glb')); glove.group.position.y = 0.05; glove.group.visible = false; scene.add(glove.group); }
+      catch (_) { toast('โหลดถุงมือไม่สำเร็จ ลองรีเฟรชหน้า'); syncProduct(); return; }
+    }
+    if (!quiet) kept[product] = gfx.toJSON();
+    gfx.clear(); select(null);
+    product = p; helmet.group.visible = p === 'helmet'; if (glove) glove.group.visible = p === 'glove';
+    useModel(p === 'glove' ? glove : helmet);
+    if (p === 'glove') { gfx.setFinish(GLOVE_FINISH); setSize(gloveSize); } else applyFinish();
+    if (!quiet) for (const g of kept[p]) await gfx.add(g);
+    syncProduct(); renderGfxList(); goView(p === 'glove' ? 'front' : 'three');
+    if (!quiet) toast(p === 'glove' ? 'ถุงมือหนังสีเหลือง ลากลายวางบนหลังมือได้เลย' : 'กลับมาที่หมวกแล้ว');
+  }
+  function syncProduct() {
+    document.body.dataset.prod = product;
+    $$('[data-prod]').forEach(b => b.setAttribute('aria-pressed', b.dataset.prod === product));
+    $('#lblAround').firstChild.textContent = product === 'glove' ? 'ซ้าย / ขวา' : 'รอบหมวก';
+    $$('.tab').filter(t => getComputedStyle(t).display !== 'none').forEach((t, i) => { t.querySelector('b').textContent = i + 1; });
+    const first = $$('.tab').find(t => getComputedStyle(t).display !== 'none'); const cur = $$('.tab').find(t => t.getAttribute('aria-selected') === 'true');
+    if (!cur || getComputedStyle(cur).display === 'none') first && first.click();
+  }
+  $$('[data-prod]').forEach(b => b.onclick = () => setProduct(b.dataset.prod));
+  $('#sizeList').innerHTML = Object.keys(AOC.GLOVE_SIZES).map(k => `<button class="seg-b" data-s="${k}">${k}</button>`).join('');
+  $$('#sizeList button').forEach(b => b.onclick = () => setSize(b.dataset.s));
+  $$('[data-hand]').forEach(b => b.onclick = () => { if (!selected || !glove) return; const c = glove.hands[b.dataset.hand]; selected.phi = c.phi; selected.th = c.th; gfx.update(selected, ['phi', 'th']); renderEditor(); });
 
   let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 2600); }
 
-  applyAll(); syncers.forEach(f => f()); renderPatterns(); renderGfxList(); renderSaved(); syncRotate();
+  applyAll(); syncers.forEach(f => f()); renderPatterns(); renderGfxList(); renderSaved(); syncRotate(); syncProduct(); setSize('L');
+  if (/[?&#]p(roduct)?=glove/.test(location.search + location.hash)) setProduct('glove');
   window.__studio = { camera, controls, gfx, S: () => S, goView, load, select };
 })();

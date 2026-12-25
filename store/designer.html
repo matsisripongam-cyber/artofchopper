@@ -121,6 +121,13 @@ input[type=range]{width:100%;accent-color:var(--ink);height:28px}
 #sheet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
 #sheet figure{margin:0}#sheet img{width:100%;border-radius:8px;display:block}#sheet figcaption{font-size:15px;color:var(--mute);padding-top:4px}
 #exitPresent{position:absolute;right:16px;bottom:16px;display:none}
+.prod{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;margin-left:auto;margin-right:12px}
+.prod button{min-height:40px;padding:0 18px;border:0;border-radius:999px;background:none;color:inherit;font:600 16px Kanit,sans-serif;cursor:pointer}
+.prod button[aria-pressed=true]{background:#151515;color:#fff}
+body:not([data-prod=glove]) .glove-only,body[data-prod=glove] .helmet-only{display:none!important}
+.gcolor{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;width:max-content}
+.gcolor i{width:38px;height:38px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px #0003}
+.gcolor small{color:var(--mute)}
 body.present .side,body.present .top,body.present .views,body.present .vtools,body.present .hint{display:none}
 body.present .app{grid-template-columns:1fr;height:100%}
 body.present #exitPresent{display:inline-flex}
@@ -143,6 +150,7 @@ body.present #exitPresent{display:inline-flex}
 <body>
 <header class="top">
   <a class="brand" href="index.html"><img src="media/logo-180.png" alt=""><b>ART OF CHOPPER</b><span>Helmet Studio</span></a>
+  <div class="prod" role="group" aria-label="เลือกสินค้า"><button data-prod="helmet" aria-pressed="true">หมวก</button><button data-prod="glove" aria-pressed="false">ถุงมือ</button></div>
   <nav>
     <a class="btn ghost" href="index.html">← กลับหน้าเว็บ</a>
     <button class="btn" id="present">โหมดพรีเซนต์</button>
@@ -162,14 +170,15 @@ body.present #exitPresent{display:inline-flex}
       <button class="btn" data-view="three" aria-label="รีเซ็ตมุมกล้อง" title="รีเซ็ตมุมกล้อง">⟲</button>
       <button class="btn spin" id="spin" aria-pressed="false">หมุนอัตโนมัติ</button>
     </div>
-    <p class="hint">ลากเพื่อหมุน · ซูมด้วยล้อเมาส์หรือสองนิ้ว · ลากกราฟิกบนหมวกเพื่อย้าย</p>
+    <p class="hint">ลากเพื่อหมุน · ซูมด้วยล้อเมาส์หรือสองนิ้ว · ลากกราฟิกบนชิ้นงานเพื่อย้าย</p>
     <button class="btn" id="exitPresent">ออกจากโหมดพรีเซนต์</button>
   </main>
 
   <aside class="side" aria-label="เครื่องมือออกแบบ">
     <div class="tabs" role="tablist">
-      <button class="tab" role="tab" aria-selected="true" aria-controls="p-color"><b>1</b>สีหมวก</button>
-      <button class="tab" role="tab" aria-selected="false" aria-controls="p-finish"><b>2</b>ผิวสี</button>
+      <button class="tab helmet-only" role="tab" aria-selected="true" aria-controls="p-color"><b>1</b>สีหมวก</button>
+      <button class="tab helmet-only" role="tab" aria-selected="false" aria-controls="p-finish"><b>2</b>ผิวสี</button>
+      <button class="tab glove-only" role="tab" aria-selected="false" aria-controls="p-glove"><b>1</b>ถุงมือ</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p-gfx"><b>3</b>ลายและกราฟิก</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p-up"><b>4</b>อัปโหลดลาย</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p-txt"><b>5</b>ตัวอักษร / เบอร์</button>
@@ -181,6 +190,14 @@ body.present #exitPresent{display:inline-flex}
         <div class="colors" id="colorList"></div>
         <label class="pick">หรือเลือกสีเอง <input type="color" id="colorPick" value="#0b0b0b"></label>
       </section>
+      <section class="pane" id="p-glove" role="tabpanel" hidden>
+        <h2>ถุงมือหนัง</h2><p class="sub">ถุงมือหนังแท้ ทำลายด้วยมือทีละคู่</p>
+        <h3>สีหนัง</h3>
+        <div class="gcolor"><i style="--c:#d9a21b"></i><span>เหลือง<br><small>มีสีเดียว</small></span></div>
+        <h3>ไซส์</h3>
+        <div class="segs" id="sizeList"></div>
+        <p class="note" style="margin-top:14px">ลองวัดรอบฝ่ามือ (ไม่รวมนิ้วโป้ง) ไม่แน่ใจไซส์ทักถามร้านได้ เพิ่มลายได้ที่แท็บกราฟิก อัปโหลด และตัวอักษร ลายบนถุงมือแต่ละข้างไม่ต้องเหมือนกัน</p>
+      </section>
       <section class="pane" id="p-finish" role="tabpanel" hidden>
         <h2>ผิวสี</h2><p class="sub">ผิวเคลือบของสีพื้น ใช้กับกราฟิกบนหมวกด้วย</p>
         <div class="segs" id="finishList"></div>
@@ -188,9 +205,9 @@ body.present #exitPresent{display:inline-flex}
       </section>
       <section class="pane" id="p-gfx" role="tabpanel" hidden>
         <h2>ลายและกราฟิก</h2><p class="sub">ลายพ่นจะไล่ไปตามความโค้งของหมวก</p>
-        <h3>ลายพ่น (แถบ แพทเทิร์น)</h3>
+        <div class="helmet-only"><h3>ลายพ่น (แถบ แพทเทิร์น)</h3>
         <div class="row"><select id="patType" aria-label="แบบลาย"></select><button class="btn" id="patAdd">เพิ่ม</button></div>
-        <div id="patList"></div>
+        <div id="patList"></div></div>
         <h3>กราฟิกแข่งและวินเทจ</h3>
         <div class="badges" id="badgeList"></div>
         <h3>กราฟิกบนหมวก</h3>
@@ -231,8 +248,9 @@ body.present #exitPresent{display:inline-flex}
     <div id="editor" hidden>
       <div class="card-h"><b id="edTitle"></b><button class="mini" id="edDone">เสร็จ</button></div>
       <div id="edTextRow"><input type="text" id="edText" maxlength="40" aria-label="แก้ข้อความ"></div>
-      <div class="posb" role="group" aria-label="ตำแหน่งด่วน"><button class="mini" data-pos="front">หน้า</button><button class="mini" data-pos="left">ซ้าย</button><button class="mini" data-pos="right">ขวา</button><button class="mini" data-pos="back">หลัง</button><button class="mini" data-pos="top">บน</button></div>
-      <label class="rng">รอบหมวก<input type="range" id="edAround" min="-180" max="180" step="1"></label>
+      <div class="posb glove-only" role="group" aria-label="ย้ายไปถุงมือ"><button class="mini" data-hand="left">ถุงมือซ้าย</button><button class="mini" data-hand="right">ถุงมือขวา</button></div>
+      <div class="posb helmet-only" role="group" aria-label="ตำแหน่งด่วน"><button class="mini" data-pos="front">หน้า</button><button class="mini" data-pos="left">ซ้าย</button><button class="mini" data-pos="right">ขวา</button><button class="mini" data-pos="back">หลัง</button><button class="mini" data-pos="top">บน</button></div>
+      <label class="rng" id="lblAround">รอบหมวก<input type="range" id="edAround" min="-180" max="180" step="1"></label>
       <label class="rng">สูง / ต่ำ<input type="range" id="edHeight" min="0" max="100" step="0.5"></label>
       <label class="rng">ขนาด<input type="range" id="edSize" min="0.1" max="1.8" step="0.01"></label>
       <label class="rng">หมุน<input type="range" id="edRot" min="-180" max="180" step="1"></label>
@@ -258,8 +276,10 @@ body.present #exitPresent{display:inline-flex}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/fflate.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/EXRLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="media/studio-hdr.js"></script>
 <script src="designer/helmet.js"></script>
+<script src="designer/glove.js"></script>
 <script src="designer/paint.js"></script>
 <script src="designer/decals.js"></script>
 <script src="designer/app.js"></script>

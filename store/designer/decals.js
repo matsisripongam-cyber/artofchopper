@@ -88,7 +88,7 @@
       helper.lookAt(p.clone().add(nw)); helper.rotateZ((-gf.rot * Math.PI) / 180);
       if (gf.flip) helper.rotateY(Math.PI);
       const w = gf.size, h = gf.size / gf.aspect;
-      return new THREE.DecalGeometry(helmet.shell, p, helper.rotation.clone(), new THREE.Vector3(w, h, 0.5));
+      return new THREE.DecalGeometry(helmet.shell, p, helper.rotation.clone(), new THREE.Vector3(w, h, helmet.decalDepth || 0.5));
     }
 
     function rebuildGeo(gf) { const m = meshes.get(gf.id); if (!m) return; m.geometry.dispose(); m.geometry = place(gf); }
@@ -104,7 +104,7 @@
       meshes: () => [...meshes.values()],
       byMesh: m => list.find(g => meshes.get(g.id) === m),
       async add(spec) {
-        const gf = { id: 'g' + ++seq, kind: 'text', text: 'ART OF CHOPPER', font: 'Anton', color: '#efe9df', color2: '#ad0b16', outline: false, tint: false, badge: 'wings', phi: Math.PI / 2, th: Math.PI * 0.42, size: 0.6, rot: 0, aspect: 1, flip: false, visible: true, ...spec };
+        const gf = { id: 'g' + ++seq, kind: 'text', text: 'ART OF CHOPPER', font: 'Anton', color: '#efe9df', color2: '#ad0b16', outline: false, tint: false, badge: 'wings', phi: Math.PI / 2, th: Math.PI * 0.42, size: 0.6, rot: 0, aspect: 1, flip: false, visible: true, ...(helmet.defaultPlace ? helmet.defaultPlace() : {}), ...spec };
         if (gf.kind === 'image' && gf.src) imgs.set(gf.id, await loadImg(gf.src));
         if (gf.font) try { await document.fonts.load(`220px "${gf.font}"`, gf.text || 'A0'); } catch (_) {}
         const m = new THREE.Mesh(new THREE.BufferGeometry(), matFor(null)); m.renderOrder = 2 + list.length; m.castShadow = false;
@@ -120,7 +120,7 @@
         if (changed.includes('visible')) meshes.get(gf.id).visible = gf.visible;
       },
       remove(gf) { const m = meshes.get(gf.id); scene.remove(m); m.geometry.dispose(); m.material.map && m.material.map.dispose(); m.material.dispose(); meshes.delete(gf.id); imgs.delete(gf.id); list.splice(list.indexOf(gf), 1); },
-      async duplicate(gf) { const { id, ...rest } = gf; return api.add({ ...rest, phi: gf.phi + 0.25 }); },
+      async duplicate(gf) { const { id, ...rest } = gf; return api.add({ ...rest, ...(helmet.dupShift ? helmet.dupShift(gf) : { phi: gf.phi + 0.25 }) }); },
       clear() { [...list].forEach(api.remove); },
       setFinish(f) { finish = f; meshes.forEach(m => { Object.assign(m.material, f); m.material.needsUpdate = true; }); },
       toJSON() { return list.map(({ id, aspect, ...g }) => g); },
