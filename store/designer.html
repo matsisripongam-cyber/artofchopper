@@ -143,13 +143,19 @@ body.present #exitPresent{display:inline-flex}
   .top span{display:none}
   body.present #viewport{height:100svh}
 }
+@media(max-width:900px){.views{max-width:calc(100% - 84px)}.vtools{align-items:flex-end}.vtools .spin{display:none}}
+@media(max-width:620px){
+  .top{gap:8px;padding:0 12px}.top .brand b,#present{display:none!important}.top .brand img{flex:none}
+  .views{gap:4px}.views .btn{padding:0 8px;font-size:14px;min-width:0}
+  .prod{margin:0 auto}.prod button,.top nav .btn{padding:0 13px;font-size:15px;white-space:nowrap;flex:none}
+}
 @media(max-width:520px){.top nav .ghost{display:none}#sheet{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <link rel="stylesheet" href="ui-buttons.css">
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="index.html"><img src="media/logo-180.png" alt=""><b>ART OF CHOPPER</b><span>Helmet Studio</span></a>
+  <a class="brand" href="index.html"><img src="media/logo-180.png" alt=""><b>ART OF CHOPPER</b><span>Helmet &amp; Glove Studio</span></a>
   <div class="prod" role="group" aria-label="เลือกสินค้า"><button data-prod="helmet" aria-pressed="true">หมวก</button><button data-prod="glove" aria-pressed="false">ถุงมือ</button></div>
   <nav>
     <a class="btn ghost" href="index.html">← กลับหน้าเว็บ</a>
