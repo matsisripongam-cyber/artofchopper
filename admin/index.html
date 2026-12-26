@@ -210,7 +210,7 @@ dialog.modal .sheet{height:auto;max-height:calc(100dvh - 24px);border-radius:22p
     <!-- products -->
     <section id="t-products" hidden>
       <div class="ph"><div><h1>สินค้า</h1><p>เพิ่มสินค้าใหม่ แก้ราคาและรูป ทำเครื่องหมายว่าขายแล้ว ซ่อน หรือเลือก “โชว์หน้าหลัก” ให้รูปสินค้านั้นขึ้นสลับในกรอบหมวดหมู่ของหน้าหลัก (ถ้าหมวดไหนไม่ได้เลือกเลย จะสุ่มจากสินค้าทั้งหมวด) หน้าเว็บอัปเดตทันทีหลังกดบันทึก</p></div>
-        <div class="tools"><button class="btn sm solid" type="button" id="pAdd">+ เพิ่มสินค้าใหม่</button><select id="pT" aria-label="ประเภท"><option value="all">ทุกประเภท</option><option value="half">หมวกกะลา</option><option value="classic">หมวกคลาสสิกเต็มใบ</option><option value="bag">กระเป๋าหนัง</option><option value="wallet">กระเป๋าเงิน</option><option value="visor">แก๊ปหนัง</option><option value="glove">ถุงมือ</option><option value="shade">แว่นตา</option><option value="cap">จุกลม</option></select></div></div>
+        <div class="tools"><button class="btn sm solid" type="button" id="pAdd">+ เพิ่มสินค้าใหม่</button><select id="pT" aria-label="ประเภท"><option value="all">ทุกประเภท</option><option value="half">หมวกกะลา</option><option value="classic">หมวกคลาสสิกเต็มใบ</option><option value="bag">กระเป๋าหนัง</option><option value="wallet">กระเป๋าเงิน</option><option value="visor">แก๊ปหนัง</option><option value="glove">ถุงมือ</option><option value="shade">แว่นตา</option><option value="cap">จุกลม</option><option value="cup">แก้ว</option></select></div></div>
       <div class="tblw"><table class="tbl"><thead><tr><th></th><th>รหัส</th><th>ประเภท</th><th class="r">ราคาตั้งต้น</th><th>ราคาขาย</th><th>ขายแล้ว</th><th>ซ่อน</th><th>โชว์หน้าหลัก</th><th></th></tr></thead><tbody id="pBody"></tbody></table></div>
       <div class="savebar"><span class="mute" id="pDirty" style="align-self:center"></span><button class="btn solid" type="button" id="pSave">บันทึกการเปลี่ยนแปลง</button></div>
     </section>
@@ -322,7 +322,7 @@ dialog.modal .sheet{height:auto;max-height:calc(100dvh - 24px);border-radius:22p
 <dialog id="dP" class="modal" aria-labelledby="dPt"><div class="sheet">
   <div class="sh"><h2 id="dPt">สินค้า</h2><button class="x" type="button" data-close aria-label="ปิด">×</button></div>
   <div class="sb">
-    <div class="two"><div class="f"><label for="ppType">ประเภท</label><select id="ppType"><option value="half">หมวกกะลา</option><option value="classic">หมวกคลาสสิกเต็มใบ</option><option value="bag">กระเป๋าหนังข้างรถ</option><option value="wallet">กระเป๋าเงินใบยาวหนังวัวแท้</option><option value="visor">แก๊ปหนังหมวกกันน็อค เพ้นท์มือ</option><option value="glove">ถุงมือหนัง เพ้นท์มือ</option><option value="shade">แว่นตา เพ้นท์มือ</option><option value="cap">จุกลมยางรถ</option></select></div>
+    <div class="two"><div class="f"><label for="ppType">ประเภท</label><select id="ppType"><option value="half">หมวกกะลา</option><option value="classic">หมวกคลาสสิกเต็มใบ</option><option value="bag">กระเป๋าหนังข้างรถ</option><option value="wallet">กระเป๋าเงินใบยาวหนังวัวแท้</option><option value="visor">แก๊ปหนังหมวกกันน็อค เพ้นท์มือ</option><option value="glove">ถุงมือหนัง เพ้นท์มือ</option><option value="shade">แว่นตา เพ้นท์มือ</option><option value="cap">จุกลมยางรถ</option><option value="cup">แก้วเก็บความเย็น</option></select></div>
       <div class="f"><label for="ppPrice">ราคาขาย (บาท)</label><input type="number" id="ppPrice" min="0" step="50"></div><div class="f"><label for="ppSize">ไซส์ (ถ้ามี)</label><input id="ppSize" maxlength="20" placeholder="เช่น S, M, L, 58 ซม."></div><div class="f"><label for="ppStock">จำนวนที่มี (ชิ้น)</label><input type="number" id="ppStock" min="1" max="999" step="1"></div></div>
     <div class="f"><label for="ppWas">ราคาปกติก่อนลด (ใส่เมื่อจัดโปรโมชัน เว้นว่างถ้าไม่มีโปร)</label><input type="number" id="ppWas" min="0" step="50" placeholder="เช่น 2200"><span class="mute" style="font-size:13px">ถ้าใส่ราคานี้ สินค้าจะขึ้นในส่วนโปรโมชันของหน้าแรก และแสดงราคาขีดฆ่าในหน้า Shop</span></div>
     <div class="f" id="ppTechW"><span class="mute" style="font-size:14px">เทคนิค</span><div class="acts"><label><input type="checkbox" value="air" name="ppTech"> แอร์บรัช</label><label><input type="checkbox" value="flake" name="ppTech"> สีเกล็ด</label><label><input type="checkbox" value="pin" name="ppTech"> พินสไตรป์</label></div></div>
@@ -338,7 +338,7 @@ dialog.modal .sheet{height:auto;max-height:calc(100dvh - 24px);border-radius:22p
 <style id="pgsz"></style>
 <div id="toast" role="status"></div>
 
-<script src="shop/products.js?v=9"></script>
+<script src="shop/products.js?v=10"></script>
 <script>window.AOC_CMS_NOAUTO=true</script>
 <script src="cms.js"></script>
 <script src="jsbarcode.code128.min.js"></script>
@@ -355,7 +355,7 @@ const imgUrl=(k,t)=>isUrl(k)?k:`media/shop/${k}${t?'-t':''}.jpg`;
 const allP=()=>[...BASEP,...(cat.custom||[])];
 const byIdF=id=>allP().find(p=>p.id===id);
 const byId=new Proxy({},{get:(_,id)=>byIdF(id)});
-const TYPE={half:'หมวกกะลา',classic:'หมวกคลาสสิกเต็มใบ',bag:'กระเป๋าหนังข้างรถ',wallet:'กระเป๋าเงินใบยาวหนังวัวแท้',visor:'แก๊ปหนังหมวกกันน็อค เพ้นท์มือ',glove:'ถุงมือหนัง เพ้นท์มือ',shade:'แว่นตา เพ้นท์มือ',cap:'จุกลมยางรถ'};
+const TYPE={half:'หมวกกะลา',classic:'หมวกคลาสสิกเต็มใบ',bag:'กระเป๋าหนังข้างรถ',wallet:'กระเป๋าเงินใบยาวหนังวัวแท้',visor:'แก๊ปหนังหมวกกันน็อค เพ้นท์มือ',glove:'ถุงมือหนัง เพ้นท์มือ',shade:'แว่นตา เพ้นท์มือ',cap:'จุกลมยางรถ',cup:'แก้วเก็บความเย็น'};
 const ST={pending:'รอชำระเงิน',verifying:'รอตรวจสลิป',paid:'ชำระแล้ว · รอจัดส่ง',shipped:'จัดส่งแล้ว',delivered:'ได้รับสินค้าแล้ว',cancelled:'ยกเลิก'};
 const SOLD=['paid','shipped','delivered'];
 const baht2=n=>'฿'+(Number(n)||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -596,18 +596,18 @@ function openProd(id){const p=id?byIdF(id):null;const custom=p&&(cat.custom||[])
   pe={id:p?p.id:null,isNew:!p,custom:!!custom,type:p?p.type:'half',was:p?(+p.was||''):'',price:p?(+((cat.items[p.id]||{}).price)||p.price):'',tech:p?[...((cat.items[p.id]||{}).tech||p.tech||[])]:['air'],img:p?[...curImgs(p)]:[],size:p?(p.size||''):'',stock:p?(+p.stock||1):1};
   $('#dPt').textContent=p?'สินค้า '+p.id:'เพิ่มสินค้าใหม่';$('#ppType').value=pe.type;$('#ppType').disabled=!!p;$('#ppPrice').value=pe.price;$('#ppWas').value=pe.was||'';$('#ppSize').value=pe.size||'';$('#ppStock').value=pe.stock;
   $$('input[name=ppTech]').forEach(i=>i.checked=pe.tech.includes(i.value));$('#ppDel').hidden=!pe.custom;$('#ppErr').textContent='';drawImgs();syncTech();$('#dP').showModal()}
-const syncTech=()=>{$('#ppTechW').hidden=['bag','wallet','visor','glove','shade','cap'].includes($('#ppType').value)};$('#ppType').onchange=syncTech;
+const syncTech=()=>{$('#ppTechW').hidden=['bag','wallet','visor','glove','shade','cap','cup'].includes($('#ppType').value)};$('#ppType').onchange=syncTech;
 function drawImgs(){$('#ppImgs').innerHTML=pe.img.map((k,i)=>`<div class="im ${i?'':'cover'}"><img src="${esc(imgUrl(k,1))}" alt=""><div class="b">${i?`<button type="button" data-cv="${i}" aria-label="ตั้งเป็นรูปปก">★</button>`:''}<button type="button" data-rm="${i}" aria-label="ลบรูปนี้">×</button></div></div>`).join('')||'<p class="mute" style="margin:0">ยังไม่มีรูป</p>';
   $$('#ppImgs [data-cv]').forEach(b=>b.onclick=()=>{const i=+b.dataset.cv;pe.img.unshift(...pe.img.splice(i,1));drawImgs()});
   $$('#ppImgs [data-rm]').forEach(b=>b.onclick=()=>{pe.img.splice(+b.dataset.rm,1);drawImgs()})}
 $('#ppUp').onchange=async e=>{const fs=[...e.target.files].filter(f=>f.type.startsWith('image/'));e.target.value='';if(!fs.length)return;
   if(!assets){$('#ppErr').textContent='อัปโหลดรูปจากหน้านี้ไม่ได้ในขณะนี้';return}$('#ppErr').textContent='กำลังอัปโหลด…';
   try{for(const f of fs){const r=await uploadImage(f);pe.img.push(r.u)}$('#ppErr').textContent=''}catch(_){$('#ppErr').textContent='อัปโหลดไม่สำเร็จ ลองอีกครั้ง'}drawImgs()};
-$('#ppSave').onclick=async()=>{const price=+$('#ppPrice').value,type=$('#ppType').value,tech=['bag','wallet','visor','glove','shade','cap'].includes(type)?[]:$$('input[name=ppTech]:checked').map(i=>i.value),was=+$('#ppWas').value||0,size=$('#ppSize').value.trim(),stock=Math.min(999,Math.max(1,Math.floor(+$('#ppStock').value)||1));
+$('#ppSave').onclick=async()=>{const price=+$('#ppPrice').value,type=$('#ppType').value,tech=['bag','wallet','visor','glove','shade','cap','cup'].includes(type)?[]:$$('input[name=ppTech]:checked').map(i=>i.value),was=+$('#ppWas').value||0,size=$('#ppSize').value.trim(),stock=Math.min(999,Math.max(1,Math.floor(+$('#ppStock').value)||1));
   if(was&&was<=price){$('#ppErr').textContent='ราคาปกติต้องสูงกว่าราคาขาย หรือเว้นว่างถ้าไม่มีโปร';return}
   if(!(price>0)){$('#ppErr').textContent='กรุณาใส่ราคา';return}if(!pe.img.length){$('#ppErr').textContent='กรุณาอัปโหลดรูปอย่างน้อย 1 รูป';return}
   const b=$('#ppSave');b.disabled=true;
-  try{if(pe.isNew){const pre={half:'H',classic:'C',bag:'B',wallet:'W',visor:'V',glove:'G',shade:'S',cap:'K'}[type];const n=Math.max(0,...allP().filter(p=>p.id.startsWith(pre)).map(p=>+p.id.slice(1)||0))+1;const id=pre+String(n).padStart(2,'0');
+  try{if(pe.isNew){const pre={half:'H',classic:'C',bag:'B',wallet:'W',visor:'V',glove:'G',shade:'S',cap:'K',cup:'T'}[type];const n=Math.max(0,...allP().filter(p=>p.id.startsWith(pre)).map(p=>+p.id.slice(1)||0))+1;const id=pre+String(n).padStart(2,'0');
       cat.custom=[...(cat.custom||[]),{id,type,price,was,tech,size,stock,img:pe.img.filter(isUrl)}];toast('เพิ่มสินค้า '+id+' แล้ว')}
     else if(pe.custom){cat.custom=cat.custom.map(c=>c.id===pe.id?{...c,price,was,tech,size,stock,img:pe.img.filter(k=>isUrl(k)||/^[A-Z]\d\d-\d$/.test(k))}:c)}
     else{const base=BASEP.find(p=>p.id===pe.id);base.was=was;base.size=size;base.stock=stock;const x={...(cat.items[pe.id]||{})};if(price!==base.price)x.price=price;else delete x.price;

@@ -86,7 +86,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
   <div class="grid" id="grid"></div>
   <section class="cups" aria-labelledby="cups-h">
     <div class="cups-hd"><div><h2 class="big" id="cups-h">Tumblers</h2>
-      <p class="mute">ตัวอย่างงานแอร์บรัชบนแก้วเก็บความเย็นจากช่างของร้าน เป็นงานสั่งทำ ไม่มีสินค้าพร้อมส่ง หากต้องการลายแบบนี้หรือลายของตัวเอง ติดต่อร้านเพื่อสั่งทำได้</p></div>
+      <p class="mute">ตัวอย่างงานแอร์บรัชบนแก้วเก็บความเย็นจากช่างของร้าน ลายในส่วนนี้เป็นงานสั่งทำ หากต้องการลายแบบนี้หรือลายของตัวเอง ติดต่อร้านเพื่อสั่งทำได้</p></div>
       <a class="btn solid" href="index.html#quote">สั่งทำแก้วลายของคุณ</a></div>
     <div class="cupgrid"><button class="cupc" type="button" data-i="1" aria-label="ดูภาพเต็ม ตัวอย่างงานแก้ว 1"><img src="media/cups/01-t.jpg" alt="ตัวอย่างงานแอร์บรัชบนแก้วเก็บความเย็น" loading="lazy"></button><button class="cupc" type="button" data-i="2" aria-label="ดูภาพเต็ม ตัวอย่างงานแก้ว 2"><img src="media/cups/02-t.jpg" alt="ตัวอย่างงานแอร์บรัชบนแก้วเก็บความเย็น" loading="lazy"></button><button class="cupc" type="button" data-i="3" aria-label="ดูภาพเต็ม ตัวอย่างงานแก้ว 3"><img src="media/cups/03-t.jpg" alt="ตัวอย่างงานแอร์บรัชบนแก้วเก็บความเย็น" loading="lazy"></button><button class="cupc" type="button" data-i="4" aria-label="ดูภาพเต็ม ตัวอย่างงานแก้ว 4"><img src="media/cups/04-t.jpg" alt="ตัวอย่างงานแอร์บรัชบนแก้วเก็บความเย็น" loading="lazy"></button><button class="cupc" type="button" data-i="5" aria-label="ดูภาพเต็ม ตัวอย่างงานแก้ว 5"><img src="media/cups/05-t.jpg" alt="ตัวอย่างงานแอร์บรัชบนแก้วเก็บความเย็น" loading="lazy"></button><button class="cupc" type="button" data-i="6" aria-label="ดูภาพเต็ม ตัวอย่างงานแก้ว 6"><img src="media/cups/06-t.jpg" alt="ตัวอย่างงานแอร์บรัชบนแก้วเก็บความเย็น" loading="lazy"></button><button class="cupc" type="button" data-i="7" aria-label="ดูภาพเต็ม ตัวอย่างงานแก้ว 7"><img src="media/cups/07-t.jpg" alt="ตัวอย่างงานแอร์บรัชบนแก้วเก็บความเย็น" loading="lazy"></button><button class="cupc" type="button" data-i="8" aria-label="ดูภาพเต็ม ตัวอย่างงานแก้ว 8"><img src="media/cups/08-t.jpg" alt="ตัวอย่างงานแอร์บรัชบนแก้วเก็บความเย็น" loading="lazy"></button><button class="cupc" type="button" data-i="9" aria-label="ดูภาพเต็ม ตัวอย่างงานแก้ว 9"><img src="media/cups/09-t.jpg" alt="ตัวอย่างงานแอร์บรัชบนแก้วเก็บความเย็น" loading="lazy"></button><button class="cupc" type="button" data-i="10" aria-label="ดูภาพเต็ม ตัวอย่างงานแก้ว 10"><img src="media/cups/10-t.jpg" alt="ตัวอย่างงานแอร์บรัชบนแก้วเก็บความเย็น" loading="lazy"></button></div>
   </section>
@@ -197,8 +197,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
 <script src="shop/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="sb.js"></script>
-<script src="shop/products.js?v=9"></script>
-<script src="shop/shop.js?v=8"></script>
+<script src="shop/products.js?v=10"></script>
+<script src="shop/shop.js?v=9"></script>
 <script>(()=>{const d=document.getElementById('dCup'),im=document.getElementById('cupImg');let i=0;
 window.AOC_CUPS=[...document.querySelectorAll('.cupc img')].map(x=>({t:x.getAttribute('src'),u:x.getAttribute('src').replace('-t.jpg','.jpg')}));
 const show=n=>{const L=window.AOC_CUPS;i=(n+L.length)%L.length;im.src=L[i].u};
