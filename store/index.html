@@ -458,13 +458,13 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
 .trk button:hover{background:var(--red2)}
 .trk-err{flex-basis:100%;margin:0;color:#e0a39a;font-size:15px;min-height:0}
 @media(max-width:560px){.trk form{flex-direction:column}.trk button{width:100%}}
-.cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,26px);margin-top:clamp(24px,3vw,40px)}
+.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2vw,26px);margin-top:clamp(24px,3vw,40px)}
 @media(max-width:700px){.cats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cat{display:block;text-decoration:none;color:var(--ink)}
 .arch{position:relative;aspect-ratio:4/4.6;border-radius:999px 999px 16px 16px;overflow:hidden;background:#111}
 .arch img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 1.1s ease,transform 1.2s ease}
 .arch img.off{opacity:0}
-.cat[data-cat=visor] .arch img{scale:1.55}.cat[data-cat=bag] .arch img{scale:1.3}.cat[data-cat=visor] .arch,.cat[data-cat=bag] .arch{background:#000}
+.cat[data-cat=visor] .arch img{scale:1.55}.cat[data-cat=shade] .arch img{scale:1.5}.cat[data-cat=shade] .arch{background:#000}.cat[data-cat=bag] .arch img{scale:1.3}.cat[data-cat=visor] .arch,.cat[data-cat=bag] .arch{background:#000}
 .cat:hover .arch img:not(.off){transform:scale(1.05)}
 .cb{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:14px 2px 0}
 .cb h3{font:400 clamp(24px,2.4vw,34px)/1 Anton,Kanit,sans-serif;margin:0 0 6px;letter-spacing:.01em}
@@ -727,6 +727,8 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
       <a class="cat reveal" href="shop.html#cat=bag" data-cat="bag"><div class="arch"></div><div class="cb"><div><h3>เครื่องหนัง</h3><p>กระเป๋าหนังข้างรถ งานหนังแท้</p></div><span class="go" aria-hidden="true">→</span></div></a>
       <a class="cat reveal" href="shop.html#cat=visor" data-cat="visor"><div class="arch"></div><div class="cb"><div><h3>แก๊ปหนัง</h3><p>แก๊ปหมวกกันน็อค งานหนังเพ้นท์มือ</p></div><span class="go" aria-hidden="true">→</span></div></a>
       <a class="cat reveal" href="shop.html#cat=glove" data-cat="glove"><div class="arch"></div><div class="cb"><div><h3>ถุงมือหนัง</h3><p>ถุงมือหนังเพ้นท์มือ ลายไม่ซ้ำ</p></div><span class="go" aria-hidden="true">→</span></div></a>
+      <a class="cat reveal" href="shop.html#cat=shade" data-cat="shade"><div class="arch"></div><div class="cb"><div><h3>แว่นตา</h3><p>แว่นตาเพ้นท์มือ ลายไม่ซ้ำ</p></div><span class="go" aria-hidden="true">→</span></div></a>
+      <a class="cat reveal" href="shop.html#cat=cap" data-cat="cap"><div class="arch"></div><div class="cb"><div><h3>จุกลมยางรถ</h3><p>หัวกะโหลก หมี และทรงเพชร</p></div><span class="go" aria-hidden="true">→</span></div></a>
       <a class="cat reveal" href="shop.html#cups" data-cat="cups"><div class="arch"></div><div class="cb"><div><h3>แก้ว</h3><p>แก้วเก็บความเย็น งานสั่งทำ</p></div><span class="go" aria-hidden="true">→</span></div></a>
     </div>
     <div class="trk reveal" id="track">
@@ -1258,12 +1260,12 @@ new MutationObserver(()=>{cur=-1;show(0)}).observe(document.querySelector('.ins 
 setTimeout(()=>{const l=L();if(l.length)document.getElementById('insN').textContent='01 / '+String(l.length).padStart(2,'0')},0);
 })();
 </script>
-<script src="shop/products.js"></script>
+<script src="shop/products.js?v=8"></script>
 <script>
 /* shop categories: each arch cross-fades between photos of products in that category, staggered so they change one after another */
 (()=>{const P=window.AOC_PRODUCTS||[],cats=[...document.querySelectorAll('.cat[data-cat]')];if(!cats.length)return;
 const src=k=>/^(\/_blob\/|https:\/\/)/.test(k)?k:'media/shop/'+k+'-t.jpg';
-const pool=c=>c==='cups'?Array.from({length:10},(_,i)=>'media/cups/'+String(i+1).padStart(2,'0')+'-t.jpg'):P.filter(p=>p.type===c).map(p=>src(p.img[0]));
+const pool=c=>c==='cups'?Array.from({length:10},(_,i)=>'media/cups/'+String(i+1).padStart(2,'0')+'-t.jpg'):P.filter(p=>p.type===c&&!p.hidden).map(p=>src(p.img[0]));
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const st=cats.map(el=>{const L=shuf(pool(el.dataset.cat)),box=el.querySelector('.arch');const a=new Image(),b=new Image();a.alt=b.alt='';a.decoding=b.decoding='async';a.src=L[0]||'';b.className='off';box.append(a,b);return{L,i:0,a,b,box}});
 window.AOC_setCatPools=f=>st.forEach((s,k)=>{const L=f(cats[k].dataset.cat);if(L&&L.length){s.L=shuf(L);s.i=0}});
@@ -1277,7 +1279,7 @@ const sb=document.querySelectorAll('.sb-img img');let bi=0;if(!reduce&&sb.length
 <script>(function(){var f=document.getElementById('trkF');if(!f)return;f.addEventListener('submit',function(e){e.preventDefault();var v=document.getElementById('trkIn').value.trim().toUpperCase().replace(/\s+/g,''),er=document.getElementById('trkErr');
 if(!/^AOC-[A-Z0-9-]{4,}$/.test(v)){er.textContent='กรุณาใส่หมายเลขคำสั่งซื้อที่ขึ้นต้นด้วย AOC- เช่น AOC-6912-ABC123';return}er.textContent='';location.href='shop.html#track='+encodeURIComponent(v)})})();</script>
 <script>(async function(){
-  const NAME={half:'หมวกกะลา',classic:'หมวกคลาสสิก',bag:'กระเป๋าหนังข้างรถ',wallet:'กระเป๋าเงินใบยาวหนังวัวแท้',visor:'แก๊ปหนังหมวกกันน็อค เพ้นท์มือ',glove:'ถุงมือหนัง เพ้นท์มือ'};
+  const NAME={half:'หมวกกะลา',classic:'หมวกคลาสสิก',bag:'กระเป๋าหนังข้างรถ',wallet:'กระเป๋าเงินใบยาวหนังวัวแท้',visor:'แก๊ปหนังหมวกกันน็อค เพ้นท์มือ',glove:'ถุงมือหนัง เพ้นท์มือ',shade:'แว่นตา เพ้นท์มือ',cap:'จุกลมยางรถ'};
   const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const baht=n=>'฿'+Number(n||0).toLocaleString('th-TH');
   const im=(k,t)=>/^(\/_blob\/|https:\/\/)/.test(k)?k:`media/shop/${k}${t?'-t':''}.jpg`;
@@ -1294,7 +1296,7 @@ if(!/^AOC-[A-Z0-9-]{4,}$/.test(v)){er.textContent='กรุณาใส่ห�
   if(!sale.length&&!giftOn){sec.hidden=true;return}
   document.getElementById('pmList').innerHTML=sale.map(p=>{const off=Math.round((1-p.price/p.was)*100),side=p.img.slice(1,4);
     return `<a class="pm" href="shop.html?p=${esc(p.id)}"><div class="pm-ph"><div class="main"><img src="${esc(im(p.img[0]))}" alt="${esc(NAME[p.type]||'')} ${esc(p.id)}" loading="lazy"><span class="pm-off">ลด ${off}%</span></div>${side.length?`<div class="side">${side.map(k=>`<img src="${esc(im(k,1))}" alt="" loading="lazy">`).join('')}</div>`:''}</div>
-      <div class="pm-b"><span class="code">${esc(p.id)}</span><h3>${esc(NAME[p.type]||'')}</h3><div class="pm-pr"><s>ปกติ ${baht(p.was)}</s><b>${baht(p.price)}</b></div><p>${p.type==='visor'||p.type==='glove'?'งานหนังเพ้นท์มือจากช่างของร้าน':p.type==='bag'||p.type==='wallet'?'งานหนังวัวแท้จากช่างของร้าน':'งานพ่นมือจากช่างของร้าน'} พร้อมส่ง สั่งซื้อและชำระเงินผ่าน QR พร้อมเพย์ได้ทันที</p><span class="btn solid">สั่งซื้อเลย</span></div></a>`}).join('');
+      <div class="pm-b"><span class="code">${esc(p.id)}</span><h3>${esc(NAME[p.type]||'')}</h3><div class="pm-pr"><s>ปกติ ${baht(p.was)}</s><b>${baht(p.price)}</b></div><p>${p.type==='cap'?'ของแต่งรถจากร้าน':p.type==='shade'?'แว่นตาเพ้นท์มือจากช่างของร้าน':p.type==='visor'||p.type==='glove'?'งานหนังเพ้นท์มือจากช่างของร้าน':p.type==='bag'||p.type==='wallet'?'งานหนังวัวแท้จากช่างของร้าน':'งานพ่นมือจากช่างของร้าน'} พร้อมส่ง สั่งซื้อและชำระเงินผ่าน QR พร้อมเพย์ได้ทันที</p><span class="btn solid">สั่งซื้อเลย</span></div></a>`}).join('');
   sec.hidden=false;document.querySelectorAll('.navpromo').forEach(a=>a.hidden=false);
 })();</script>
 <script src="track.js" defer></script>

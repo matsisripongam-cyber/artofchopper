@@ -8,12 +8,12 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Art of Chopper">
 <meta property="og:title" content="Shop · หมวกกันน็อคคัสตอม กระเป๋าหนังข้างรถ | Art of Chopper">
-<meta property="og:description" content="สั่งซื้อหมวกกะลา หมวกคลาสสิก และกระเป๋าหนังข้างรถ งานแอร์บรัชและพินสไตรป์ทำมือ ของทุกชิ้นมีชิ้นเดียว จาก Art of Chopper">
+<meta property="og:description" content="สั่งซื้อหมวกกะลา หมวกคลาสสิก กระเป๋าหนังข้างรถ ถุงมือ แว่นตาเพ้นท์มือ และจุกลมยางรถ จาก Art of Chopper">
 <meta property="og:url" content="https://www.artofchopper.com/shop">
 <meta property="og:image" content="https://www.artofchopper.com/media/poster.jpg">
 <meta property="og:locale" content="th_TH">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="สั่งซื้อหมวกกะลา หมวกคลาสสิก และกระเป๋าหนังข้างรถ งานแอร์บรัชและพินสไตรป์ทำมือ ของทุกชิ้นมีชิ้นเดียว จาก Art of Chopper">
+<meta name="description" content="สั่งซื้อหมวกกะลา หมวกคลาสสิก กระเป๋าหนังข้างรถ ถุงมือ แว่นตาเพ้นท์มือ และจุกลมยางรถ จาก Art of Chopper">
 <meta name="theme-color" content="#0b0b0b">
 <link rel="icon" type="image/png" href="media/logo-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -54,7 +54,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
 .cupview img{max-height:calc(100dvh - 130px);width:auto;margin:0 auto;border-radius:14px}
 .cupview .x{position:absolute;top:18px;right:18px;z-index:2}.cupnav{display:flex;justify-content:center;gap:10px;margin-top:10px}
 </style>
-<link rel="stylesheet" href="shop/shop.css">
+<link rel="stylesheet" href="shop/shop.css?v=8">
 <link rel="stylesheet" href="ui-buttons.css">
 </head>
 <body class="aoc-shop">
@@ -106,7 +106,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
       <dl><dt>ประเภท</dt><dd id="pdType"></dd><dt id="pdSizeT" hidden>ไซส์</dt><dd id="pdSize" hidden></dd><dt>เทคนิค</dt><dd id="pdTech"></dd><dt>ภาพ</dt><dd id="pdAng"></dd></dl>
       <p class="note">ภาพถ่ายจากชิ้นงานจริงในร้าน สีอาจต่างจากของจริงเล็กน้อยตามหน้าจอที่ใช้ดู</p>
       <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px">
-        <span class="one">ของทุกชิ้นมีชิ้นเดียว</span>
+        <span class="one" id="pdLeft">มีชิ้นเดียว</span>
         <button class="btn solid" type="button" id="pdAdd">เพิ่มลงตะกร้า</button>
         <button class="btn" type="button" id="pdShare">คัดลอกลิงก์สินค้านี้</button>
       </div>
@@ -197,8 +197,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
 <script src="shop/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="sb.js"></script>
-<script src="shop/products.js"></script>
-<script src="shop/shop.js"></script>
+<script src="shop/products.js?v=8"></script>
+<script src="shop/shop.js?v=8"></script>
 <script>(()=>{const d=document.getElementById('dCup'),im=document.getElementById('cupImg');let i=0;
 window.AOC_CUPS=[...document.querySelectorAll('.cupc img')].map(x=>({t:x.getAttribute('src'),u:x.getAttribute('src').replace('-t.jpg','.jpg')}));
 const show=n=>{const L=window.AOC_CUPS;i=(n+L.length)%L.length;im.src=L[i].u};
