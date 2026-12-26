@@ -121,6 +121,8 @@ nav.top .btn{min-height:44px;padding:0 18px;opacity:1}
 .seg button{min-height:48px;background:none;border:0;border-right:1px solid var(--line);color:var(--ink);font:400 17px Kanit,sans-serif;cursor:pointer;padding:6px}
 .seg button:last-child{border-right:0}
 .seg button[aria-pressed=true]{background:var(--red);color:#151515}
+#prod{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gcol{margin:0;display:flex;align-items:center;gap:10px}.gcol i{width:36px;height:36px;border-radius:50%;background:#d9a21b}.gcol span{color:var(--mute);font-size:15px}
 .sw{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .sw button{width:36px;height:36px;border-radius:50%;border:2px solid #ffffff30;cursor:pointer;padding:0}
 .sw button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
@@ -749,11 +751,15 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
           <div class="seg" id="prod">
             <button aria-pressed="true" data-p="full">หมวกคลาสสิก</button>
             <button aria-pressed="false" data-p="half">หมวกกะลา</button>
+            <button aria-pressed="false" data-p="glove">ถุงมือหนัง</button>
             <button aria-pressed="false" data-p="cup">แก้วเก็บความเย็น</button>
           </div></div>
-        <div><h4>สีพื้น</h4>
+        <div data-glove hidden><h4>สีหนัง</h4><p class="gcol"><i></i>เหลือง <span>มีสีเดียว</span></p></div>
+        <div data-glove hidden><h4>ไซส์</h4>
+          <div class="seg" id="gsize"><button aria-pressed="false" data-s="M">M</button><button aria-pressed="true" data-s="L">L</button><button aria-pressed="false" data-s="XL">XL</button></div></div>
+        <div data-paint><h4>สีพื้น</h4>
           <div class="sw" id="sw"><label>สีอื่น <input type="color" id="pick" value="#0f0f0f" aria-label="เลือกสีพื้นเอง"></label></div></div>
-        <div><h4>ผิวงาน</h4>
+        <div data-paint><h4>ผิวงาน</h4>
           <div class="seg" id="fin">
             <button aria-pressed="false" data-f="gloss">เงา</button>
             <button aria-pressed="true" data-f="matte">ด้าน</button>
@@ -762,7 +768,7 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
         <div><h4>ลาย</h4>
           <label class="up" id="upl"><input type="file" id="file" accept="image/*"><span>＋</span><span id="upname">อัปโหลดลายที่ต้องการ (แนะนำไฟล์ PNG พื้นหลังโปร่งใส)</span></label>
           <div id="adj" style="display:none;margin-top:14px">
-            <div class="rng"><span>หมุนตำแหน่ง</span><input type="range" id="ru" min="0" max="1" step="0.005" value="0.5"></div>
+            <div class="rng"><span id="ruL">หมุนตำแหน่ง</span><input type="range" id="ru" min="0" max="1" step="0.005" value="0.5"></div>
             <div class="rng"><span>สูง/ต่ำ</span><input type="range" id="rv" min="0.15" max="0.85" step="0.005" value="0.42"></div>
             <div class="rng"><span>ขนาด</span><input type="range" id="rs" min="0.1" max="0.9" step="0.01" value="0.34"></div>
             <div class="row" style="margin-top:8px"><button class="btn" id="rm" style="min-height:44px">เอาลายออก</button></div>
@@ -829,7 +835,7 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
     <form class="form" id="qf" novalidate>
       <div class="f"><label for="q-name">ชื่อ <span class="req">*</span></label><input id="q-name" autocomplete="name" required></div>
       <div class="f"><label for="q-prod">ชิ้นงานที่ต้องการ <span class="req">*</span></label>
-        <select id="q-prod" required><option value="">เลือกชิ้นงาน</option><option>หมวกคลาสสิก</option><option>หมวกกะลา</option><option>แก้วเก็บความเย็น</option><option>ถังน้ำมัน / ชิ้นส่วนรถมอเตอร์ไซค์</option><option>กระเป๋าหนังข้างรถ</option><option>กระเป๋าเงินหนัง</option><option>งานเครื่องหนังอื่นๆ</option><option>อื่นๆ</option></select></div>
+        <select id="q-prod" required><option value="">เลือกชิ้นงาน</option><option>หมวกคลาสสิก</option><option>หมวกกะลา</option><option>แก้วเก็บความเย็น</option><option>ถังน้ำมัน / ชิ้นส่วนรถมอเตอร์ไซค์</option><option>กระเป๋าหนังข้างรถ</option><option>กระเป๋าเงินหนัง</option><option>ถุงมือหนัง</option><option>งานเครื่องหนังอื่นๆ</option><option>อื่นๆ</option></select></div>
       <div class="f" id="q-other-w" hidden><label for="q-other">โปรดระบุชิ้นงาน <span class="req">*</span></label><input id="q-other" placeholder="เช่น บังโคลนหลัง ฝาครอบไฟหน้า กีตาร์"></div>
       <div id="q-lea" hidden>
         <p class="note lea-note">งานหนังวัวแท้ เย็บมือทุกชิ้น กรอกเท่าที่ทราบ ส่วนที่ไม่แน่ใจร้านช่วยแนะนำได้</p>
@@ -1120,8 +1126,9 @@ shadow.rotation.x=-Math.PI/2; scene.add(shadow); shadow.scale.setScalar(.85);
 const W=2048,H=1024, pc=document.createElement('canvas'); pc.width=W; pc.height=H; const g=pc.getContext('2d');
 const tex=new THREE.CanvasTexture(pc); tex.encoding=THREE.sRGBEncoding; tex.anisotropy=renderer.capabilities.getMaxAnisotropy(); tex.wrapS=THREE.RepeatWrapping;
 const st={prod:'full',color:'#0f0f0f',fin:'gloss',design:'none',img:null,u:.5,v:.42,s:.34};
-const FRONT={full:.25,half:.25,cup:0};
+const FRONT={full:.25,half:.25,cup:0,glove:0};
 function paint(){
+  if(st.prod==='glove'){glovePaint();return}
   g.fillStyle=st.color; g.fillRect(0,0,W,H);
   if(st.img){const h=st.s*H, w=h*st.img.width/st.img.height, cx=st.u*W, cy=(1-st.v)*H;
     for(const x of [cx,cx-W,cx+W])g.drawImage(st.img,x-w/2,cy-h/2,w,h)}
@@ -1261,10 +1268,42 @@ function build(p){
   }
   return grp;
 }
+/* leather glove pair: same model as the studio, loaded the first time it is chosen. The customer's
+   picture goes on a see-through layer over the backs of both hands, mapped flat from the front */
+const GV={size:'L',m:null,wait:null};
+const addScript=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
+function loadGlove(){return GV.wait||(GV.wait=(async()=>{
+  if(!THREE.GLTFLoader)await addScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js');
+  if(!(window.AOC&&AOC.createGlove))await addScript('designer/glove.js?v=4');
+  const m=AOC.createGlove(await AOC.loadGlove('media/glove-v4.glb')), gs=m.shell.geometry, pos=gs.attributes.position, nor=gs.attributes.normal, bb=gs.boundingBox, ix=gs.index.array;
+  const bw=bb.max.x-bb.min.x, bh=bb.max.y-bb.min.y, uv=[], idx=[], out=[];
+  for(let k=0;k<pos.count;k++){uv.push((pos.getX(k)-bb.min.x)/bw,(pos.getY(k)-bb.min.y)/bh);out.push(pos.getX(k)+nor.getX(k)*.004,pos.getY(k)+nor.getY(k)*.004,pos.getZ(k)+nor.getZ(k)*.004)}
+  for(let k=0;k<ix.length;k+=3)if(nor.getZ(ix[k])+nor.getZ(ix[k+1])+nor.getZ(ix[k+2])>.5)idx.push(ix[k],ix[k+1],ix[k+2]);
+  const c=document.createElement('canvas'); c.width=2048; c.height=Math.round(2048*bh/bw);
+  const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=renderer.capabilities.getMaxAnisotropy();
+  const lg=new THREE.BufferGeometry(); lg.setAttribute('position',new THREE.Float32BufferAttribute(out,3)); lg.setAttribute('normal',nor.clone()); lg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); lg.setIndex(idx);
+  const layer=new THREE.Mesh(lg,new THREE.MeshStandardMaterial({map:t,transparent:true,depthWrite:false,roughness:.6,envMapIntensity:.4,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+  layer.renderOrder=2; layer.visible=false; m.group.add(layer);
+  m.group.traverse(o=>{if(o.isMesh)o.castShadow=o!==layer});
+  Object.assign(GV,{c,t,layer,left:(m.P(m.hands.left.phi,m.hands.left.th).x-bb.min.x)/bw}); return GV.m=m})().catch(e=>{GV.wait=null;throw e}))}
+function glovePaint(){if(!GV.m)return; const {c,t,layer}=GV,x=c.getContext('2d'); x.clearRect(0,0,c.width,c.height); layer.visible=!!st.img;
+  if(st.img){let h=st.s*c.height,w=h*st.img.width/st.img.height; x.drawImage(st.img,st.u*c.width-w/2,(1-st.v)*c.height-h/2,w,h)} t.needsUpdate=true}
+function gloveSize(){if(!GV.m)return; const k={M:.95,L:1,XL:1.05}[GV.size]*1.12; GV.m.setSize(k); GV.m.group.position.y=.05; shadow.position.y=GV.m.group.position.y+GV.m.floor*k-.02; catcher.position.y=shadow.position.y-.002}
+const HINT=$('.stage .hint'), HINT0=HINT.textContent;
 let obj=null;
 const DEF={full:'matte',half:'matte',cup:'matte'};
-function setProd(p){st.prod=p; setFin(DEF[p]); $$('#fin button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===DEF[p])); if(obj){scene.remove(obj);obj.traverse(o=>o.geometry&&o.geometry.dispose())}
-  obj=build(p); obj.traverse(o=>{if(o.isMesh)o.castShadow=true}); scene.add(obj); catcher.position.y=shadow.position.y-.002; st.u=(FRONT[p]+.25)%1; $('#ru').value=st.u; paint();}
+const clearObj=()=>{if(!obj)return; scene.remove(obj); if(!(GV.m&&obj===GV.m.group))obj.traverse(o=>o.geometry&&o.geometry.dispose()); obj=null};
+async function setProd(p){const was=st.prod; st.prod=p; const gl=p==='glove';
+  $$('[data-glove]').forEach(e=>e.hidden=!gl); $$('[data-paint]').forEach(e=>e.hidden=gl); $('#ruL').textContent=gl?'ซ้าย/ขวา':'หมุนตำแหน่ง'; HINT.textContent=HINT0;
+  if(gl){
+    if(!GV.m){HINT.textContent='กำลังโหลดถุงมือ…'; try{await loadGlove()}catch(_){if(st.prod==='glove')HINT.textContent='โหลดถุงมือไม่สำเร็จ ลองกดเลือกอีกครั้ง';return} if(st.prod!=='glove')return; HINT.textContent=HINT0}
+    clearObj(); obj=GV.m.group; scene.add(obj); gloveSize(); cam.position.set(.9,.7,6.6); st.u=GV.left; st.v=.5; st.s=.24;
+  }else{
+    setFin(DEF[p]); $$('#fin button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===DEF[p]));
+    clearObj(); obj=build(p); obj.traverse(o=>{if(o.isMesh)o.castShadow=true}); scene.add(obj); catcher.position.y=shadow.position.y-.002; st.u=(FRONT[p]+.25)%1;
+    if(was==='glove'){cam.position.set(3.6,1.4,5.1); st.v=.42; st.s=.34}
+  }
+  $('#ru').value=st.u; $('#rv').value=st.v; $('#rs').value=st.s; paint()}
 let FLAKE=null;function setFin(f){st.fin=f; Object.assign(paintMat,FIN[f]); if(f==='flake'&&!FLAKE){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),d=x.createImageData(512,512);for(let k=0;k<512*512;k++){const v=Math.random()<.14?(Math.random()<.5?20:235):128;d.data.set([v,v,v,255],k*4)}x.putImageData(d,0,0);FLAKE=new THREE.CanvasTexture(c);FLAKE.wrapS=FLAKE.wrapT=THREE.RepeatWrapping;FLAKE.repeat.set(26,26)} paintMat.bumpMap=f==='flake'?FLAKE:null; paintMat.bumpScale=.0016; paintMat.needsUpdate=true}
 
 const fit=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
@@ -1275,6 +1314,7 @@ renderer.setAnimationLoop(()=>{if(!visible)return;ctl.update();renderer.render(s
 /* controls */
 const press=(wrap,btn)=>$$(wrap+' button').forEach(b=>b.setAttribute('aria-pressed',b===btn));
 $$('#prod button').forEach(b=>b.onclick=()=>{press('#prod',b);setProd(b.dataset.p)});
+$$('#gsize button').forEach(b=>b.onclick=()=>{press('#gsize',b);GV.size=b.dataset.s;if(st.prod==='glove')gloveSize()});
 $$('#fin button').forEach(b=>b.onclick=()=>{press('#fin',b);setFin(b.dataset.f)});
 const colors=[['#0f0f0f','ดำ'],['#AD0B16','แดง Cornell'],['#efe9df','ขาวงาช้าง'],['#8a8f93','เทาเมทัล'],['#1d3b2a','เขียวทหาร'],['#16324f','น้ำเงินเข้ม'],['#d9a21b','เหลืองมัสตาร์ด']];
 const sw=$('#sw');
@@ -1291,11 +1331,11 @@ stage.addEventListener('drop',e=>loadImg(e.dataTransfer.files[0]));
 $('#ru').oninput=e=>{st.u=+e.target.value;paint()}; $('#rv').oninput=e=>{st.v=+e.target.value;paint()}; $('#rs').oninput=e=>{st.s=+e.target.value;paint()};
 $('#rm').onclick=()=>{st.img=null;$('#adj').style.display='none';$('#upname').textContent='อัปโหลดลายที่ต้องการ (แนะนำไฟล์ PNG พื้นหลังโปร่งใส)';$('#file').value='';paint()};
 $('#use').onclick=()=>{
-  const pn={full:'หมวกคลาสสิก',half:'หมวกกะลา',cup:'แก้วเก็บความเย็น'}[st.prod];
+  const pn={full:'หมวกคลาสสิก',half:'หมวกกะลา',cup:'แก้วเก็บความเย็น',glove:'ถุงมือหนัง'}[st.prod];
   $('#q-prod').value=pn; otherW.hidden=true; leaSync();
   const fn={gloss:'เงา',matte:'ด้าน',flake:'สีเกล็ด'}[st.fin];
   const cn=(colors.find(c=>c[0].toLowerCase()===st.color.toLowerCase())||[0,st.color])[1];
-  const line=`แบบที่ลองบนเว็บ: สีพื้น ${cn}, ผิว${fn}${st.img?', มีลายที่อัปโหลด (จะส่งไฟล์ในแชท)':''}`;
+  const line=`แบบที่ลองบนเว็บ: ${st.prod==='glove'?`ถุงมือหนังสีเหลือง ไซส์ ${GV.size}`:`สีพื้น ${cn}, ผิว${fn}`}${st.img?', มีลายที่อัปโหลด (จะส่งไฟล์ในแชท)':''}`;
   const d=$('#q-detail'); d.value=d.value.replace(/^แบบที่ลองบนเว็บ:.*\n?/,''); d.value=line+(d.value?'\n'+d.value:'');
   $('#quote').scrollIntoView({behavior:'smooth'});
 };
