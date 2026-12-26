@@ -944,13 +944,9 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/fflate.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/EXRLoader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
-<script src="media/studio-hdr.js"></script>
 <script src="designer/cutbg.js"></script>
-<script src="designer/helmet-shape.js?v=6"></script>
-<script src="designer/helmet.js?v=6"></script>
+<script src="designer/helmet-shape.js?v=7"></script>
+<script src="designer/helmet.js?v=7"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -1111,18 +1107,20 @@ const cam=new THREE.PerspectiveCamera(32,1,.1,50); cam.position.set(3.6,1.4,5.1)
 const ctl=new THREE.OrbitControls(cam,renderer.domElement);
 window.__v={cam,ctl}; ctl.enableDamping=true; ctl.enablePan=false; ctl.minDistance=3.4; ctl.maxDistance=9; ctl.autoRotate=!reduce; ctl.autoRotateSpeed=1.4;
 
-/* studio lighting: real studio HDRI for reflections, soft key light for shadows */
-const pm=new THREE.PMREMGenerator(renderer);
-if(THREE.RoomEnvironment)scene.environment=pm.fromScene(new THREE.RoomEnvironment(),.04).texture;
-if(THREE.EXRLoader&&window.STUDIO_EXR){try{const bin=atob(window.STUDIO_EXR),u8=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u8[k]=bin.charCodeAt(k);
-  const d=new THREE.EXRLoader().setDataType(THREE.HalfFloatType).parse(u8.buffer), t=new THREE.DataTexture(d.data,d.width,d.height,d.format,d.type);
-  t.encoding=THREE.LinearEncoding; t.minFilter=t.magFilter=THREE.LinearFilter; t.generateMipmaps=false; if(d.flipY!==undefined)t.flipY=d.flipY; t.mapping=THREE.EquirectangularReflectionMapping; t.needsUpdate=true;
-  scene.environment=pm.fromEquirectangular(t).texture; t.dispose()}catch(_){}}
+/* the glove's own light: a real studio HDRI and lamps, fetched the first time it is shown */
+const J='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/'; let lampEnv=null;
+async function makeLampEnv(){if(lampEnv)return;
+  try{if(!THREE.EXRLoader)await addScript(J+'libs/fflate.min.js').then(()=>addScript(J+'loaders/EXRLoader.js')); if(!window.STUDIO_EXR)await addScript('media/studio-hdr.js');
+    const pm=new THREE.PMREMGenerator(renderer), bin=atob(window.STUDIO_EXR),u8=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u8[k]=bin.charCodeAt(k);
+    const d=new THREE.EXRLoader().setDataType(THREE.HalfFloatType).parse(u8.buffer), t=new THREE.DataTexture(d.data,d.width,d.height,d.format,d.type);
+    t.encoding=THREE.LinearEncoding; t.minFilter=t.magFilter=THREE.LinearFilter; t.generateMipmaps=false; if(d.flipY!==undefined)t.flipY=d.flipY; t.mapping=THREE.EquirectangularReflectionMapping; t.needsUpdate=true;
+    lampEnv=pm.fromEquirectangular(t).texture; t.dispose()}
+  catch(_){if(!THREE.RoomEnvironment)await addScript(J+'environments/RoomEnvironment.js'); lampEnv=new THREE.PMREMGenerator(renderer).fromScene(new THREE.RoomEnvironment(),.04).texture}}
 const lamps=new THREE.Group(); scene.add(lamps);
 lamps.add(new THREE.HemisphereLight(0xffffff,0xbdbdbd,.35));
 const key=new THREE.DirectionalLight(0xffffff,1.1); key.position.set(2.5,6,3.5); key.castShadow=true;
 key.shadow.mapSize.set(2048,2048); key.shadow.radius=8; key.shadow.bias=-.0004; Object.assign(key.shadow.camera,{left:-2.5,right:2.5,top:2.5,bottom:-2.5,near:.5,far:20}); lamps.add(key);
-/* subtle rim lights from behind to trace the curve of a black shell */
+/* rim lights from behind */
 const rim=new THREE.DirectionalLight(0xffffff,1.0); rim.position.set(-4,2.5,-3.5); lamps.add(rim);
 const rim2=new THREE.DirectionalLight(0xdfe6ff,.85); rim2.position.set(4,1.5,-3.5); lamps.add(rim2);
 const catcher=new THREE.Mesh(new THREE.PlaneGeometry(12,12),new THREE.ShadowMaterial({opacity:.38})); catcher.rotation.x=-Math.PI/2; catcher.receiveShadow=true; scene.add(catcher);
@@ -1132,61 +1130,38 @@ const sc=document.createElement('canvas'); sc.width=sc.height=256; const sg=sc.g
 const grd=sg.createRadialGradient(128,128,10,128,128,128); grd.addColorStop(0,'rgba(0,0,0,.55)'); grd.addColorStop(1,'rgba(0,0,0,0)'); sg.fillStyle=grd; sg.fillRect(0,0,256,256);
 const shadow=new THREE.Mesh(new THREE.PlaneGeometry(3,3),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),transparent:true,depthWrite:false}));
 shadow.rotation.x=-Math.PI/2; scene.add(shadow); shadow.scale.setScalar(.85);
-const lampEnv=scene.environment;
+lamps.visible=catcher.visible=shadow.visible=false;
 
 /* paint texture */
 const W=2048,H=1024, pc=document.createElement('canvas'); pc.width=W; pc.height=H; const g=pc.getContext('2d');
 const tex=new THREE.CanvasTexture(pc); tex.encoding=THREE.sRGBEncoding; tex.anisotropy=renderer.capabilities.getMaxAnisotropy(); tex.wrapS=THREE.RepeatWrapping;
 const st={prod:'full',color:'#0f0f0f',fin:'gloss',design:'none',img:null,u:.5,v:.42,s:.34};
-const ASP={full:.87,half:.56};
-const FRONT={full:.25,half:.25,cup:0,glove:0};
+const ASP={full:.87,half:.56,cup:1.15};
 function paint(){
   if(st.prod==='glove'){glovePaint();return}
   g.fillStyle=st.color; g.fillRect(0,0,W,H);
-  if(st.img){const h=st.s*H, w=h*st.img.width/st.img.height*(ASP[st.prod]||1), cx=st.u*W, cy=(1-st.v)*H;
+  if(st.img){const h=st.s*H, w=h*st.img.width/st.img.height*ASP[st.prod], cx=st.u*W, cy=(1-st.v)*H;
     for(const x of [cx,cx-W,cx+W])g.drawImage(st.img,x-w/2,cy-h/2,w,h)}
   tex.needsUpdate=true;
-}
-const paintMat=new THREE.MeshPhysicalMaterial({map:tex,clearcoat:1,clearcoatRoughness:.04,roughness:.35,metalness:.1,envMapIntensity:1.1});
-const FIN={gloss:{roughness:.22,metalness:0,clearcoat:1,clearcoatRoughness:.015,envMapIntensity:1.25},matte:{roughness:.52,metalness:0,clearcoat:0,clearcoatRoughness:1,envMapIntensity:.6},flake:{roughness:.26,metalness:.85,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:1.45}};
-/* small procedural textures: rubber grain, quilted padding, leather pebble */
-const noiseTex=(n,amp,rep)=>{const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),d=g.createImageData(n,n);for(let k=0;k<n*n;k++){const v=128+(Math.random()-.5)*amp;d.data.set([v,v,v,255],k*4)}g.putImageData(d,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);return t};
-const rubber=new THREE.MeshStandardMaterial({color:0x030303,roughness:.78,envMapIntensity:.25,bumpMap:noiseTex(128,100,6),bumpScale:.0015});
-const clear=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.05,transmission:.9,transparent:true,opacity:.35,clearcoat:1});
-const steel=new THREE.MeshStandardMaterial({color:0xd8d8d8,metalness:1,roughness:.16});
-
-function build(){
-  const grp=new THREE.Group();
-  {
-    /* 30 oz tumbler: height about twice the rim diameter, narrow lower third, stepped waist */
-    const H0=-1.3,H1=1.25, pts=[]; for(let i=0;i<=80;i++){const t=i/80,y=H0+t*(H1-H0), k=Math.min(1,Math.max(0,(y+.4)/.26)), e=k*k*(3-2*k);
-      pts.push(new THREE.Vector2(.525+.01*t+e*.11+.012*t*e,y))}
-    grp.add(new THREE.Mesh(new THREE.LatheGeometry(pts,160),paintMat));
-    const rimR=pts[80].x+.004;
-    const band=new THREE.Mesh(new THREE.CylinderGeometry(rimR,rimR,.07,128,1,true),steel); band.position.y=H1+.035; grp.add(band);
-    const lid=new THREE.Mesh(new THREE.CylinderGeometry(rimR+.012,rimR+.012,.07,128),clear); lid.position.y=H1+.1; grp.add(lid);
-    const slot=new THREE.Mesh(new THREE.BoxGeometry(.22,.015,.05),rubber); slot.position.set(0,H1+.14,rimR*.7); grp.add(slot);
-    const bot=new THREE.Mesh(new THREE.CylinderGeometry(.525,.525,.02,96),rubber); bot.position.y=H0; grp.add(bot);
-    grp.scale.setScalar(.84); grp.position.y=.05; shadow.position.y=H0*.84+.04;
-  }
-  return grp;
 }
 /* leather glove pair: same model as the studio, loaded the first time it is chosen. The customer's
    picture goes on a see-through layer over the backs of both hands, mapped flat from the front */
 const GV={size:'L',m:null,wait:null};
-/* the two helmets: the same models as the studio, loaded the first time each is shown */
-const HV={}, HK={full:'classic',half:'half'}, HY={full:0,half:-.38};
+/* helmets and tumbler: the same models as the studio, loaded the first time each is shown */
+const HV={}, HK={full:'classic',half:'half',cup:'cup'}, HY={full:0,half:-.38,cup:.02};
 function loadHelmet(p){return HV[p]&&HV[p].wait||(HV[p]={}).wait||(HV[p].wait=(async()=>{
-  if(!THREE.GLTFLoader)await addScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js');
-  const v=HV[p]; v.m=AOC.createHelmet(tex,HK[p]); v.m.group.position.y=HY[p]; v.set=AOC.createHelmetSet(renderer,HK[p]); v.set.floor.position.y=HY[p]+v.m.floor-.002; v.set.floor.visible=v.set.fill.visible=false; scene.add(v.set.floor,v.set.fill);
+  if(!THREE.GLTFLoader)await addScript(J+'loaders/GLTFLoader.js');
+  if(p==='cup'&&!AOC.createCup)await addScript('designer/cup.js?v=7');
+  const v=HV[p]; v.m=p==='cup'?AOC.createCup(tex):AOC.createHelmet(tex,HK[p]); v.m.group.position.y=HY[p]; v.set=AOC.createHelmetSet(renderer,HK[p]); v.set.floor.position.y=HY[p]+v.m.floor-.002; v.set.floor.visible=v.set.fill.visible=false; scene.add(v.set.floor,v.set.fill);
   v.set.onchange=()=>useSet(); await v.m.ready; return v})().catch(e=>{delete HV[p];throw e}))}
-/* each piece has its own light: panel lights and a table for the helmets, lamps for the cup and glove */
+/* panel lights and a table for helmets and tumbler, lamps for the glove */
 function useSet(){const h=HV[st.shown], on=!!(h&&h.set); for(const k in HV){const v=HV[k].set;if(v)v.floor.visible=v.fill.visible=k===st.shown}
   lamps.visible=catcher.visible=shadow.visible=!on; scene.environment=on?h.set.env:lampEnv; renderer.toneMappingExposure=on?h.set.exposure:1; const tm=on?h.set.toneMapping:THREE.ACESFilmicToneMapping;
   if(renderer.toneMapping!==tm){renderer.toneMapping=tm;scene.traverse(o=>o.material&&[].concat(o.material).forEach(m=>{m.needsUpdate=true}))}}
 const addScript=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
 function loadGlove(){return GV.wait||(GV.wait=(async()=>{
-  if(!THREE.GLTFLoader)await addScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js');
+  if(!THREE.GLTFLoader)await addScript(J+'loaders/GLTFLoader.js');
+  await makeLampEnv();
   if(!(window.AOC&&AOC.createGlove))await addScript('designer/glove.js?v=4');
   const m=AOC.createGlove(await AOC.loadGlove('media/glove-v4.glb')), gs=m.shell.geometry, pos=gs.attributes.position, nor=gs.attributes.normal, bb=gs.boundingBox, ix=gs.index.array;
   const bw=bb.max.x-bb.min.x, bh=bb.max.y-bb.min.y, uv=[], idx=[], out=[];
@@ -1205,20 +1180,21 @@ function gloveSize(){if(!GV.m)return; const k={M:.95,L:1,XL:1.05}[GV.size]*1.12;
 const HINT=$('.stage .hint'), HINT0=HINT.textContent;
 let obj=null;
 const DEF={full:'gloss',half:'gloss',cup:'matte'};
-const clearObj=()=>{if(!obj)return; scene.remove(obj); if(!obj.userData.keep)obj.traverse(o=>o.geometry&&o.geometry.dispose()); obj=null};
-const NAME3={glove:'ถุงมือ',full:'หมวก',half:'หมวก'};
+const NAME3={glove:'ถุงมือ',full:'หมวก',half:'หมวก',cup:'แก้ว'};
+/* where a new picture lands on each piece: round, up, size */
+const DIST={full:6.4,half:5.6,cup:5.7};
+const SPOT={full:[.44,.42,.34],half:[.35,.42,.34],cup:[.1,.62,.36]};
 async function setProd(p){const was=st.prod; st.prod=p; const gl=p==='glove';
   $$('[data-glove]').forEach(e=>e.hidden=!gl); $$('[data-paint]').forEach(e=>e.hidden=gl); $('#ruL').textContent=gl?'ซ้าย/ขวา':'หมุนตำแหน่ง'; HINT.textContent=HINT0;
-  if(NAME3[p]){const have=gl?GV.m:HV[p]&&HV[p].ok; if(!have){HINT.textContent='กำลังโหลด'+NAME3[p]+'…'; try{const v=await(gl?loadGlove():loadHelmet(p)); if(!gl)v.ok=true}catch(_){if(st.prod===p)HINT.textContent='โหลด'+NAME3[p]+'ไม่สำเร็จ ลองกดเลือกอีกครั้ง';return} if(st.prod!==p)return; HINT.textContent=HINT0}}
-  clearObj(); st.shown=p;
-  if(gl){obj=GV.m.group; obj.userData.keep=true; scene.add(obj); gloveSize(); cam.position.set(.9,.7,6.6); st.u=GV.left; st.v=.5; st.s=.24}
+  {const have=gl?GV.m:HV[p]&&HV[p].ok; if(!have){HINT.textContent='กำลังโหลด'+NAME3[p]+'…'; try{const v=await(gl?loadGlove():loadHelmet(p)); if(!gl)v.ok=true}catch(_){if(st.prod===p)HINT.textContent='โหลด'+NAME3[p]+'ไม่สำเร็จ ลองกดเลือกอีกครั้ง';return} if(st.prod!==p)return; HINT.textContent=HINT0}}
+  if(obj)scene.remove(obj); obj=gl?GV.m.group:HV[p].m.group; scene.add(obj); st.shown=p;
+  if(gl){gloveSize(); cam.position.set(.9,.7,6.6); st.u=GV.left; st.v=.5; st.s=.24}
   else{
-    if(HK[p]){obj=HV[p].m.group; obj.userData.keep=true}else{obj=build(); obj.traverse(o=>{if(o.isMesh)o.castShadow=true}); catcher.position.y=shadow.position.y-.002}
-    scene.add(obj); setFin(DEF[p]); $$('#fin button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===DEF[p])); st.u=(FRONT[p]+(p==='full'?.19:p==='half'?.1:.25))%1;
-    if(was==='glove'||was===p){cam.position.set(3.6,1.4,5.1); st.v=.42; st.s=.34}
+    setFin(DEF[p]); $$('#fin button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===DEF[p])); [st.u,st.v,st.s]=SPOT[p];
+    if(was==='glove'||was===p)cam.position.set(3.6,1.4,5.1); cam.position.setLength(DIST[p]);
   }
   useSet(); $('#ru').value=st.u; $('#rv').value=st.v; $('#rs').value=st.s; paint()}
-let FLAKE=null;function setFin(f){st.fin=f; for(const k in HV)if(HV[k].m)AOC.applyFinish(HV[k].m.mats.shell,f); Object.assign(paintMat,FIN[f]); if(f==='flake'&&!FLAKE){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),d=x.createImageData(512,512);for(let k=0;k<512*512;k++){const v=Math.random()<.14?(Math.random()<.5?20:235):128;d.data.set([v,v,v,255],k*4)}x.putImageData(d,0,0);FLAKE=new THREE.CanvasTexture(c);FLAKE.wrapS=FLAKE.wrapT=THREE.RepeatWrapping;FLAKE.repeat.set(26,26)} paintMat.bumpMap=f==='flake'?FLAKE:null; paintMat.bumpScale=.0016; paintMat.needsUpdate=true}
+function setFin(f){st.fin=f; for(const k in HV)if(HV[k].m)AOC.applyFinish(HV[k].m.mats.shell,f)}
 
 const fit=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
 const ro=new ResizeObserver(fit); ro.observe(stage);

@@ -20,12 +20,12 @@ def panel(l, u, v):
 def radiance(d, floor=None):
     """light arriving from direction d (n,3), seen from the middle of the set"""
     o = np.zeros(d.shape); a = AMB['horizon'] + (AMB['top'] - AMB['horizon']) * np.clip(d[:, 1], 0, 1); o += a[:, None]
-    for l in LIGHTS:
-        c, x, y = frame(l); k = d @ c; ok = k > .05
-        u = (d @ x) / np.maximum(k, .05) / np.tan(np.radians(l['w'] / 2)); v = (d @ y) / np.maximum(k, .05) / np.tan(np.radians(l['h'] / 2))
-        o += np.where(ok & (np.abs(u) < 1) & (np.abs(v) < 1), l['L'] * panel(l, u, v), 0)[:, None] * np.array(l['c'])
     dn = d[:, 1] < -.004
     if dn.any(): p = d[dn] * (FLOOR / d[dn][:, 1:2]); o[dn] = floor_light(p[:, 0], p[:, 2], floor)[:, None]
+    for l in LIGHTS:
+        c, x, y = frame(l); k = d @ c; ok = (k > .05) & (~dn | bool(l.get('low')))          # low: a panel standing on the table line
+        u = (d @ x) / np.maximum(k, .05) / np.tan(np.radians(l['w'] / 2)); v = (d @ y) / np.maximum(k, .05) / np.tan(np.radians(l['h'] / 2))
+        o += np.where(ok & (np.abs(u) < 1) & (np.abs(v) < 1), l['L'] * panel(l, u, v), 0)[:, None] * np.array(l['c'])
     return o
 def floor_light(x, z, shade=None):
     r2 = x * x + z * z; f = FLOORL['far'] * np.exp(-r2 / 90) + (FLOORL['near'] - FLOORL['far']) * np.exp(-r2 / FLOORL['r'] ** 2)

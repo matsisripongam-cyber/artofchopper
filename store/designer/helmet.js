@@ -54,6 +54,8 @@
   /* parts carry the light that reaches them in their vertex colour; it must dim reflections too */
   function shaded(m) { m.vertexColors = true; m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <aomap_fragment>', `{ float dotNV = saturate(dot(geometry.normal, geometry.viewDir)); reflectedLight.indirectSpecular *= computeSpecularOcclusion(dotNV, vColor.r, material.specularRoughness); }`); }; m.customProgramCacheKey = () => 'aoc-shaded'; return m; }
 
+  AOC.kit = { lin, tile, shaded };
+
   const HARDWARE = {
     chrome: { color: '#f4f2ee', metalness: 1, roughness: 0.09 },
     gunmetal: { color: '#5a5f66', metalness: 1, roughness: 0.26 },
@@ -67,14 +69,17 @@
     flake: { roughness: 0.3, metalness: 0.85, reflectivity: 0.5, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.15 },
   };
   AOC.applyFinish = function (mat, key) {
-    Object.assign(mat, AOC.FINISH[key]); const u = mat.userData.flake || (mat.userData.flake = { map: { value: null }, amp: { value: 0 } });
-    u.amp.value = key === 'flake' ? 0.42 : 0; if (key === 'flake') u.map.value = flakeTex();
+    Object.assign(mat, AOC.FINISH[key]); const u = mat.userData.flake || (mat.userData.flake = { map: { value: null }, amp: { value: 0 }, rep: { value: 1.7 }, wrap: { value: new THREE.Vector2(...(mat.userData.wrap || [0, 0])) } });
+    const c = key === 'matte' && mat.userData.coat; // the tumbler's matte is a grained powder coat
+    if (key === 'flake') { u.map.value = flakeTex(); u.amp.value = 0.42; u.rep.value = 1.7; }
+    else if (c) { u.map.value = c.map; u.amp.value = c.amp; u.rep.value = c.rep; mat.roughness = c.roughness; mat.reflectivity = c.reflectivity; }
+    else u.amp.value = 0;
     if (!mat.userData.hooked) { mat.userData.hooked = true;
-      mat.onBeforeCompile = s => { s.uniforms.uFlake = u.map; s.uniforms.uFlakeAmp = u.amp;
+      mat.onBeforeCompile = s => { s.uniforms.uFlake = u.map; s.uniforms.uFlakeAmp = u.amp; s.uniforms.uFlakeRep = u.rep; s.uniforms.uWrap = u.wrap;
         s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj; varying vec3 vObjN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = position; vObjN = normal;');
-        s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj; varying vec3 vObjN; uniform sampler2D uFlake; uniform float uFlakeAmp;')
+        s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj; varying vec3 vObjN; uniform sampler2D uFlake; uniform float uFlakeAmp; uniform float uFlakeRep; uniform vec2 uWrap;')
           .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-          if (uFlakeAmp > 0.0) { vec3 an = abs(vObjN); vec2 fuv = an.x > an.y && an.x > an.z ? vObj.zy : an.y > an.z ? vObj.xz : vObj.xy; normal = normalize(normal + (texture2D(uFlake, fuv * 1.7).xyz * 2.0 - 1.0) * uFlakeAmp); }`); }; }
+          if (uFlakeAmp > 0.0) { vec3 an = abs(vObjN); vec2 fuv = an.x > an.y && an.x > an.z ? vObj.zy : an.y > an.z ? vObj.xz : vObj.xy; if (uWrap.x > 0.0) fuv = vUv * uWrap; normal = normalize(normal + (texture2D(uFlake, fuv * uFlakeRep).xyz * 2.0 - 1.0) * uFlakeAmp); }`); }; }
     mat.needsUpdate = true;
   };
 
@@ -123,16 +128,16 @@
       float n = 1.0 - 0.0576 / (p - 0.52); color *= n / p; return mix(color, vec3(n), 1.0 - 1.0 / (0.15 * (p - n) + 1.0)); }`);
     const shade = new THREE.TextureLoader().load(base + H.files + '-floor.jpg', () => bake()); const N = H.lights.length, v3 = a => new THREE.Vector3(...a);
     const frames = H.lights.map(l => { const d = v3(l.d).normalize(), up = Math.abs(d.y) < 0.95 ? v3([0, 1, 0]) : v3([0, 0, -1]), x = up.clone().cross(d).normalize(), y = d.clone().cross(x), a = (l.roll * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
-      return { d, x: x.clone().multiplyScalar(c).addScaledVector(y, s), y: y.clone().multiplyScalar(c).addScaledVector(x, -s), t: new THREE.Vector2(Math.tan((l.w * Math.PI) / 360), Math.tan((l.h * Math.PI) / 360)), c: v3(l.c).multiplyScalar(l.L), r: l.round }; });
+      return { d, x: x.clone().multiplyScalar(c).addScaledVector(y, s), y: y.clone().multiplyScalar(c).addScaledVector(x, -s), t: new THREE.Vector2(Math.tan((l.w * Math.PI) / 360), Math.tan((l.h * Math.PI) / 360)), c: v3(l.c).multiplyScalar(l.L), r: l.round, b: l.low ? 1 : 0 }; });
     const FLOOR = `uniform sampler2D shade; float table(vec2 p) { float r2 = dot(p, p); float f = ${H.floorL.far.toFixed(4)} * exp(-r2 / 90.0) + ${(H.floorL.near - H.floorL.far).toFixed(4)} * exp(-r2 / ${(H.floorL.r ** 2).toFixed(4)}); vec2 q = p / 5.2 + 0.5; return all(lessThan(abs(p), vec2(2.6))) ? f * texture2D(shade, vec2(q.x, 1.0 - q.y)).r : f; }`;
     const room = new THREE.Scene(); room.add(new THREE.Mesh(new THREE.BoxGeometry(20, 20, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false,
-      uniforms: { shade: { value: shade }, D: { value: frames.map(f => f.d) }, X: { value: frames.map(f => f.x) }, Y: { value: frames.map(f => f.y) }, S: { value: frames.map(f => f.t) }, C: { value: frames.map(f => f.c) }, O: { value: frames.map(f => f.r) } },
+      uniforms: { shade: { value: shade }, D: { value: frames.map(f => f.d) }, X: { value: frames.map(f => f.x) }, Y: { value: frames.map(f => f.y) }, S: { value: frames.map(f => f.t) }, C: { value: frames.map(f => f.c) }, O: { value: frames.map(f => f.r) }, B: { value: frames.map(f => f.b) } },
       vertexShader: 'varying vec3 vD; void main() { vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: `varying vec3 vD; uniform vec3 D[${N}]; uniform vec3 X[${N}]; uniform vec3 Y[${N}]; uniform vec3 C[${N}]; uniform vec2 S[${N}]; uniform float O[${N}]; ${FLOOR}
-        void main() { vec3 d = normalize(vD); vec3 o = vec3(mix(${H.amb.horizon.toFixed(4)}, ${H.amb.top.toFixed(4)}, clamp(d.y, 0.0, 1.0)));
-          for (int i = 0; i < ${N}; i++) { float k = dot(d, D[i]); if (k > 0.05) { float u = dot(d, X[i]) / k / S[i].x, v = dot(d, Y[i]) / k / S[i].y, r = sqrt(u * u + v * v);
+      fragmentShader: `varying vec3 vD; uniform vec3 D[${N}]; uniform vec3 X[${N}]; uniform vec3 Y[${N}]; uniform vec3 C[${N}]; uniform vec2 S[${N}]; uniform float O[${N}]; uniform float B[${N}]; ${FLOOR}
+        void main() { vec3 d = normalize(vD); vec3 o = vec3(mix(${H.amb.horizon.toFixed(4)}, ${H.amb.top.toFixed(4)}, clamp(d.y, 0.0, 1.0))); bool dn = d.y < -0.004;
+          if (dn) o = vec3(table(d.xz * (${H.floor.toFixed(5)} / d.y)));
+          for (int i = 0; i < ${N}; i++) { float k = dot(d, D[i]); if (k > 0.05 && (!dn || B[i] > 0.5)) { float u = dot(d, X[i]) / k / S[i].x, v = dot(d, Y[i]) / k / S[i].y, r = sqrt(u * u + v * v);
             float e = O[i] > 0.5 ? 1.0 - smoothstep(0.80, 1.0, r) : (1.0 - smoothstep(0.86, 1.0, abs(u))) * (1.0 - smoothstep(0.86, 1.0, abs(v))); if (abs(u) < 1.0 && abs(v) < 1.0) o += C[i] * e * (0.70 + 0.30 * exp(-1.3 * r * r)); } }
-          if (d.y < -0.004) o = vec3(table(d.xz * (${H.floor.toFixed(5)} / d.y)));
           gl_FragColor = vec4(o, 1.0);
           #include <encodings_fragment>
         }` })));
