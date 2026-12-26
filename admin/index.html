@@ -395,7 +395,7 @@ async function loadAll(){
     rows=os.data.map(toRow);
     const P=ps.data;BASEP.splice(0,BASEP.length,...P.filter(p=>ORIG.has(p.id)).map(p=>({id:p.id,type:p.type,price:p.price,was:+p.was_price||0,tech:p.tech||[],img:p.img||[],sort:p.sort,size:p.size||'',stock:+p.stock||1})));
     cat={items:{},custom:P.filter(p=>!ORIG.has(p.id)).map(p=>({id:p.id,type:p.type,price:p.price,was:+p.was_price||0,tech:p.tech||[],img:p.img||[],sort:p.sort,size:p.size||'',stock:+p.stock||1}))};
-    P.forEach(p=>{const y={};if(p.soldout)y.soldout=true;if(p.hidden)y.hidden=true;if(p.featured)y.featured=true;if(Object.keys(y).length)cat.items[p.id]=y});
+    P.forEach(p=>{const y={};if(p.soldout)y.soldout=true;if(p.hidden)y.hidden=true;if(p.featured)y.featured=true;if(Object.keys(y).length)cat.items[p.id]=y});snapP();
     const site=Object.fromEntries((st.data||[]).map(x=>[x.key,x.data]));
     content={fields:{...((site.content||{}).fields||{})},galleries:{...((site.content||{}).galleries||{})}};
     settings={...settings,...(site.settings||{})};
@@ -531,13 +531,21 @@ async function setState(r,state,extra={},quiet){
 }
 
 /* mirror of the database rule: take the sold quantity off, the last one marks it sold */
-function takeStock(i){const p=byIdF(i.id);if(!p)return {soldout:true};const n=(+p.stock||1)-(+i.qty||1);p.stock=Math.max(n,1);if(n<=0)cat.items[i.id]={...(cat.items[i.id]||{}),soldout:true};return n<=0?{soldout:true,stock:1}:{stock:n}}
+function takeStock(i){const p=byIdF(i.id);if(!p)return {soldout:true};const n=(+p.stock||1)-(+i.qty||1);p.stock=Math.max(n,1);if(n<=0)cat.items[i.id]={...(cat.items[i.id]||{}),soldout:true};if(SNAP[i.id])SNAP[i.id]={...SNAP[i.id],stock:p.stock,soldout:SNAP[i.id].soldout||n<=0};return n<=0?{soldout:true,stock:1}:{stock:n}}
 const removed=new Set();
+/* the products as last read from or written to the database: a save sends only what differs from this */
+let SNAP={};
+const prodRows=()=>[...BASEP,...(cat.custom||[])].map((p,i)=>{const x=cat.items[p.id]||{};return{id:p.id,type:p.type,price:+x.price>0?+x.price:+p.price,tech:Array.isArray(x.tech)?x.tech:(p.tech||[]),img:(Array.isArray(x.img)?x.img:p.img).map(k=>String(k)),hidden:!!x.hidden,soldout:!!x.soldout,featured:!!x.featured,sort:p.sort??i,was_price:+p.was>0?+p.was:null,size:(p.size||'').trim()||null,stock:+p.stock||1}});
+const snapP=()=>{SNAP=Object.fromEntries(prodRows().map(r=>[r.id,r]))};
 const saveCat=async()=>{const all=[...BASEP,...(cat.custom||[])];
-  const rowsP=all.map((p,i)=>{const x=cat.items[p.id]||{};return{id:p.id,type:p.type,price:+x.price>0?+x.price:+p.price,tech:Array.isArray(x.tech)?x.tech:(p.tech||[]),img:(Array.isArray(x.img)?x.img:p.img).map(k=>String(k)),hidden:!!x.hidden,soldout:!!x.soldout,featured:!!x.featured,sort:p.sort??i,was_price:+p.was>0?+p.was:null,size:(p.size||'').trim()||null,stock:+p.stock||1}});
-  const u=await SB.from('products').upsert(rowsP);if(u.error)throw u.error;
+  const groups={};
+  for(const r of prodRows()){const was=SNAP[r.id];
+    if(!was){const u=await SB.from('products').insert(r);if(u.error)throw u.error;SNAP[r.id]=r;continue}
+    const ch={};Object.keys(r).forEach(k=>{if(k!=='id'&&JSON.stringify(r[k])!==JSON.stringify(was[k]))ch[k]=r[k]});
+    if(Object.keys(ch).length){const g=JSON.stringify(ch);(groups[g]=groups[g]||{ch,rows:[]}).rows.push(r)}}
+  for(const g of Object.values(groups)){const u=await SB.from('products').update(g.ch).in('id',g.rows.map(r=>r.id));if(u.error)throw u.error;g.rows.forEach(r=>SNAP[r.id]=r)}
   /* delete only what was deleted here, never items added elsewhere since this page was opened */
-  if(removed.size){const d=await SB.from('products').delete().in('id',[...removed]);if(d.error)throw d.error;removed.clear()}
+  if(removed.size){const d=await SB.from('products').delete().in('id',[...removed]);if(d.error)throw d.error;removed.forEach(id=>delete SNAP[id]);removed.clear()}
   all.forEach(p=>{const x=cat.items[p.id];if(x){if(+x.price>0){p.price=+x.price;delete x.price}if(Array.isArray(x.img)){p.img=x.img;delete x.img}if(Array.isArray(x.tech)){p.tech=x.tech;delete x.tech}}})};
 /* CSV export */
 $('#csv').onclick=async()=>{const list=filtered();if(!list.length){toast('ไม่มีข้อมูลให้ดาวน์โหลด');return}
@@ -582,7 +590,7 @@ function drawProducts(keep){draft=keep||JSON.parse(JSON.stringify(cat.items));co
   $('#pDirty').textContent=`ขายแล้ว ${sold} · ซ่อน ${hid} · โชว์หน้าหลัก ${ft} · ทั้งหมด ${allP().length} รายการ`;
 }
 $('#pT').onchange=()=>drawProducts(draft);
-$('#pSave').onclick=async()=>{const b=$('#pSave');b.disabled=true;const clean={};Object.entries(draft).forEach(([id,x])=>{const y={};if(+x.price>0)y.price=+x.price;if(x.soldout)y.soldout=true;if(x.hidden)y.hidden=true;if(x.featured)y.featured=true;if(Array.isArray((cat.items[id]||{}).img))y.img=cat.items[id].img;if(Array.isArray((cat.items[id]||{}).tech))y.tech=cat.items[id].tech;if(Object.keys(y).length)clean[id]=y});
+$('#pSave').onclick=async()=>{const b=$('#pSave');const np=allP().filter(p=>{const x=draft[p.id]||{};return !x.hidden&&!((+x.price||+p.price)>0)}).map(p=>p.id);if(np.length){toast('ใส่ราคา '+np.join(', ')+' ก่อน หรือติ๊กซ่อนไว้');return}b.disabled=true;const clean={};Object.entries(draft).forEach(([id,x])=>{const y={};if(+x.price>0)y.price=+x.price;if(x.soldout)y.soldout=true;if(x.hidden)y.hidden=true;if(x.featured)y.featured=true;if(Array.isArray((cat.items[id]||{}).img))y.img=cat.items[id].img;if(Array.isArray((cat.items[id]||{}).tech))y.tech=cat.items[id].tech;if(Object.keys(y).length)clean[id]=y});
   try{cat.items=clean;await saveCat();toast('บันทึกแล้ว หน้าเว็บอัปเดตทันที');drawProducts()}catch(_){toast('บันทึกไม่สำเร็จ')}b.disabled=false};
 
 /* image upload: shrink to a web size + thumbnail, upload both */
