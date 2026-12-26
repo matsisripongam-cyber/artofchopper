@@ -762,8 +762,8 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
           <div class="sw" id="sw"><label>สีอื่น <input type="color" id="pick" value="#0f0f0f" aria-label="เลือกสีพื้นเอง"></label></div></div>
         <div data-paint><h4>ผิวงาน</h4>
           <div class="seg" id="fin">
-            <button aria-pressed="false" data-f="gloss">เงา</button>
-            <button aria-pressed="true" data-f="matte">ด้าน</button>
+            <button aria-pressed="true" data-f="gloss">เงา</button>
+            <button aria-pressed="false" data-f="matte">ด้าน</button>
             <button aria-pressed="false" data-f="flake">สีเกล็ด</button>
           </div></div>
         <div><h4>ลาย</h4>
@@ -949,6 +949,8 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
 <script src="media/studio-hdr.js"></script>
 <script src="designer/cutbg.js"></script>
+<script src="designer/helmet-shape.js?v=6"></script>
+<script src="designer/helmet.js?v=6"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -1116,12 +1118,13 @@ if(THREE.EXRLoader&&window.STUDIO_EXR){try{const bin=atob(window.STUDIO_EXR),u8=
   const d=new THREE.EXRLoader().setDataType(THREE.HalfFloatType).parse(u8.buffer), t=new THREE.DataTexture(d.data,d.width,d.height,d.format,d.type);
   t.encoding=THREE.LinearEncoding; t.minFilter=t.magFilter=THREE.LinearFilter; t.generateMipmaps=false; if(d.flipY!==undefined)t.flipY=d.flipY; t.mapping=THREE.EquirectangularReflectionMapping; t.needsUpdate=true;
   scene.environment=pm.fromEquirectangular(t).texture; t.dispose()}catch(_){}}
-scene.add(new THREE.HemisphereLight(0xffffff,0xbdbdbd,.35));
+const lamps=new THREE.Group(); scene.add(lamps);
+lamps.add(new THREE.HemisphereLight(0xffffff,0xbdbdbd,.35));
 const key=new THREE.DirectionalLight(0xffffff,1.1); key.position.set(2.5,6,3.5); key.castShadow=true;
-key.shadow.mapSize.set(2048,2048); key.shadow.radius=8; key.shadow.bias=-.0004; Object.assign(key.shadow.camera,{left:-2.5,right:2.5,top:2.5,bottom:-2.5,near:.5,far:20}); scene.add(key);
+key.shadow.mapSize.set(2048,2048); key.shadow.radius=8; key.shadow.bias=-.0004; Object.assign(key.shadow.camera,{left:-2.5,right:2.5,top:2.5,bottom:-2.5,near:.5,far:20}); lamps.add(key);
 /* subtle rim lights from behind to trace the curve of a black shell */
-const rim=new THREE.DirectionalLight(0xffffff,1.0); rim.position.set(-4,2.5,-3.5); scene.add(rim);
-const rim2=new THREE.DirectionalLight(0xdfe6ff,.85); rim2.position.set(4,1.5,-3.5); scene.add(rim2);
+const rim=new THREE.DirectionalLight(0xffffff,1.0); rim.position.set(-4,2.5,-3.5); lamps.add(rim);
+const rim2=new THREE.DirectionalLight(0xdfe6ff,.85); rim2.position.set(4,1.5,-3.5); lamps.add(rim2);
 const catcher=new THREE.Mesh(new THREE.PlaneGeometry(12,12),new THREE.ShadowMaterial({opacity:.38})); catcher.rotation.x=-Math.PI/2; catcher.receiveShadow=true; scene.add(catcher);
 
 /* ground shadow */
@@ -1129,16 +1132,18 @@ const sc=document.createElement('canvas'); sc.width=sc.height=256; const sg=sc.g
 const grd=sg.createRadialGradient(128,128,10,128,128,128); grd.addColorStop(0,'rgba(0,0,0,.55)'); grd.addColorStop(1,'rgba(0,0,0,0)'); sg.fillStyle=grd; sg.fillRect(0,0,256,256);
 const shadow=new THREE.Mesh(new THREE.PlaneGeometry(3,3),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),transparent:true,depthWrite:false}));
 shadow.rotation.x=-Math.PI/2; scene.add(shadow); shadow.scale.setScalar(.85);
+const lampEnv=scene.environment;
 
 /* paint texture */
 const W=2048,H=1024, pc=document.createElement('canvas'); pc.width=W; pc.height=H; const g=pc.getContext('2d');
 const tex=new THREE.CanvasTexture(pc); tex.encoding=THREE.sRGBEncoding; tex.anisotropy=renderer.capabilities.getMaxAnisotropy(); tex.wrapS=THREE.RepeatWrapping;
 const st={prod:'full',color:'#0f0f0f',fin:'gloss',design:'none',img:null,u:.5,v:.42,s:.34};
+const ASP={full:.87,half:.56};
 const FRONT={full:.25,half:.25,cup:0,glove:0};
 function paint(){
   if(st.prod==='glove'){glovePaint();return}
   g.fillStyle=st.color; g.fillRect(0,0,W,H);
-  if(st.img){const h=st.s*H, w=h*st.img.width/st.img.height, cx=st.u*W, cy=(1-st.v)*H;
+  if(st.img){const h=st.s*H, w=h*st.img.width/st.img.height*(ASP[st.prod]||1), cx=st.u*W, cy=(1-st.v)*H;
     for(const x of [cx,cx-W,cx+W])g.drawImage(st.img,x-w/2,cy-h/2,w,h)}
   tex.needsUpdate=true;
 }
@@ -1147,122 +1152,12 @@ const FIN={gloss:{roughness:.22,metalness:0,clearcoat:1,clearcoatRoughness:.015,
 /* small procedural textures: rubber grain, quilted padding, leather pebble */
 const noiseTex=(n,amp,rep)=>{const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),d=g.createImageData(n,n);for(let k=0;k<n*n;k++){const v=128+(Math.random()-.5)*amp;d.data.set([v,v,v,255],k*4)}g.putImageData(d,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);return t};
 const rubber=new THREE.MeshStandardMaterial({color:0x030303,roughness:.78,envMapIntensity:.25,bumpMap:noiseTex(128,100,6),bumpScale:.0015});
-const qc=document.createElement('canvas'); qc.width=qc.height=256; {const q=qc.getContext('2d'); const gr=q.createRadialGradient(64,64,4,64,64,64); gr.addColorStop(0,'#fff'); gr.addColorStop(1,'#222');
-  for(let y=-64;y<256+64;y+=64)for(let x=((y/64)%2?32:0)-64;x<256+64;x+=64){q.save();q.translate(x+32,y+32);q.rotate(Math.PI/4);q.translate(-32,-32);q.fillStyle=gr;q.globalAlpha=.55;q.fillRect(-14,-14,92,92);q.restore()}
-  q.strokeStyle='#000';q.lineWidth=5;for(let i=-256;i<512;i+=64){q.beginPath();q.moveTo(i,0);q.lineTo(i+256,256);q.stroke();q.beginPath();q.moveTo(i,256);q.lineTo(i+256,0);q.stroke()}}
-const quilt=new THREE.CanvasTexture(qc); quilt.wrapS=quilt.wrapT=THREE.RepeatWrapping; quilt.repeat.set(12,6); quilt.encoding=THREE.sRGBEncoding;
-const pad=new THREE.MeshStandardMaterial({color:0x0e0e10,roughness:.95,envMapIntensity:.12,map:quilt,bumpMap:quilt,bumpScale:.006,side:THREE.BackSide});
-const leather=new THREE.MeshStandardMaterial({color:0x040404,roughness:.55,envMapIntensity:.3,bumpMap:noiseTex(256,60,3),bumpScale:.0015,side:THREE.BackSide});
-const gunmetal=new THREE.MeshStandardMaterial({color:0x1f2226,metalness:1,roughness:.3,envMapIntensity:.8});
-const strapM=new THREE.MeshStandardMaterial({side:THREE.DoubleSide,color:0x040404,roughness:.65,envMapIntensity:.4,bumpMap:noiseTex(64,120,4),bumpScale:.003});
-const lc=document.createElement('canvas'); lc.width=lc.height=256; const lg=lc.getContext('2d'); lg.fillStyle='#2b2b2b'; lg.fillRect(0,0,256,256);
-lg.strokeStyle='#454545'; lg.lineWidth=3; for(let i=-256;i<512;i+=32){lg.beginPath();lg.moveTo(i,0);lg.lineTo(i+256,256);lg.stroke();lg.beginPath();lg.moveTo(i,256);lg.lineTo(i+256,0);lg.stroke()}
-const ltex=new THREE.CanvasTexture(lc); ltex.wrapS=ltex.wrapT=THREE.RepeatWrapping; ltex.repeat.set(14,7); ltex.encoding=THREE.sRGBEncoding;
-const liner=new THREE.MeshStandardMaterial({map:ltex,roughness:1,envMapIntensity:.15,side:THREE.BackSide});
 const clear=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.05,transmission:.9,transparent:true,opacity:.35,clearcoat:1});
 const steel=new THREE.MeshStandardMaterial({color:0xd8d8d8,metalness:1,roughness:.16});
 
-const P2=Math.PI*2, sp=(b,e)=>Math.sign(b)*Math.pow(Math.abs(b),e);
-/* superellipsoid shell: phi around (front = PI/2, +z), theta from top; same uv layout as a sphere */
-function shell(o){
-  const {nu=160,nv=90,rx,ry,rz,e1=1,e2=1,thMax,thRef,cut=()=>false,warp=null,r=1}=o;
-  const P=(phi,th)=>{const v=new THREE.Vector3(-rx*r*sp(Math.cos(phi),e2)*sp(Math.sin(th),e1),ry*r*sp(Math.cos(th),e1),rz*r*sp(Math.sin(phi),e2)*sp(Math.sin(th),e1));return warp?warp(v):v};
-  const pos=[],uv=[],idx=[];
-  for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const u=i/nu,phi=u*P2,th=j/nv*thMax(phi);const v=P(phi,th);pos.push(v.x,v.y,v.z);uv.push(u,1-th/thRef)}
-  for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,b=a+1,c=a+nu+1,d=c+1;
-    const phi=(i+.5)/nu*P2, th=(j+.5)/nv*thMax(phi); if(cut(phi,th))continue; idx.push(a,c,b,b,c,d)}
-  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); g.setIndex(idx); g.computeVertexNormals();
-  const n=g.attributes.normal; for(let j=0;j<=nv;j++){const a=j*(nu+1),b=a+nu,x=(n.getX(a)+n.getX(b))/2,y=(n.getY(a)+n.getY(b))/2,z=(n.getZ(a)+n.getZ(b))/2;n.setXYZ(a,x,y,z);n.setXYZ(b,x,y,z)}
-  g.userData.P=P; return g;
-}
-const tube=(pts,rad,closed=false)=>new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,closed),Math.max(40,pts.length*2),rad,12,closed),rubber);
-function stud(grp,P,phi,th,size,mat=steel){const p=P(phi,th), nrm=p.clone().normalize(), m=new THREE.Mesh(new THREE.CylinderGeometry(size,size*1.15,size*.6,28),mat);
-  m.geometry.rotateX(Math.PI/2); m.position.copy(p.clone().add(nrm.clone().multiplyScalar(size*.25))); m.lookAt(p.clone().multiplyScalar(2)); grp.add(m);
-  const w=new THREE.Mesh(new THREE.TorusGeometry(size*1.25,size*.28,10,32),mat); w.position.copy(p.clone().add(nrm.multiplyScalar(size*.05))); w.lookAt(p.clone().multiplyScalar(2)); grp.add(w)}
-const clamp01=x=>Math.max(0,Math.min(1,x));
-function flatSnap(grp,p,size){const n=p.clone().normalize(), cap=new THREE.Mesh(new THREE.CylinderGeometry(size,size*1.05,size*.28,32),gunmetal);
-  cap.geometry.rotateX(Math.PI/2); cap.position.copy(p.clone().add(n.clone().multiplyScalar(size*.1))); cap.lookAt(p.clone().multiplyScalar(2)); grp.add(cap);
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(size*.62,size*.1,8,32),gunmetal); ring.position.copy(p.clone().add(n.clone().multiplyScalar(size*.26))); ring.lookAt(p.clone().multiplyScalar(2)); grp.add(ring)}
-/* flat strap: a thin rectangular section swept along a curve, width kept across the helmet's side */
-function webbing(curve,w,t,sx){const N=48,pos=[],idx=[],out=new THREE.Vector3(sx,0,0);
-  for(let i=0;i<=N;i++){const c=curve.getPoint(i/N),tg=curve.getTangent(i/N),wd=new THREE.Vector3().crossVectors(tg,out).normalize(),nd=new THREE.Vector3().crossVectors(wd,tg).normalize();
-    [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>{const v=c.clone().add(wd.clone().multiplyScalar(a*w/2)).add(nd.clone().multiplyScalar(b*t/2));pos.push(v.x,v.y,v.z)})}
-  for(let i=0;i<N;i++)for(let k=0;k<4;k++){const a=i*4+k,b=i*4+(k+1)%4,c=a+4,d=b+4;idx.push(a,c,b,b,c,d)}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return new THREE.Mesh(g,strapM)}
-function dRing(r){const pts=[];for(let k=0;k<=24;k++){const a=-Math.PI/2+k/24*Math.PI;pts.push(new THREE.Vector3(Math.cos(a)*r*.9,Math.sin(a)*r,0))}pts.push(new THREE.Vector3(0,r,0),new THREE.Vector3(0,-r,0));
-  return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true,'catmullrom',.1),60,r*.13,10,true),steel)}
-function build(p){
+function build(){
   const grp=new THREE.Group();
-  if(p==='full'){
-    /* classic 3/4 open face (Bell 500 proportions): near-spherical dome, wide, brow at about a third of the height */
-    const thMax=phi=>Math.PI*(.765+.01*Math.sin(phi));
-    /* face opening defined as seen from the front: a rounded rectangle with straight sides that runs to the bottom edge.
-       Cutting the shell with it gives the curved side edge a real 3/4 shell has when seen from the side */
-    const RX=.95,RY=1.06,RZ=1.1,E1=.9,E2=.94, OW=.66*RX, OY=.5, OR=.22;
-    const raw=(phi,th)=>new THREE.Vector3(-RX*sp(Math.cos(phi),E2)*sp(Math.sin(th),E1),RY*sp(Math.cos(th),E1),RZ*sp(Math.sin(phi),E2)*sp(Math.sin(th),E1));
-    const inOpen=v=>{if(v.z<=.05)return false; const ax=Math.abs(v.x); if(ax>OW||v.y>OY)return false;
-      if(ax>OW-OR&&v.y>OY-OR){const dx=ax-(OW-OR),dy=v.y-(OY-OR);return dx*dx+dy*dy<OR*OR} return true};
-    const open=(phi,th)=>inOpen(raw(phi,th));
-    const warp=v=>{if(v.z<0)v.z*=1.02; return v};
-    const o={rx:RX,ry:RY,rz:RZ,e1:E1,e2:E2,thMax,thRef:Math.PI*.78,cut:open,warp,nu:240,nv:140};
-    const g=shell(o), P=g.userData.P; grp.add(new THREE.Mesh(g,paintMat));
-    /* comfort liner: thick foam layer (inner surface well inside the shell), quilted crown, raised cheek pads that close in toward the jaw */
-    const sm=(a,b,x)=>{const t=clamp01((x-a)/(b-a));return t*t*(3-2*t)};
-    const padWarp=v=>{warp(v); const n=v.clone(); const yy=n.y/RY, sideness=Math.abs(n.x)/RX, front=clamp01(n.z/RZ+.4);
-      const cheek=sm(.05,-.35,yy)*sm(.45,.8,sideness)*sm(.0,.6,front);
-      const crown=sm(-.1,.5,yy)*.02*Math.abs(Math.sin(Math.atan2(n.z,n.x)*7))*Math.abs(Math.sin(yy*9));
-      return v.multiplyScalar(1-.025-crown-.11*cheek)};
-    grp.add(new THREE.Mesh(shell({...o,r:.9,warp:padWarp}),pad));
-    /* foam wall that closes the gap between shell and liner at the opening and the bottom */
-    /* rubber trim: trace the opening outline (front-view rounded rect) onto the shell surface */
-    const surf=(x,y)=>{let best=null;for(let j=0;j<=90;j++){const th=j/90*thMax(Math.PI/2);for(let i=0;i<=120;i++){const ph=Math.PI/2+(i/120-.5)*Math.PI*.95;const v=raw(ph,th);const d=(v.x-x)**2+(v.y-y)**2;if(v.z>0&&(!best||d<best[0]))best=[d,ph,th]}}
-      let [,ph,th]=best;for(let it=0;it<30;it++){const h=1e-3,f=(a,b)=>{const v=raw(a,b);return (v.x-x)**2+(v.y-y)**2},f0=f(ph,th),gx=(f(ph+h,th)-f0)/h,gy=(f(ph,th+h)-f0)/h;ph-=gx*.15;th-=gy*.15}return P(ph,th)};
-    const outline=[]; const yb=Math.cos(thMax(Math.PI/2)*.999)*RY;
-    const pushSide=(sx,y0,y1)=>{for(let k=0;k<=10;k++){const y=y0+(y1-y0)*k/10;outline.push([sx*OW,y])}};
-    pushSide(-1,-.95,OY-OR); for(let k=0;k<=12;k++){const a=Math.PI-k/12*Math.PI/2;outline.push([-(OW-OR)+OR*Math.cos(a),OY-OR+OR*Math.sin(a)])}
-    for(let k=1;k<10;k++)outline.push([-(OW-OR)+k/10*2*(OW-OR),OY]);
-    for(let k=0;k<=12;k++){const a=Math.PI/2-k/12*Math.PI/2;outline.push([(OW-OR)+OR*Math.cos(a),OY-OR+OR*Math.sin(a)])}
-    pushSide(1,OY-OR,-.95);
-    const edge=[]; outline.forEach(([x,y])=>{const v=surf(x,y); if(Math.abs(v.x-x)<.03&&Math.abs(v.y-y)<.03)edge.push(v.multiplyScalar(.985))});
-    grp.add(tube(edge,.062));
-    /* foam wall between shell and liner, so the opening shows real thickness */
-    const wall=(pts,closed)=>{const pos=[],idx=[];pts.forEach(v=>{const inn=padWarp(v.clone().divideScalar(.985).multiplyScalar(.9));pos.push(v.x,v.y,v.z,inn.x,inn.y,inn.z)});
-      for(let i=0;i<pts.length-1+(closed?1:0);i++){const a=2*i,b=2*((i+1)%pts.length);idx.push(a,a+1,b,b,a+1,b+1)}
-      const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));gg.setIndex(idx);gg.computeVertexNormals();
-      grp.add(new THREE.Mesh(gg,new THREE.MeshStandardMaterial({color:0x060606,roughness:.95,envMapIntensity:.08,side:THREE.DoubleSide})))};
-    wall(edge,false);
-    const rim=[]; for(let ph=0;ph<=P2+.001;ph+=.02){const v=raw(ph,thMax(ph));if(!(v.z>0&&Math.abs(v.x)<OW))rim.push(P(ph,thMax(ph)).multiplyScalar(.985))}
-    {const k=rim.findIndex((v,i)=>i>0&&v.distanceTo(rim[i-1])>.2); if(k>0)rim.push(...rim.splice(0,k))}
-    grp.add(tube(rim,.058)); wall(rim,false);
-    /* chrome ear snaps on each side and a leather tab with snap at the back, as on a 500-TX */
-    [0,Math.PI].forEach(ph=>stud(grp,P,ph,Math.PI*.6,.032));
-    {const pb=P(Math.PI*1.5,thMax(Math.PI*1.5)), tab=new THREE.Mesh(new THREE.BoxGeometry(.16,.2,.025),strapM); tab.position.copy(pb).add(new THREE.Vector3(0,.06,-.035)); grp.add(tab); stud(grp,P,Math.PI*1.5,thMax(Math.PI*1.5)-.06,.03)}
-    /* three small flush snaps on the forehead */
-    [[-.62,.27],[0,.235],[.62,.27]].forEach(([d,t])=>stud(grp,P,Math.PI/2+d,Math.PI*t,.03));
-    /* flat webbing chin straps hanging from inside the cheek pads; D-rings on the left */
-    [-1,1].forEach(sx=>{const pc=Math.PI/2+sx*1.2, a0=P(pc,thMax(pc)).multiplyScalar(.9);
-      const len=sx<0?.62:.42, end=new THREE.Vector3(a0.x*.55,a0.y-len,a0.z+.3);
-      const curve=new THREE.CatmullRomCurve3([a0.clone().add(new THREE.Vector3(0,.12,0)),a0,new THREE.Vector3(a0.x*.9,a0.y-len*.45,a0.z+.12),end]);
-      grp.add(webbing(curve,.075,.012,sx));
-      if(sx<0){const t=curve.getTangent(1); [0,.028].forEach(k=>{const d=dRing(.065);d.position.copy(end).add(t.clone().multiplyScalar(.03+k));d.lookAt(d.position.clone().add(new THREE.Vector3(sx,0,0)));d.rotateZ(Math.PI);grp.add(d)})}
-      else{const tip=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.012,20),steel); const t=curve.getTangent(.96); tip.position.copy(curve.getPoint(.9)).add(new THREE.Vector3(sx*.008,0,0)); tip.rotation.z=Math.PI/2; grp.add(tip)}});
-    grp.position.y=.1; shadow.position.y=-.6;
-  }else if(p==='half'){
-    /* low-profile half shell: long and shallow, slightly narrower at the front, rim rises toward the brow */
-    const thMax=phi=>Math.PI*(.5-.035*Math.sin(phi));
-    const warp=v=>{const f=Math.max(0,v.z)/1.15; v.x*=1-.1*f; return v};
-    const o={rx:.9,ry:1.02,rz:1.15,e1:.84,e2:1.05,thMax,thRef:Math.PI*.54,warp};
-    const g=shell(o), P=g.userData.P; grp.add(new THREE.Mesh(g,paintMat));
-    grp.add(new THREE.Mesh(shell({...o,r:.96}),liner));
-    const rim=[]; for(let ph=0;ph<P2;ph+=.03)rim.push(P(ph,thMax(ph)));
-    grp.add(tube(rim,.042,true));
-    [Math.PI/2-.7,Math.PI/2+.7,Math.PI*1.5-.75,Math.PI*1.5+.75].forEach(ph=>stud(grp,P,ph,thMax(ph)-.13,.04));
-    [-1,1].forEach(sx=>{const j=new THREE.Vector3(sx*.46,-.6,.1), y0=P(0,thMax(0)).y-.02;
-      [.28,-.22].forEach(z=>grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(sx*.84,y0,z),new THREE.Vector3(sx*.72,y0-.28,z*.6+.04),j]),24,.02,6),rubber)));
-      grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([j,new THREE.Vector3(sx*.26,-.86,.18),new THREE.Vector3(sx*.06,-.97,.22)]),24,.02,6),rubber))});
-    const buckle=new THREE.Mesh(new THREE.BoxGeometry(.15,.09,.035),rubber); buckle.position.set(0,-.98,.23); grp.add(buckle);
-    grp.position.y=.22; shadow.position.y=-.82;
-  }else{
+  {
     /* 30 oz tumbler: height about twice the rim diameter, narrow lower third, stepped waist */
     const H0=-1.3,H1=1.25, pts=[]; for(let i=0;i<=80;i++){const t=i/80,y=H0+t*(H1-H0), k=Math.min(1,Math.max(0,(y+.4)/.26)), e=k*k*(3-2*k);
       pts.push(new THREE.Vector2(.525+.01*t+e*.11+.012*t*e,y))}
@@ -1279,6 +1174,16 @@ function build(p){
 /* leather glove pair: same model as the studio, loaded the first time it is chosen. The customer's
    picture goes on a see-through layer over the backs of both hands, mapped flat from the front */
 const GV={size:'L',m:null,wait:null};
+/* the two helmets: the same models as the studio, loaded the first time each is shown */
+const HV={}, HK={full:'classic',half:'half'}, HY={full:0,half:-.38};
+function loadHelmet(p){return HV[p]&&HV[p].wait||(HV[p]={}).wait||(HV[p].wait=(async()=>{
+  if(!THREE.GLTFLoader)await addScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js');
+  const v=HV[p]; v.m=AOC.createHelmet(tex,HK[p]); v.m.group.position.y=HY[p]; v.set=AOC.createHelmetSet(renderer,HK[p]); v.set.floor.position.y=HY[p]+v.m.floor-.002; v.set.floor.visible=v.set.fill.visible=false; scene.add(v.set.floor,v.set.fill);
+  v.set.onchange=()=>useSet(); await v.m.ready; return v})().catch(e=>{delete HV[p];throw e}))}
+/* each piece has its own light: panel lights and a table for the helmets, lamps for the cup and glove */
+function useSet(){const h=HV[st.shown], on=!!(h&&h.set); for(const k in HV){const v=HV[k].set;if(v)v.floor.visible=v.fill.visible=k===st.shown}
+  lamps.visible=catcher.visible=shadow.visible=!on; scene.environment=on?h.set.env:lampEnv; renderer.toneMappingExposure=on?h.set.exposure:1; const tm=on?h.set.toneMapping:THREE.ACESFilmicToneMapping;
+  if(renderer.toneMapping!==tm){renderer.toneMapping=tm;scene.traverse(o=>o.material&&[].concat(o.material).forEach(m=>{m.needsUpdate=true}))}}
 const addScript=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
 function loadGlove(){return GV.wait||(GV.wait=(async()=>{
   if(!THREE.GLTFLoader)await addScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js');
@@ -1299,20 +1204,21 @@ function glovePaint(){if(!GV.m)return; const {c,t,layer}=GV,x=c.getContext('2d')
 function gloveSize(){if(!GV.m)return; const k={M:.95,L:1,XL:1.05}[GV.size]*1.12; GV.m.setSize(k); GV.m.group.position.y=.05; shadow.position.y=GV.m.group.position.y+GV.m.floor*k-.02; catcher.position.y=shadow.position.y-.002}
 const HINT=$('.stage .hint'), HINT0=HINT.textContent;
 let obj=null;
-const DEF={full:'matte',half:'matte',cup:'matte'};
-const clearObj=()=>{if(!obj)return; scene.remove(obj); if(!(GV.m&&obj===GV.m.group))obj.traverse(o=>o.geometry&&o.geometry.dispose()); obj=null};
+const DEF={full:'gloss',half:'gloss',cup:'matte'};
+const clearObj=()=>{if(!obj)return; scene.remove(obj); if(!obj.userData.keep)obj.traverse(o=>o.geometry&&o.geometry.dispose()); obj=null};
+const NAME3={glove:'ถุงมือ',full:'หมวก',half:'หมวก'};
 async function setProd(p){const was=st.prod; st.prod=p; const gl=p==='glove';
   $$('[data-glove]').forEach(e=>e.hidden=!gl); $$('[data-paint]').forEach(e=>e.hidden=gl); $('#ruL').textContent=gl?'ซ้าย/ขวา':'หมุนตำแหน่ง'; HINT.textContent=HINT0;
-  if(gl){
-    if(!GV.m){HINT.textContent='กำลังโหลดถุงมือ…'; try{await loadGlove()}catch(_){if(st.prod==='glove')HINT.textContent='โหลดถุงมือไม่สำเร็จ ลองกดเลือกอีกครั้ง';return} if(st.prod!=='glove')return; HINT.textContent=HINT0}
-    clearObj(); obj=GV.m.group; scene.add(obj); gloveSize(); cam.position.set(.9,.7,6.6); st.u=GV.left; st.v=.5; st.s=.24;
-  }else{
-    setFin(DEF[p]); $$('#fin button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===DEF[p]));
-    clearObj(); obj=build(p); obj.traverse(o=>{if(o.isMesh)o.castShadow=true}); scene.add(obj); catcher.position.y=shadow.position.y-.002; st.u=(FRONT[p]+.25)%1;
-    if(was==='glove'){cam.position.set(3.6,1.4,5.1); st.v=.42; st.s=.34}
+  if(NAME3[p]){const have=gl?GV.m:HV[p]&&HV[p].ok; if(!have){HINT.textContent='กำลังโหลด'+NAME3[p]+'…'; try{const v=await(gl?loadGlove():loadHelmet(p)); if(!gl)v.ok=true}catch(_){if(st.prod===p)HINT.textContent='โหลด'+NAME3[p]+'ไม่สำเร็จ ลองกดเลือกอีกครั้ง';return} if(st.prod!==p)return; HINT.textContent=HINT0}}
+  clearObj(); st.shown=p;
+  if(gl){obj=GV.m.group; obj.userData.keep=true; scene.add(obj); gloveSize(); cam.position.set(.9,.7,6.6); st.u=GV.left; st.v=.5; st.s=.24}
+  else{
+    if(HK[p]){obj=HV[p].m.group; obj.userData.keep=true}else{obj=build(); obj.traverse(o=>{if(o.isMesh)o.castShadow=true}); catcher.position.y=shadow.position.y-.002}
+    scene.add(obj); setFin(DEF[p]); $$('#fin button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===DEF[p])); st.u=(FRONT[p]+(p==='full'?.19:p==='half'?.1:.25))%1;
+    if(was==='glove'||was===p){cam.position.set(3.6,1.4,5.1); st.v=.42; st.s=.34}
   }
-  $('#ru').value=st.u; $('#rv').value=st.v; $('#rs').value=st.s; paint()}
-let FLAKE=null;function setFin(f){st.fin=f; Object.assign(paintMat,FIN[f]); if(f==='flake'&&!FLAKE){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),d=x.createImageData(512,512);for(let k=0;k<512*512;k++){const v=Math.random()<.14?(Math.random()<.5?20:235):128;d.data.set([v,v,v,255],k*4)}x.putImageData(d,0,0);FLAKE=new THREE.CanvasTexture(c);FLAKE.wrapS=FLAKE.wrapT=THREE.RepeatWrapping;FLAKE.repeat.set(26,26)} paintMat.bumpMap=f==='flake'?FLAKE:null; paintMat.bumpScale=.0016; paintMat.needsUpdate=true}
+  useSet(); $('#ru').value=st.u; $('#rv').value=st.v; $('#rs').value=st.s; paint()}
+let FLAKE=null;function setFin(f){st.fin=f; for(const k in HV)if(HV[k].m)AOC.applyFinish(HV[k].m.mats.shell,f); Object.assign(paintMat,FIN[f]); if(f==='flake'&&!FLAKE){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),d=x.createImageData(512,512);for(let k=0;k<512*512;k++){const v=Math.random()<.14?(Math.random()<.5?20:235):128;d.data.set([v,v,v,255],k*4)}x.putImageData(d,0,0);FLAKE=new THREE.CanvasTexture(c);FLAKE.wrapS=FLAKE.wrapT=THREE.RepeatWrapping;FLAKE.repeat.set(26,26)} paintMat.bumpMap=f==='flake'?FLAKE:null; paintMat.bumpScale=.0016; paintMat.needsUpdate=true}
 
 const fit=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
 const ro=new ResizeObserver(fit); ro.observe(stage);
@@ -1354,7 +1260,8 @@ $('#use').onclick=()=>{
   const d=$('#q-detail'); d.value=d.value.replace(/^แบบที่ลองบนเว็บ:.*\n?/,''); d.value=line+(d.value?'\n'+d.value:'');
   $('#quote').scrollIntoView({behavior:'smooth'});
 };
-setProd('full');
+/* the default helmet loads when the viewer is about to scroll into sight */
+new IntersectionObserver((es,ob)=>{if(es[0].isIntersecting){ob.disconnect();if(!st.shown)setProd(st.prod)}},{rootMargin:'900px 0px'}).observe(stage);
 })();
 </script>
 <script>

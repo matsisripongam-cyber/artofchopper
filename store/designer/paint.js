@@ -24,8 +24,8 @@
     const tex = new THREE.CanvasTexture(cv);
     tex.encoding = THREE.sRGBEncoding; tex.wrapS = THREE.RepeatWrapping;
     tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    const R = 1.04; // mean radius of the shell
-    const THREF = Math.PI * 0.78, thMaxF = 0.775 / 0.78; // hem as a fraction of the canvas height
+    const R = 0.95; // mean radius of the shell
+    const THREF = Math.PI * AOC.HELMETS.classic.thref, thMaxF = 1; // hem as a fraction of the canvas height
 
     const rowTh = y => ((y + 0.5) / H) * THREF;
     // half-width in canvas px of a band `w` (world units) at a row

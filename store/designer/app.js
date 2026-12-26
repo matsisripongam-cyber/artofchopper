@@ -36,12 +36,13 @@
       t.mapping = THREE.EquirectangularReflectionMapping; t.needsUpdate = true; scene.environment = pm.fromEquirectangular(t).texture; t.dispose();
     } catch (_) {} }
   }
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xbdbdbd, 0.35));
+  const gloveEnv = scene.environment, gloveLights = new THREE.Group(); scene.add(gloveLights);
+  gloveLights.add(new THREE.HemisphereLight(0xffffff, 0xbdbdbd, 0.35));
   const key = new THREE.DirectionalLight(0xffffff, 1.1); key.position.set(2.5, 6, 3.5); key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 8; key.shadow.bias = -0.0004;
-  Object.assign(key.shadow.camera, { left: -2.5, right: 2.5, top: 2.5, bottom: -2.5, near: 0.5, far: 20 }); scene.add(key);
-  const rimL = new THREE.DirectionalLight(0xffffff, 1.0); rimL.position.set(-4, 2.5, -3.5); scene.add(rimL);
-  const rimR = new THREE.DirectionalLight(0xdfe6ff, 0.85); rimR.position.set(4, 1.5, -3.5); scene.add(rimR);
+  Object.assign(key.shadow.camera, { left: -2.5, right: 2.5, top: 2.5, bottom: -2.5, near: 0.5, far: 20 }); gloveLights.add(key);
+  const rimL = new THREE.DirectionalLight(0xffffff, 1.0); rimL.position.set(-4, 2.5, -3.5); gloveLights.add(rimL);
+  const rimR = new THREE.DirectionalLight(0xdfe6ff, 0.85); rimR.position.set(4, 1.5, -3.5); gloveLights.add(rimR);
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
   const controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -51,42 +52,42 @@
   /* ---------- helmet, paint, graphics ---------- */
   const paint = AOC.createPaint(renderer);
   const helmet = AOC.createHelmet(paint.texture);
-  helmet.group.position.y = 0.05; scene.add(helmet.group);
-  const floorY = helmet.floor + 0.05;
-  { const catcher = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity: 0.18 })); catcher.rotation.x = -Math.PI / 2; catcher.position.y = floorY - 0.06; catcher.receiveShadow = true; scene.add(catcher);
+  scene.add(helmet.group); helmet.body.visible = false;
+  helmet.ready.catch(() => fail('โหลดหมวก 3D ไม่ครบ กรุณารีเฟรชหน้าอีกครั้ง')).then(() => { helmet.body.visible = true; });
+  /* each product has its own set: panel lights and a table for the helmet, lamps for the glove */
+  const helmetSet = AOC.createHelmetSet(renderer); helmetSet.floor.position.y = helmet.floor - 0.002; scene.add(helmetSet.floor, helmetSet.fill);
+  const gloveFloor = new THREE.Group(); scene.add(gloveFloor); const floorY = -0.65;
+  let product = 'helmet';
+  const useSet = () => { const h = product === 'helmet'; scene.environment = h ? helmetSet.env : gloveEnv; gloveLights.visible = gloveFloor.visible = !h; helmetSet.floor.visible = helmetSet.fill.visible = h;
+    const tm = h ? helmetSet.toneMapping : THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = h ? helmetSet.exposure : 1;
+    if (renderer.toneMapping !== tm) { renderer.toneMapping = tm; scene.traverse(o => o.material && [].concat(o.material).forEach(m => { m.needsUpdate = true; })); } };
+  helmetSet.onchange = useSet; useSet();
+  { const catcher = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity: 0.18 })); catcher.rotation.x = -Math.PI / 2; catcher.position.y = floorY - 0.06; catcher.receiveShadow = true; gloveFloor.add(catcher);
     const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), gr = g.createRadialGradient(128, 128, 6, 128, 128, 128);
     gr.addColorStop(0, 'rgba(0,0,0,.7)'); gr.addColorStop(0.45, 'rgba(0,0,0,.28)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
     const ao = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.9), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
-    ao.rotation.x = -Math.PI / 2; ao.position.y = floorY - 0.055; scene.add(ao); } // contact shadow under the hem
+    ao.rotation.x = -Math.PI / 2; ao.position.y = floorY - 0.055; gloveFloor.add(ao); } // contact shadow under the hem
   /* the active product (helmet or glove pair) behind one placement interface */
   const MODEL_KEYS = ['group', 'shell', 'P', 'inv', 'normalAt', 'decalDepth', 'defaultPlace', 'dupShift'];
   const model = {}; const useModel = t => MODEL_KEYS.forEach(k => { model[k] = t[k]; });
   useModel(helmet);
   const gfx = AOC.createGraphics(scene, model, renderer);
-  let product = 'helmet', glove = null, gloveSize = 'L';
+  let glove = null, gloveSize = 'L';
   const kept = { helmet: [], glove: [] };
   const addG = spec => { if (product === 'glove') { const { phi, th, ...rest } = spec; return gfx.add({ ...rest, size: (spec.size || 0.6) * 0.6 }); } return gfx.add(spec); };
 
   /* ---------- state ---------- */
   const COLORS = [['#0b0b0b', 'ดำเงา', 'gloss'], ['#121212', 'ดำด้าน', 'matte'], ['#eee3c4', 'ครีม / งาช้าง'], ['#173a28', 'เขียว British racing'], ['#f3f2ee', 'ขาว'], ['#18243b', 'น้ำเงินเนวี่'], ['#5a1420', 'เบอร์กันดี'], ['#ad0b16', 'แดง Art of Chopper']];
-  const FINISH = { // same three finishes as the home-page viewer
-    gloss: { label: 'เงา', shell: { roughness: 0.22, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.015, envMapIntensity: 1.25 } },
-    matte: { label: 'ด้าน', shell: { roughness: 0.52, metalness: 0, clearcoat: 0, clearcoatRoughness: 1, envMapIntensity: 0.6 } },
-    flake: { label: 'สีเกล็ด', shell: { roughness: 0.26, metalness: 0.85, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.45 } },
-  };
-  let FLAKE = null; // sparse sparkle bump for metal flake, as on the home-page viewer
-  const flakeTex = () => { if (FLAKE) return FLAKE; const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'), d = x.createImageData(512, 512);
-    for (let k = 0; k < 512 * 512; k++) { const v = Math.random() < 0.14 ? (Math.random() < 0.5 ? 20 : 235) : 128; d.data.set([v, v, v, 255], k * 4); }
-    x.putImageData(d, 0, 0); FLAKE = new THREE.CanvasTexture(c); FLAKE.wrapS = FLAKE.wrapT = THREE.RepeatWrapping; FLAKE.repeat.set(52, 26); return FLAKE; };
+  const FINISH = { gloss: { label: 'เงา' }, matte: { label: 'ด้าน' }, flake: { label: 'สีเกล็ด' } };
   const TRIM = [['#141414', 'ดำ'], ['#3a2315', 'น้ำตาลเข้ม'], ['#9c5b2a', 'น้ำตาลแทน'], ['#e9dfc6', 'ครีม'], ['#8e0c16', 'แดง']];
   const PADS = [['#26272a', 'เทาถ่าน'], ['#111112', 'ดำ'], ['#3b2618', 'น้ำตาล'], ['#4a1218', 'แดงเลือดนก'], ['#8a6a4a', 'แทน']];
   const STRAPS = [['#121212', 'ดำ'], ['#3a2315', 'น้ำตาล'], ['#9c5b2a', 'แทน'], ['#8e0c16', 'แดง']];
   const HW = [['chrome', 'โครเมียม'], ['gunmetal', 'โลหะรมดำ'], ['brass', 'ทองเหลือง'], ['black', 'ดำ']];
-  const DEFAULT = { color: '#0b0b0b', finish: 'gloss', patterns: [], graphics: [], trim: '#141414', pad: '#26272a', strap: '#121212', hardware: 'chrome', deco: { sideSnaps: true, rearTab: true, straps: true } };
+  const DEFAULT = { color: '#0b0b0b', finish: 'gloss', patterns: [], graphics: [], trim: '#1b1b1d', pad: '#737476', strap: '#454547', hardware: 'chrome', deco: { sideSnaps: true, rearTab: true, straps: true } };
   let S = JSON.parse(JSON.stringify(DEFAULT)), selected = null;
 
   const applyShell = () => { paint.render(S.color, S.patterns); };
-  const applyFinish = () => { const f = FINISH[S.finish].shell; Object.assign(helmet.mats.shell, f); const fl = S.finish === 'flake'; helmet.mats.shell.bumpMap = fl ? flakeTex() : null; helmet.mats.shell.bumpScale = 0.0009; helmet.mats.shell.needsUpdate = true; gfx.setFinish({ roughness: f.roughness, clearcoat: f.clearcoat, clearcoatRoughness: f.clearcoatRoughness, metalness: Math.min(f.metalness, 0.15), envMapIntensity: f.envMapIntensity }); };
+  const applyFinish = () => { const f = AOC.FINISH[S.finish]; AOC.applyFinish(helmet.mats.shell, S.finish); gfx.setFinish({ ...f, metalness: Math.min(f.metalness, 0.15) }); };
   const applyDetails = () => { helmet.setColor('trim', S.trim); helmet.setColor('pad', S.pad); helmet.setColor('strap', S.strap); helmet.setHardware(S.hardware); helmet.parts.sideSnaps.visible = S.deco.sideSnaps; helmet.parts.rearTab.visible = S.deco.rearTab; helmet.parts.straps.visible = S.deco.straps; };
   const applyAll = () => { applyShell(); applyFinish(); applyDetails(); };
 
@@ -324,7 +325,7 @@
     }
     if (!quiet) kept[product] = gfx.toJSON();
     gfx.clear(); select(null);
-    product = p; helmet.group.visible = p === 'helmet'; if (glove) glove.group.visible = p === 'glove';
+    product = p; helmet.group.visible = p === 'helmet'; if (glove) glove.group.visible = p === 'glove'; useSet();
     useModel(p === 'glove' ? glove : helmet);
     if (p === 'glove') { gfx.setFinish(GLOVE_FINISH); setSize(gloveSize); } else applyFinish();
     if (!quiet) for (const g of kept[p]) await gfx.add(g);
