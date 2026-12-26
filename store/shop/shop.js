@@ -31,11 +31,13 @@ let fType='all',fTech='all';
 const chips=(el,opts,get,set)=>{el.innerHTML=opts.map(([k,n])=>`<button type="button" data-k="${k}">${n}</button>`).join('');
   const sync=()=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===get()));
   el.querySelectorAll('button').forEach(b=>b.onclick=()=>{set(b.dataset.k);sync();render()});sync()};
+/* the grid groups products by type, in the same order as the filter chips */
+const TORD=['half','classic','bag','wallet','visor','glove','shade','cap','cup'];
 const noTech=v=>!['all','half','classic'].includes(v);
 chips($('#fType'),[['all','ทั้งหมด'],['promo','โปรโมชัน'],['half',TYPE.half],['classic',TYPE.classic],['bag',TYPE.bag],['wallet','กระเป๋าเงิน'],['visor','แก๊ปหนัง'],['glove','ถุงมือ'],['shade','แว่นตา'],['cap','จุกลม'],['cup','แก้ว']],()=>fType,v=>{fType=v;if(noTech(v)){fTech='all';$$('#fTech button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==='all'))}const w=$('#fTech').closest('div').parentElement;if(w)w.hidden=noTech(v)});
 chips($('#fTech'),[['all','ทั้งหมด'],['air',TECH.air],['flake',TECH.flake],['pin',TECH.pin]],()=>fTech,v=>fTech=v);
 function render(){
-  const list=PRODUCTS.filter(p=>!p.hidden&&(fType==='all'||(fType==='promo'?onSale(p):p.type===fType))&&(fTech==='all'||p.tech.includes(fTech))).sort((a,b)=>onSale(b)-onSale(a));
+  const list=PRODUCTS.filter(p=>!p.hidden&&(fType==='all'||(fType==='promo'?onSale(p):p.type===fType))&&(fTech==='all'||p.tech.includes(fTech))).sort((a,b)=>TORD.indexOf(a.type)-TORD.indexOf(b.type)||onSale(b)-onSale(a));
   const pb=$('#fType button[data-k=promo]');if(pb)pb.hidden=!PRODUCTS.some(p=>!p.hidden&&onSale(p));const cb=$('#fType button[data-k=cup]');if(cb)cb.hidden=!PRODUCTS.some(p=>!p.hidden&&p.type==='cup');
   $('#shopCount').textContent=`${list.length} รายการ`;
   $('#grid').innerHTML=list.map(p=>`<article class="card">
