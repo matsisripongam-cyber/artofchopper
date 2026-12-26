@@ -32,6 +32,7 @@
       const max = 2048, k = Math.min(1, max / Math.max(img.width, img.height));
       c.width = Math.max(2, Math.round(img.width * k)); c.height = Math.max(2, Math.round(img.height * k));
       g.drawImage(img, 0, 0, c.width, c.height);
+      if (gf.cut && AOC.cutBg) { const r = AOC.cutBg(c, { tol: gf.cutTol || 30, holes: !!gf.cutHoles, max }); g.clearRect(0, 0, c.width, c.height); g.drawImage(r.canvas, 0, 0); gf.cutInfo = r.clear ? 'clear' : r.removed < 0.02 ? 'none' : r.removed > 0.97 ? 'all' : ''; }
       if (gf.tint) { g.globalCompositeOperation = 'source-in'; g.fillStyle = gf.color; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'source-over'; }
     } else { c.width = c.height = 4; }
     return c;
@@ -112,7 +113,7 @@
         rebuildArt(gf); rebuildGeo(gf); return gf;
       },
       async update(gf, changed) {
-        if (changed.some(k => ['text', 'font', 'color', 'color2', 'outline', 'tint', 'badge', 'weight'].includes(k))) {
+        if (changed.some(k => ['text', 'font', 'color', 'color2', 'outline', 'tint', 'badge', 'weight', 'cut', 'cutTol', 'cutHoles'].includes(k))) {
           if (gf.font) try { await document.fonts.load(`220px "${gf.font}"`, gf.text || 'A0'); } catch (_) {}
           const before = gf.aspect; rebuildArt(gf); if (gf.aspect !== before) rebuildGeo(gf);
         }
@@ -123,7 +124,7 @@
       async duplicate(gf) { const { id, ...rest } = gf; return api.add({ ...rest, ...(helmet.dupShift ? helmet.dupShift(gf) : { phi: gf.phi + 0.25 }) }); },
       clear() { [...list].forEach(api.remove); },
       setFinish(f) { finish = f; meshes.forEach(m => { Object.assign(m.material, f); m.material.needsUpdate = true; }); },
-      toJSON() { return list.map(({ id, aspect, ...g }) => g); },
+      toJSON() { return list.map(({ id, aspect, cutInfo, ...g }) => g); },
     };
     return api;
   };

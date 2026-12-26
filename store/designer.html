@@ -220,7 +220,7 @@ body.present #exitPresent{display:inline-flex}
         <div id="gfxList"></div>
       </section>
       <section class="pane" id="p-up" role="tabpanel" hidden>
-        <h2>อัปโหลดลายของคุณ</h2><p class="sub">ภาพวาด โลโก้ หรือกราฟิก ไฟล์ PNG พื้นใสจะดูเนียนที่สุด</p>
+        <h2>อัปโหลดลายของคุณ</h2><p class="sub">ภาพวาด โลโก้ หรือกราฟิก รูปที่มีพื้นหลังก็ใช้ได้ กดตัดพื้นหลังออกได้หลังอัปโหลด</p>
         <label class="up"><input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><b>เลือกไฟล์</b>หรือลากไฟล์มาวางบนหมวก<br>PNG · JPG · WebP · SVG</label>
         <p class="note" style="margin-top:12px">หลังอัปโหลด ลากภาพบนหมวกเพื่อย้าย และปรับขนาดกับการหมุนได้ที่แผงด้านล่าง โลโก้สีเดียวเปลี่ยนสีได้ด้วยตัวเลือก “เปลี่ยนเป็นสีเดียว”</p>
       </section>
@@ -254,6 +254,12 @@ body.present #exitPresent{display:inline-flex}
     <div id="editor" hidden>
       <div class="card-h"><b id="edTitle"></b><button class="mini" id="edDone">เสร็จ</button></div>
       <div id="edTextRow"><input type="text" id="edText" maxlength="40" aria-label="แก้ข้อความ"></div>
+      <label class="toggle" id="edCutRow">ตัดพื้นหลังรูปออก<input type="checkbox" id="edCut"></label>
+      <div id="edCutMore" hidden>
+        <label class="rng">ตัดน้อย / มาก<input type="range" id="edCutTol" min="1" max="100" step="1"></label>
+        <label class="toggle">ตัดช่องข้างในลายด้วย<input type="checkbox" id="edCutHoles"></label>
+        <p class="note" id="edCutMsg" role="status" style="margin:6px 0 0"></p>
+      </div>
       <div class="posb glove-only" role="group" aria-label="ย้ายไปถุงมือ"><button class="mini" data-hand="left">ถุงมือซ้าย</button><button class="mini" data-hand="right">ถุงมือขวา</button></div>
       <div class="posb helmet-only" role="group" aria-label="ตำแหน่งด่วน"><button class="mini" data-pos="front">หน้า</button><button class="mini" data-pos="left">ซ้าย</button><button class="mini" data-pos="right">ขวา</button><button class="mini" data-pos="back">หลัง</button><button class="mini" data-pos="top">บน</button></div>
       <label class="rng" id="lblAround">รอบหมวก<input type="range" id="edAround" min="-180" max="180" step="1"></label>
@@ -287,8 +293,9 @@ body.present #exitPresent{display:inline-flex}
 <script src="designer/helmet.js"></script>
 <script src="designer/glove.js?v=4"></script>
 <script src="designer/paint.js"></script>
-<script src="designer/decals.js"></script>
-<script src="designer/app.js?v=4"></script>
+<script src="designer/cutbg.js"></script>
+<script src="designer/decals.js?v=5"></script>
+<script src="designer/app.js?v=5"></script>
 <script src="track.js" defer></script>
 <script src="consent.js" defer></script>
 </body>

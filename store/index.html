@@ -122,6 +122,7 @@ nav.top .btn{min-height:44px;padding:0 18px;opacity:1}
 .seg button:last-child{border-right:0}
 .seg button[aria-pressed=true]{background:var(--red);color:#151515}
 #prod{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cuth{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;color:var(--mute);cursor:pointer}.cuth input{width:20px;height:20px;accent-color:#bfa98a}
 .gcol{margin:0;display:flex;align-items:center;gap:10px}.gcol i{width:36px;height:36px;border-radius:50%;background:#d9a21b}.gcol span{color:var(--mute);font-size:15px}
 .sw{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .sw button{width:36px;height:36px;border-radius:50%;border:2px solid #ffffff30;cursor:pointer;padding:0}
@@ -766,8 +767,14 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
             <button aria-pressed="false" data-f="flake">สีเกล็ด</button>
           </div></div>
         <div><h4>ลาย</h4>
-          <label class="up" id="upl"><input type="file" id="file" accept="image/*"><span>＋</span><span id="upname">อัปโหลดลายที่ต้องการ (แนะนำไฟล์ PNG พื้นหลังโปร่งใส)</span></label>
+          <label class="up" id="upl"><input type="file" id="file" accept="image/*"><span>＋</span><span id="upname">อัปโหลดลายที่ต้องการ (มีพื้นหลังก็ได้ กดตัดออกได้)</span></label>
           <div id="adj" style="display:none;margin-top:14px">
+            <div class="seg" id="cut" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px"><button type="button" aria-pressed="true" data-c="0">ใช้รูปเดิม</button><button type="button" aria-pressed="false" data-c="1">ตัดพื้นหลังออก</button></div>
+            <div id="cutMore" hidden style="margin-bottom:12px">
+              <div class="rng"><span>ตัดน้อย/มาก</span><input type="range" id="cutTol" min="1" max="100" step="1" value="30" aria-label="ระดับการตัดพื้นหลัง"></div>
+              <label class="cuth"><input type="checkbox" id="cutHoles"> ตัดช่องข้างในลายด้วย</label>
+              <p class="note" id="cutMsg" role="status" style="margin:4px 0 0"></p>
+            </div>
             <div class="rng"><span id="ruL">หมุนตำแหน่ง</span><input type="range" id="ru" min="0" max="1" step="0.005" value="0.5"></div>
             <div class="rng"><span>สูง/ต่ำ</span><input type="range" id="rv" min="0.15" max="0.85" step="0.005" value="0.42"></div>
             <div class="rng"><span>ขนาด</span><input type="range" id="rs" min="0.1" max="0.9" step="0.01" value="0.34"></div>
@@ -941,6 +948,7 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/EXRLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
 <script src="media/studio-hdr.js"></script>
+<script src="designer/cutbg.js"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -1323,19 +1331,26 @@ $$('#sw button').forEach(b=>b.onclick=()=>{press('#sw',b);st.color=b.dataset.c;$
 $('#pick').oninput=e=>{press('#sw',null);st.color=e.target.value;paint()};
 const spin=$('#spin'); if(reduce){spin.textContent='หมุนอัตโนมัติ';spin.setAttribute('aria-pressed','false')}
 spin.onclick=()=>{ctl.autoRotate=!ctl.autoRotate;spin.textContent=ctl.autoRotate?'หยุดหมุน':'หมุนอัตโนมัติ';spin.setAttribute('aria-pressed',ctl.autoRotate)};
-function loadImg(file){if(!file||!file.type.startsWith('image/'))return;const im=new Image();im.onload=()=>{st.img=im;$('#adj').style.display='block';$('#upname').textContent=file.name;paint()};im.src=URL.createObjectURL(file)}
+/* optional: clear a plain background from the customer's picture */
+function cutArt(){let msg='';st.img=st.raw;if(st.raw&&st.cut&&window.AOC&&AOC.cutBg){const r=AOC.cutBg(st.raw,{tol:+$('#cutTol').value,holes:$('#cutHoles').checked});st.img=r.canvas;
+  msg=r.clear?'รูปนี้พื้นหลังใสอยู่แล้ว':r.removed<.02?'ยังตัดไม่ออก ลองเลื่อนให้ตัดมากขึ้น รูปที่พื้นหลังเป็นสีเรียบจะตัดได้ดีที่สุด':r.removed>.97?'ตัดมากไปจนลายหาย ลองเลื่อนให้น้อยลง':''}
+  $('#cutMsg').textContent=msg;paint()}
+let cutT;const cutSoon=()=>{clearTimeout(cutT);cutT=setTimeout(cutArt,60)};
+$$('#cut button').forEach(b=>b.onclick=()=>{press('#cut',b);st.cut=b.dataset.c==='1';$('#cutMore').hidden=!st.cut;cutArt()});
+$('#cutTol').oninput=cutSoon;$('#cutHoles').onchange=cutArt;
+function loadImg(file){if(!file||!file.type.startsWith('image/'))return;const im=new Image();im.onload=()=>{st.raw=im;$('#adj').style.display='block';$('#upname').textContent=file.name;cutArt()};im.src=URL.createObjectURL(file)}
 $('#file').onchange=e=>loadImg(e.target.files[0]);
 ['dragover','dragenter'].forEach(t=>stage.addEventListener(t,e=>{e.preventDefault();stage.classList.add('drop')}));
 ['dragleave','drop'].forEach(t=>stage.addEventListener(t,e=>{e.preventDefault();stage.classList.remove('drop')}));
 stage.addEventListener('drop',e=>loadImg(e.dataTransfer.files[0]));
 $('#ru').oninput=e=>{st.u=+e.target.value;paint()}; $('#rv').oninput=e=>{st.v=+e.target.value;paint()}; $('#rs').oninput=e=>{st.s=+e.target.value;paint()};
-$('#rm').onclick=()=>{st.img=null;$('#adj').style.display='none';$('#upname').textContent='อัปโหลดลายที่ต้องการ (แนะนำไฟล์ PNG พื้นหลังโปร่งใส)';$('#file').value='';paint()};
+$('#rm').onclick=()=>{st.img=null;$('#adj').style.display='none';st.raw=null;$('#upname').textContent='อัปโหลดลายที่ต้องการ (มีพื้นหลังก็ได้ กดตัดออกได้)';$('#file').value='';paint()};
 $('#use').onclick=()=>{
   const pn={full:'หมวกคลาสสิก',half:'หมวกกะลา',cup:'แก้วเก็บความเย็น',glove:'ถุงมือหนัง'}[st.prod];
   $('#q-prod').value=pn; otherW.hidden=true; leaSync();
   const fn={gloss:'เงา',matte:'ด้าน',flake:'สีเกล็ด'}[st.fin];
   const cn=(colors.find(c=>c[0].toLowerCase()===st.color.toLowerCase())||[0,st.color])[1];
-  const line=`แบบที่ลองบนเว็บ: ${st.prod==='glove'?`ถุงมือหนังสีเหลือง ไซส์ ${GV.size}`:`สีพื้น ${cn}, ผิว${fn}`}${st.img?', มีลายที่อัปโหลด (จะส่งไฟล์ในแชท)':''}`;
+  const line=`แบบที่ลองบนเว็บ: ${st.prod==='glove'?`ถุงมือหนังสีเหลือง ไซส์ ${GV.size}`:`สีพื้น ${cn}, ผิว${fn}`}${st.img?`, มีลายที่อัปโหลด${st.cut?' ตัดพื้นหลังออก':''} (จะส่งไฟล์ในแชท)`:''}`;
   const d=$('#q-detail'); d.value=d.value.replace(/^แบบที่ลองบนเว็บ:.*\n?/,''); d.value=line+(d.value?'\n'+d.value:'');
   $('#quote').scrollIntoView({behavior:'smooth'});
 };

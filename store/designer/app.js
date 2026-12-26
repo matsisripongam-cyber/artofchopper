@@ -196,7 +196,10 @@
     $('#edColorRow').hidden = g.kind === 'image' && !g.tint;
     $('#edOutlineRow').hidden = g.kind !== 'text'; $('#edOutline').checked = !!g.outline;
     $('#edTintRow').hidden = g.kind !== 'image'; $('#edTint').checked = !!g.tint;
+    $('#edCutRow').hidden = g.kind !== 'image'; $('#edCut').checked = !!g.cut; $('#edCutMore').hidden = g.kind !== 'image' || !g.cut; set('#edCutTol', g.cutTol || 30); $('#edCutHoles').checked = !!g.cutHoles; cutMsg(g);
   }
+  function cutMsg(g) { $('#edCutMsg').textContent = !g.cut ? '' : { clear: 'รูปนี้พื้นหลังใสอยู่แล้ว', none: 'ยังตัดไม่ออก ลองเลื่อนให้ตัดมากขึ้น รูปที่พื้นหลังเป็นสีเรียบจะตัดได้ดีที่สุด', all: 'ตัดมากไปจนลายหาย ลองเลื่อนให้น้อยลง' }[g.cutInfo] || ''; }
+  let cutT = null; const cut = keys => { const g = selected; clearTimeout(cutT); cutT = setTimeout(async () => { await gfx.update(g, keys); if (g === selected) cutMsg(g); }, 60); };
   let pend = null; const upd = (keys) => { if (!selected) return; const g = selected; cancelAnimationFrame(pend); pend = requestAnimationFrame(() => gfx.update(g, keys)); };
   $('#edAround').oninput = e => { selected.phi = Math.PI / 2 + (+e.target.value * Math.PI) / 180; upd(['phi']); };
   $('#edHeight').oninput = e => { selected.th = Math.max(0.001, (+e.target.value / 100) * Math.PI * 0.72); upd(['th']); };
@@ -206,6 +209,9 @@
   $('#edColor2').oninput = e => { selected.color2 = e.target.value; upd(['color2']); };
   $('#edText').oninput = e => { selected.text = e.target.value; upd(['text']); renderGfxList(); $('#edTitle').textContent = label(selected); };
   $('#edOutline').onchange = e => { selected.outline = e.target.checked; upd(['outline']); };
+  $('#edCut').onchange = e => { selected.cut = e.target.checked; $('#edCutMore').hidden = !selected.cut; cut(['cut']); };
+  $('#edCutTol').oninput = e => { selected.cutTol = +e.target.value; cut(['cutTol']); };
+  $('#edCutHoles').onchange = e => { selected.cutHoles = e.target.checked; cut(['cutHoles']); };
   $('#edTint').onchange = e => { selected.tint = e.target.checked; upd(['tint']); renderEditor(); };
   $$('[data-pos]').forEach(b => b.onclick = () => { const [phi, f] = POS[b.dataset.pos]; selected.phi = phi; selected.th = Math.PI * f; selected.rot = 0; gfx.update(selected, ['phi', 'th', 'rot']); renderEditor(); goView(b.dataset.pos === 'top' ? 'top' : b.dataset.pos === 'left' ? 'left' : b.dataset.pos === 'right' ? 'right' : b.dataset.pos); });
   $('#edMirror').onclick = () => { selected.flip = !selected.flip; gfx.update(selected, ['flip']); };
