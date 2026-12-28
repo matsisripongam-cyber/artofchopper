@@ -246,7 +246,7 @@ $('#openSize').onclick=()=>openSize(fType==='glove'?'glove':'helmet');
 $('#pdSz').onclick=()=>openSize(cur&&cur.type==='glove'?'glove':'helmet');
 [['#szH','#szHo','#sz-helmet',53],['#szG','#szGo','#sz-glove',19]].forEach(([i,o,s,min])=>{$(i).oninput=()=>{const v=parseFloat($(i).value),R=$$(s+' tbody tr');R.forEach(r=>r.classList.remove('on'));
   if(!(v>0)||v<+$(i).min){$(o).textContent='';return}
-  const r=v<min?null:R.find(r=>v<=+r.dataset.max);if(r){r.classList.add('on');$(o).textContent='ไซส์ที่แนะนำ '+r.querySelector('th').textContent}
+  const r=v<min?null:R.find(r=>v<=+r.dataset.max);if(r){r.classList.add('on');const z=r.querySelector('th').textContent;$(o).textContent=i==='#szH'?(z==='L'?'ไซส์ L พอดีกับหมวกในร้าน':`ขนาดของคุณคือไซส์ ${z} แต่หมวกในร้านมีไซส์ L ทักถามร้านก่อนสั่งได้`):'ไซส์ที่แนะนำ '+z}
   else $(o).textContent=v<min?'เล็กกว่าไซส์ S ทักถามร้านก่อนสั่งได้':'ใหญ่กว่าไซส์ XL ทักถามร้านก่อนสั่งได้'}});
 const route=()=>{const h=location.hash;const sm=h.match(/size=(helmet|glove)/);if(sm)openSize(sm[1]);const cm=h.match(/cat=(half|classic|bag|wallet|visor|glove|shade|cap|cup|promo)/);if(cm){const b=document.querySelector(`#fType button[data-k=${cm[1]}]`);if(b)b.click();setTimeout(()=>document.querySelector('.filters')?.scrollIntoView({behavior:'smooth'}),60)}
   if(/^#cups/.test(h))setTimeout(()=>document.querySelector('.cups')?.scrollIntoView({behavior:'smooth'}),60)};route();addEventListener('hashchange',route);

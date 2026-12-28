@@ -54,7 +54,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
 .cupview img{max-height:calc(100dvh - 130px);width:auto;margin:0 auto;border-radius:14px}
 .cupview .x{position:absolute;top:18px;right:18px;z-index:2}.cupnav{display:flex;justify-content:center;gap:10px;margin-top:10px}
 </style>
-<link rel="stylesheet" href="shop/shop.css?v=9">
+<link rel="stylesheet" href="shop/shop.css?v=10">
 <link rel="stylesheet" href="ui-buttons.css">
 </head>
 <body class="aoc-shop">
@@ -124,10 +124,11 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
     <section class="szp" id="sz-helmet">
       <div class="szfig"><svg viewBox="0 0 220 220" role="img" aria-label="วัดรอบศีรษะเหนือคิ้ว"><g fill="none" stroke="#cfc6b4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M56 96C56 46 78 22 110 22s54 24 54 74c0 46-22 88-54 88S56 142 56 96Z" fill="#232324"/><path d="M56 100c-11-6-15 4-12 16 3 11 9 17 16 14M164 100c11-6 15 4 12 16-3 11-9 17-16 14"/><path d="M78 100q11-7 22 0M120 100q11-7 22 0M110 110v22l-7 4M96 156q14 8 28 0"/><path d="M84 178v24M136 178v24"/></g><g fill="#cfc6b4"><circle cx="89" cy="112" r="3.5"/><circle cx="131" cy="112" r="3.5"/></g><path d="M55 80q55 20 110 0" fill="none" stroke="#d9a21b" stroke-width="11"/><path d="M66 78v5M80 82v5M95 84.500v5M110 85v5M125 84.500v5M140 82v5M154 78v5" stroke="#151515" stroke-width="2"/></svg></div>
       <div><h3>วัดรอบศีรษะ</h3>
+        <p class="szl">หมวกในร้านมีไซส์ L เหมาะกับรอบศีรษะ 59–60 ซม.</p>
         <ol><li>ใช้สายวัดตัวพันรอบศีรษะ เหนือคิ้วประมาณ 2 ซม.</li><li>ให้สายผ่านเหนือหูและส่วนที่นูนที่สุดด้านหลัง</li><li>วัดให้พอดี ไม่ต้องดึงแน่น แล้วอ่านเป็นเซนติเมตร</li></ol>
         <label class="szin" for="szH">รอบศีรษะของคุณ <span><input id="szH" type="number" inputmode="decimal" min="40" max="75" step="0.5" placeholder="58"> ซม.</span></label><p class="szout" id="szHo" role="status"></p>
-        <table><thead><tr><th scope="col">ไซส์</th><th scope="col">รอบศีรษะ (ซม.)</th></tr></thead><tbody><tr data-max="56"><th scope="row">S</th><td>55–56</td></tr><tr data-max="58"><th scope="row">M</th><td>57–58</td></tr><tr data-max="60"><th scope="row">L</th><td>59–60</td></tr><tr data-max="62"><th scope="row">XL</th><td>61–62</td></tr></tbody></table>
-        <p class="note">วัดได้ระหว่างสองไซส์ ให้เลือกไซส์ใหญ่กว่า หมวกที่พอดีจะกระชับรอบศีรษะ แต่ไม่บีบจนเจ็บ</p></div>
+        <table><thead><tr><th scope="col">ไซส์</th><th scope="col">รอบศีรษะ (ซม.)</th></tr></thead><tbody><tr data-max="56"><th scope="row">S</th><td>55–56</td></tr><tr data-max="58"><th scope="row">M</th><td>57–58</td></tr><tr data-max="60"><th scope="row">L</th><td>59–60 <b class="szh">มีในร้าน</b></td></tr><tr data-max="62"><th scope="row">XL</th><td>61–62</td></tr></tbody></table>
+        <p class="note">หมวกที่พอดีจะกระชับรอบศีรษะ แต่ไม่บีบจนเจ็บ</p></div>
     </section>
     <section class="szp" id="sz-glove" hidden>
       <div class="szfig"><svg viewBox="0 0 220 220" role="img" aria-label="วัดรอบฝ่ามือและความยาวมือ"><g stroke="#cfc6b4" stroke-width="3" fill="#232324" stroke-linejoin="round"><path d="M70 206v-26c-6-10-9-22-9-34l-26-34c-5-8 4-17 12-10l22 21V58a9.500 9.500 0 0 1 19 0v42V36a9.500 9.500 0 0 1 19 0v62V42a9.500 9.500 0 0 1 19 0v60V62a9 9 0 0 1 18 0v82c0 14-4 26-10 36v26"/></g><path d="M66 122q41 13 80 0" fill="none" stroke="#d9a21b" stroke-width="11"/><path d="M78 121v5M92 124v5M106 125v5M120 124v5M134 121v5" stroke="#151515" stroke-width="2"/><g stroke="#d9a21b" stroke-width="2.500" fill="none" stroke-linecap="round"><path d="M180 28v154M174 34l6-7 6 7M174 176l6 7 6-7"/><path d="M112 27h62M140 183h34" stroke-dasharray="3 5"/></g><g fill="#d9a21b" font-family="Kanit,sans-serif" font-size="14"><text x="190" y="110">ยาว</text></g></svg></div>
@@ -224,8 +225,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
 <script src="shop/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="sb.js"></script>
-<script src="shop/products.js?v=11"></script>
-<script src="shop/shop.js?v=11"></script>
+<script src="shop/products.js?v=12"></script>
+<script src="shop/shop.js?v=12"></script>
 <script>(()=>{const d=document.getElementById('dCup'),im=document.getElementById('cupImg');let i=0;
 window.AOC_CUPS=[...document.querySelectorAll('.cupc img')].map(x=>({t:x.getAttribute('src'),u:x.getAttribute('src').replace('-t.jpg','.jpg')}));
 const show=n=>{const L=window.AOC_CUPS;i=(n+L.length)%L.length;im.src=L[i].u};
