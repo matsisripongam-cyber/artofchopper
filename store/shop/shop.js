@@ -75,7 +75,7 @@ $('#dProd').addEventListener('close',()=>seoOff());
 /* ---------- product ---------- */
 let cur=null,q=1;
 function showProd(id){cur=byId[id];q=1;try{window.aocTrack&&aocTrack('product',id)}catch(_){}
-  $('#pdCode').textContent=cur.id;$('#pdPrice').innerHTML=onSale(cur)?`<span class="was">${baht(cur.was)}</span> ${baht(cur.price)} <span class="off">ลด ${offPct(cur)}%</span>`:baht(cur.price);$('#pdType').textContent=TYPE[cur.type];$('#pdSizeT').hidden=$('#pdSize').hidden=!cur.size;$('#pdSize').textContent=cur.size||'';$('#pdGift').hidden=!gift(cur);$('#pdLeft').textContent=cur.soldout?'ขายแล้ว':leftTxt(cur);$('#pdTech').textContent=cur.tech.map(t=>TECH[t]).join(' · ');$('#pdTech').hidden=$('#pdTech').previousElementSibling.hidden=!cur.tech.length;$('#pdAng').textContent=cur.img.length+' มุม';
+  $('#pdCode').textContent=cur.id;$('#pdPrice').innerHTML=onSale(cur)?`<span class="was">${baht(cur.was)}</span> ${baht(cur.price)} <span class="off">ลด ${offPct(cur)}%</span>`:baht(cur.price);$('#pdType').textContent=TYPE[cur.type];$('#pdSizeT').hidden=$('#pdSize').hidden=!cur.size;$('#pdSize').textContent=cur.size||'';$('#pdGift').hidden=!gift(cur);$('#pdSz').hidden=!['half','classic','glove'].includes(cur.type);$('#pdLeft').textContent=cur.soldout?'ขายแล้ว':leftTxt(cur);$('#pdTech').textContent=cur.tech.map(t=>TECH[t]).join(' · ');$('#pdTech').hidden=$('#pdTech').previousElementSibling.hidden=!cur.tech.length;$('#pdAng').textContent=cur.img.length+' มุม';
   $('#pdThumbs').innerHTML=cur.img.map((k,i)=>`<button type="button" data-i="${i}" aria-label="ภาพมุมที่ ${i+1}"><img src="${img(k,1)}" alt="${pName(cur)} มุมที่ ${i+1}"></button>`).join('');
   setImg(0);open($('#dProd'));seoOn(cur)}
 let curI=0;
@@ -238,7 +238,17 @@ $('#openTrack').onclick=()=>openTrack('');
 
 /* deep link: shop.html#track=AOC-... */
 const m=location.hash.match(/track=([A-Z0-9-]+)/i);if(m)openTrack(m[1]);else if(location.hash==='#track')openTrack();
-const route=()=>{const h=location.hash;const cm=h.match(/cat=(half|classic|bag|wallet|visor|glove|shade|cap|cup|promo)/);if(cm){const b=document.querySelector(`#fType button[data-k=${cm[1]}]`);if(b)b.click();setTimeout(()=>document.querySelector('.filters')?.scrollIntoView({behavior:'smooth'}),60)}
+/* size guide: helmets and gloves, with a "type your measurement" helper */
+const szTab=k=>{$$('#szTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sz===k));$('#sz-helmet').hidden=k!=='helmet';$('#sz-glove').hidden=k!=='glove'};
+const openSize=k=>{szTab(k);open($('#dSize'));$('#dSize .sheet').scrollTop=0};
+$$('#szTabs button').forEach(b=>b.onclick=()=>szTab(b.dataset.sz));
+$('#openSize').onclick=()=>openSize(fType==='glove'?'glove':'helmet');
+$('#pdSz').onclick=()=>openSize(cur&&cur.type==='glove'?'glove':'helmet');
+[['#szH','#szHo','#sz-helmet',53],['#szG','#szGo','#sz-glove',19]].forEach(([i,o,s,min])=>{$(i).oninput=()=>{const v=parseFloat($(i).value),R=$$(s+' tbody tr');R.forEach(r=>r.classList.remove('on'));
+  if(!(v>0)||v<+$(i).min){$(o).textContent='';return}
+  const r=v<min?null:R.find(r=>v<=+r.dataset.max);if(r){r.classList.add('on');$(o).textContent='ไซส์ที่แนะนำ '+r.querySelector('th').textContent}
+  else $(o).textContent=v<min?'เล็กกว่าไซส์ S ทักถามร้านก่อนสั่งได้':'ใหญ่กว่าไซส์ XL ทักถามร้านก่อนสั่งได้'}});
+const route=()=>{const h=location.hash;const sm=h.match(/size=(helmet|glove)/);if(sm)openSize(sm[1]);const cm=h.match(/cat=(half|classic|bag|wallet|visor|glove|shade|cap|cup|promo)/);if(cm){const b=document.querySelector(`#fType button[data-k=${cm[1]}]`);if(b)b.click();setTimeout(()=>document.querySelector('.filters')?.scrollIntoView({behavior:'smooth'}),60)}
   if(/^#cups/.test(h))setTimeout(()=>document.querySelector('.cups')?.scrollIntoView({behavior:'smooth'}),60)};route();addEventListener('hashchange',route);
 function route2(){const pm=location.hash.match(/p=([A-Z0-9]+)/i)||location.search.match(/[?&]p=([A-Z0-9]+)/i);if(pm&&byId[pm[1].toUpperCase()]&&!$('#dProd').open)showProd(pm[1].toUpperCase())}
 const pm=location.hash.match(/p=([A-Z0-9]+)/i)||location.search.match(/[?&]p=([A-Z0-9]+)/i);if(pm&&byId[pm[1].toUpperCase()])showProd(pm[1].toUpperCase());

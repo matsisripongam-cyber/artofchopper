@@ -190,3 +190,23 @@
 @media(max-width:560px){.rc{padding:14px;font-size:12px}.rc-h{flex-direction:column}.rc-t{text-align:left}}
 #rcPrintArea{display:none}
 @media print{body.rc-printing>*:not(#rcPrintArea){display:none!important}body.rc-printing{background:#fff!important}body.rc-printing #rcPrintArea{display:block}#rcPrintArea .rc{border-radius:0;margin:0;padding:12mm 14mm;font-size:11pt}@page{size:A4;margin:0}}
+
+/* size guide */
+.aoc-shop .szbtn{min-height:44px;padding:0 18px;font-size:16px}
+.aoc-shop .szbtn[hidden],.aoc-shop .szp[hidden]{display:none}
+.aoc-shop .szp{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;margin-top:20px;align-items:start}
+.aoc-shop .szfig{background:#0e0e0f;border:1px solid var(--line);border-radius:20px;padding:16px}
+.aoc-shop .szfig svg{display:block;width:100%;height:auto}
+.aoc-shop .szp h3{margin:0 0 8px;font-size:21px;font-weight:500}
+.aoc-shop .szp ol{margin:0 0 16px;padding-left:1.3em;font-size:16px;line-height:1.7}
+.aoc-shop .szin{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:17px}
+.aoc-shop .szin input{width:92px;min-height:46px;padding:0 12px;border-radius:12px;border:1px solid #4a4a4c;background:#0e0e0f;color:var(--ink);font:500 18px Kanit,sans-serif}
+.aoc-shop .szout{min-height:1.6em;margin:8px 0;font-size:18px;font-weight:500;color:#e7c06b}
+.aoc-shop .szp table{width:100%;border-collapse:collapse;font-size:17px;font-variant-numeric:tabular-nums}
+.aoc-shop .szp th,.aoc-shop .szp td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;font-weight:400}
+.aoc-shop .szp thead th{color:var(--mute);font-size:15px}
+.aoc-shop .szp tbody th{font-weight:600}
+.aoc-shop .szp tr.on{background:#e7c06b;color:#151515}
+.aoc-shop .szft{margin:22px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:16px;line-height:1.6;color:var(--mute)}
+.aoc-shop .szft a{color:var(--ink)}
+@media(max-width:700px){.aoc-shop .szp{grid-template-columns:minmax(0,1fr);gap:18px}.aoc-shop .szfig{max-width:210px;width:100%;margin:0 auto}}
