@@ -240,14 +240,15 @@ $('#openTrack').onclick=()=>openTrack('');
 const m=location.hash.match(/track=([A-Z0-9-]+)/i);if(m)openTrack(m[1]);else if(location.hash==='#track')openTrack();
 /* size guide: helmets and gloves, with a "type your measurement" helper */
 const szTab=k=>{$$('#szTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sz===k));$('#sz-helmet').hidden=k!=='helmet';$('#sz-glove').hidden=k!=='glove'};
-const openSize=k=>{szTab(k);open($('#dSize'));$('#dSize .sheet').scrollTop=0};
+/* the S glove row shows only from a glove that is size S */
+const openSize=(k,s)=>{$('#szGS').hidden=s!=='S';$('#szG').oninput();szTab(k);open($('#dSize'));$('#dSize .sheet').scrollTop=0};
 $$('#szTabs button').forEach(b=>b.onclick=()=>szTab(b.dataset.sz));
 $('#openSize').onclick=()=>openSize(fType==='glove'?'glove':'helmet');
-$('#pdSz').onclick=()=>openSize(cur&&cur.type==='glove'?'glove':'helmet');
-[['#szH','#szHo','#sz-helmet',53],['#szG','#szGo','#sz-glove',19]].forEach(([i,o,s,min])=>{$(i).oninput=()=>{const v=parseFloat($(i).value),R=$$(s+' tbody tr');R.forEach(r=>r.classList.remove('on'));
+$('#pdSz').onclick=()=>openSize(cur&&cur.type==='glove'?'glove':'helmet',cur&&cur.size);
+[['#szH','#szHo','#sz-helmet',53],['#szG','#szGo','#sz-glove',19]].forEach(([i,o,s,min])=>{$(i).oninput=()=>{const v=parseFloat($(i).value),R=$$(s+' tbody tr').filter(r=>!r.hidden),lo=R[0].querySelector('th').textContent,mn=i==='#szG'&&lo==='M'?21:min;$$(s+' tbody tr').forEach(r=>r.classList.remove('on'));
   if(!(v>0)||v<+$(i).min){$(o).textContent='';return}
-  const r=v<min?null:R.find(r=>v<=+r.dataset.max);if(r){r.classList.add('on');const z=r.querySelector('th').textContent;$(o).textContent=i==='#szH'?(z==='L'?'ไซส์ L พอดีกับหมวกในร้าน':`ขนาดของคุณคือไซส์ ${z} แต่หมวกในร้านมีไซส์ L ทักถามร้านก่อนสั่งได้`):'ไซส์ที่แนะนำ '+z}
-  else $(o).textContent=v<min?'เล็กกว่าไซส์ S ทักถามร้านก่อนสั่งได้':'ใหญ่กว่าไซส์ XL ทักถามร้านก่อนสั่งได้'}});
+  const r=v<mn?null:R.find(r=>v<=+r.dataset.max);if(r){r.classList.add('on');const z=r.querySelector('th').textContent;$(o).textContent=i==='#szH'?(z==='L'?'ไซส์ L พอดีกับหมวกในร้าน':`ขนาดของคุณคือไซส์ ${z} แต่หมวกในร้านมีไซส์ L ทักถามร้านก่อนสั่งได้`):'ไซส์ที่แนะนำ '+z}
+  else $(o).textContent=v<mn?`เล็กกว่าไซส์ ${lo} ทักถามร้านก่อนสั่งได้`:'ใหญ่กว่าไซส์ XL ทักถามร้านก่อนสั่งได้'}});
 const route=()=>{const h=location.hash;const sm=h.match(/size=(helmet|glove)/);if(sm)openSize(sm[1]);const cm=h.match(/cat=(half|classic|bag|wallet|visor|glove|shade|cap|cup|promo)/);if(cm){const b=document.querySelector(`#fType button[data-k=${cm[1]}]`);if(b)b.click();setTimeout(()=>document.querySelector('.filters')?.scrollIntoView({behavior:'smooth'}),60)}
   if(/^#cups/.test(h))setTimeout(()=>document.querySelector('.cups')?.scrollIntoView({behavior:'smooth'}),60)};route();addEventListener('hashchange',route);
 function route2(){const pm=location.hash.match(/p=([A-Z0-9]+)/i)||location.search.match(/[?&]p=([A-Z0-9]+)/i);if(pm&&byId[pm[1].toUpperCase()]&&!$('#dProd').open)showProd(pm[1].toUpperCase())}
