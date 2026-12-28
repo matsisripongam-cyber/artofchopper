@@ -729,7 +729,7 @@ body.at-hero header{transform:translateY(-120%);opacity:0;pointer-events:none}
       <a class="cat reveal" href="shop.html#cat=glove" data-cat="glove"><div class="arch"></div><div class="cb"><div><h3>ถุงมือหนัง</h3><p>ถุงมือหนังเพ้นท์มือ ลายไม่ซ้ำ</p></div><span class="go" aria-hidden="true">→</span></div></a>
       <a class="cat reveal" href="shop.html#cat=shade" data-cat="shade"><div class="arch"></div><div class="cb"><div><h3>แว่นตา</h3><p>แว่นตาเพ้นท์มือ ลายไม่ซ้ำ</p></div><span class="go" aria-hidden="true">→</span></div></a>
       <a class="cat reveal" href="shop.html#cat=cap" data-cat="cap"><div class="arch"></div><div class="cb"><div><h3>จุกลมยางรถ</h3><p>หัวกะโหลก หมี และทรงเพชร</p></div><span class="go" aria-hidden="true">→</span></div></a>
-      <a class="cat reveal" href="shop.html#cups" data-cat="cups"><div class="arch"></div><div class="cb"><div><h3>แก้ว</h3><p>แก้วเก็บความเย็น งานสั่งทำ</p></div><span class="go" aria-hidden="true">→</span></div></a>
+      <a class="cat reveal" href="shop.html#cat=cup" data-cat="cups"><div class="arch"></div><div class="cb"><div><h3>แก้ว</h3><p>แก้วเก็บความเย็น มีพร้อมส่งและรับสั่งทำ</p></div><span class="go" aria-hidden="true">→</span></div></a>
     </div>
     <div class="trk reveal" id="track">
       <div class="trk-t"><h3>ติดตามคำสั่งซื้อ</h3><p>ใส่หมายเลขคำสั่งซื้อเพื่อดูสถานะและเลขพัสดุ</p></div>
@@ -1260,7 +1260,7 @@ new MutationObserver(()=>{cur=-1;show(0)}).observe(document.querySelector('.ins 
 setTimeout(()=>{const l=L();if(l.length)document.getElementById('insN').textContent='01 / '+String(l.length).padStart(2,'0')},0);
 })();
 </script>
-<script src="shop/products.js?v=10"></script>
+<script src="shop/products.js?v=11"></script>
 <script>
 /* shop categories: each arch cross-fades between photos of products in that category, staggered so they change one after another */
 (()=>{const P=window.AOC_PRODUCTS||[],cats=[...document.querySelectorAll('.cat[data-cat]')];if(!cats.length)return;
