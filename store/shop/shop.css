@@ -212,3 +212,4 @@
 @media(max-width:700px){.aoc-shop .szp{grid-template-columns:minmax(0,1fr);gap:18px}.aoc-shop .szfig{max-width:210px;width:100%;margin:0 auto}}
 .aoc-shop .szl{margin:0 0 12px;padding:10px 14px;border:1px solid #f2e6c955;border-radius:12px;background:#f2e6c914;font-size:16px}
 .aoc-shop .szh{margin-left:8px;padding:2px 10px;border-radius:999px;background:#f2e6c9;color:#151515;font-size:13px;font-weight:500;white-space:nowrap}
+.aoc-shop #pdAdd:disabled{opacity:.4;cursor:default}

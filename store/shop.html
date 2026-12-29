@@ -54,7 +54,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
 .cupview img{max-height:calc(100dvh - 130px);width:auto;margin:0 auto;border-radius:14px}
 .cupview .x{position:absolute;top:18px;right:18px;z-index:2}.cupnav{display:flex;justify-content:center;gap:10px;margin-top:10px}
 </style>
-<link rel="stylesheet" href="shop/shop.css?v=10">
+<link rel="stylesheet" href="shop/shop.css?v=11">
 <link rel="stylesheet" href="ui-buttons.css">
 </head>
 <body class="aoc-shop">
@@ -226,8 +226,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
 <script src="shop/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="sb.js"></script>
-<script src="shop/products.js?v=13"></script>
-<script src="shop/shop.js?v=13"></script>
+<script src="shop/products.js?v=14"></script>
+<script src="shop/shop.js?v=14"></script>
 <script>(()=>{const d=document.getElementById('dCup'),im=document.getElementById('cupImg');let i=0;
 window.AOC_CUPS=[...document.querySelectorAll('.cupc img')].map(x=>({t:x.getAttribute('src'),u:x.getAttribute('src').replace('-t.jpg','.jpg')}));
 const show=n=>{const L=window.AOC_CUPS;i=(n+L.length)%L.length;im.src=L[i].u};

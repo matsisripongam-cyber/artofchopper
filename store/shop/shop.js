@@ -74,11 +74,14 @@ $('#dProd').addEventListener('close',()=>seoOff());
 
 /* ---------- product ---------- */
 let cur=null,q=1;
-function showProd(id){cur=byId[id];q=1;try{window.aocTrack&&aocTrack('product',id)}catch(_){}
+function showProd(id){cur=byId[id];q=1;curI=0;try{window.aocTrack&&aocTrack('product',id)}catch(_){}
+  fillProd();open($('#dProd'));seoOn(cur)}
+/* fills the open product; runs again when live stock and prices arrive */
+function fillProd(){$('#pdAdd').disabled=cur.soldout;
   $('#pdCode').textContent=cur.id;$('#pdPrice').innerHTML=onSale(cur)?`<span class="was">${baht(cur.was)}</span> ${baht(cur.price)} <span class="off">ลด ${offPct(cur)}%</span>`:baht(cur.price);$('#pdType').textContent=TYPE[cur.type];$('#pdSizeT').hidden=$('#pdSize').hidden=!cur.size;$('#pdSize').textContent=cur.size||'';$('#pdGift').hidden=!gift(cur);$('#pdSz').hidden=!['half','classic','glove'].includes(cur.type);$('#pdLeft').textContent=cur.soldout?'ขายแล้ว':leftTxt(cur);$('#pdTech').textContent=cur.tech.map(t=>TECH[t]).join(' · ');$('#pdTech').hidden=$('#pdTech').previousElementSibling.hidden=!cur.tech.length;$('#pdAng').textContent=cur.img.length+' มุม';
   $('#pdThumbs').innerHTML=cur.img.map((k,i)=>`<button type="button" data-i="${i}" aria-label="ภาพมุมที่ ${i+1}"><img src="${img(k,1)}" alt="${pName(cur)} มุมที่ ${i+1}"></button>`).join('');
-  setImg(0);open($('#dProd'));seoOn(cur)}
-let curI=0;
+  setImg(Math.min(curI,cur.img.length-1))}
+var curI=0;
 function setImg(i){curI=i;$('#pdImg').src=img(cur.img[i]);$('#pdImg').alt=`${noun(cur)} ${cur.id} มุมที่ ${i+1}`;$$('#pdThumbs button').forEach((b,k)=>b.setAttribute('aria-current',k===i))}
 /* fullscreen photo viewer */
 let zi=0;const zD=$('#dZoom');
@@ -120,7 +123,8 @@ const SB=window.sb||null;
 const okImg=k=>/^https:\/\//.test(k)||/^[A-Z]\d\d-\d$/.test(k);
 const applyRows=rows=>{const L=rows.map(r=>({id:r.id,type:r.type,price:+r.price||0,was:+r.was_price||0,tech:(r.tech||[]).filter(t=>TECH[t]),img:(r.img||[]).filter(okImg),soldout:!!r.soldout,hidden:!!r.hidden,size:r.size||'',stock:+r.stock||1})).filter(p=>TYPE[p.type]&&p.img.length);
   if(!L.length)return;PRODUCTS.splice(0,PRODUCTS.length,...L);Object.keys(byId).forEach(k=>delete byId[k]);PRODUCTS.forEach(p=>byId[p.id]=p);
-  cart=cart.filter(i=>byId[i.id]&&!byId[i.id].hidden&&!byId[i.id].soldout).map(i=>({id:i.id,qty:Math.min(i.qty,left(byId[i.id]))}));saveCart();render();ldList()};
+  cart=cart.filter(i=>byId[i.id]&&!byId[i.id].hidden&&!byId[i.id].soldout).map(i=>({id:i.id,qty:Math.min(i.qty,left(byId[i.id]))}));saveCart();render();ldList();
+  if($('#dProd').open&&cur){const n=byId[cur.id];if(n&&!n.hidden){cur=n;fillProd();seoOn(cur)}else $('#dProd').close()}};
 const ready=(async()=>{if(!SB)return;try{
   const [pr,st]=await Promise.all([SB.from('products').select('*').order('sort'),SB.from('site').select('data').eq('key','settings').maybeSingle()]);
   if(pr.data)applyRows(pr.data);if(st.data&&st.data.data&&+st.data.data.ship>=0){SHIP=+st.data.data.ship;drawCart()}
@@ -251,6 +255,6 @@ $('#pdSz').onclick=()=>openSize(cur&&cur.type==='glove'?'glove':'helmet',cur&&cu
   else $(o).textContent=v<mn?`เล็กกว่าไซส์ ${lo} ทักถามร้านก่อนสั่งได้`:'ใหญ่กว่าไซส์ XL ทักถามร้านก่อนสั่งได้'}});
 const route=()=>{const h=location.hash;const sm=h.match(/size=(helmet|glove)/);if(sm)openSize(sm[1]);const cm=h.match(/cat=(half|classic|bag|wallet|visor|glove|shade|cap|cup|promo)/);if(cm){const b=document.querySelector(`#fType button[data-k=${cm[1]}]`);if(b)b.click();setTimeout(()=>document.querySelector('.filters')?.scrollIntoView({behavior:'smooth'}),60)}
   if(/^#cups/.test(h))setTimeout(()=>document.querySelector('.cups')?.scrollIntoView({behavior:'smooth'}),60)};route();addEventListener('hashchange',route);
-function route2(){const pm=location.hash.match(/p=([A-Z0-9]+)/i)||location.search.match(/[?&]p=([A-Z0-9]+)/i);if(pm&&byId[pm[1].toUpperCase()]&&!$('#dProd').open)showProd(pm[1].toUpperCase())}
-const pm=location.hash.match(/p=([A-Z0-9]+)/i)||location.search.match(/[?&]p=([A-Z0-9]+)/i);if(pm&&byId[pm[1].toUpperCase()])showProd(pm[1].toUpperCase());
+function route2(){const pm=location.hash.match(/p=([A-Z0-9]+)/i)||location.search.match(/[?&]p=([A-Z0-9]+)/i);if(pm&&byId[pm[1].toUpperCase()]&&!byId[pm[1].toUpperCase()].hidden&&!$('#dProd').open)showProd(pm[1].toUpperCase())}
+const pm=location.hash.match(/p=([A-Z0-9]+)/i)||location.search.match(/[?&]p=([A-Z0-9]+)/i);if(pm&&byId[pm[1].toUpperCase()]&&!byId[pm[1].toUpperCase()].hidden)showProd(pm[1].toUpperCase());
 })();
